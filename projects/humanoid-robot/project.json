@@ -93,6 +93,9 @@
     "ladder_level7.mp4": "Balance ladder level 7: knee out to the side",
     "walk_W6.mp4": "Walk level W6: 4 steps of 6 cm",
     "ability_now.mp4": "First body: stairs, strips and bumps",
-    "joined_15mm.mp4": "First body: walking over 15 mm strips"
-  }
+    "joined_15mm.mp4": "First body: walking over 15 mm strips",
+    "00-real-robot.mp4": "The real robot: first tests on the real 12-servo body",
+    "00-real-robot-standing.jpg": "The real robot standing on its own legs"
+  },
+  "videos_first": true
 }
