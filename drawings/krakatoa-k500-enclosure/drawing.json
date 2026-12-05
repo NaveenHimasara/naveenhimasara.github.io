@@ -1,0 +1,31 @@
+{
+  "order": 6,
+  "title": "Krakatoa K500 Power Control Module Enclosure",
+  "tag": "Alphatronic",
+  "tagline": "A 3D-printed enclosure designed around the K500 power control boards, with DIN-rail clips.",
+  "org": "Alphatronic",
+  "date": "August 2026",
+  "summary": "Enclosure drawings for Alphatronic's Krakatoa K500 power control module. I modelled the two PCBs, then designed the top and bottom covers around them, with screw bosses, cable openings, a heartbeat-LED window and DIN-rail clips. The parts are printed in PLA.",
+  "contents": [
+    "PCB models of the AC and DC boards",
+    "Exploded views of the full module",
+    "AC and DC bottom plates with screw positions",
+    "AC and DC top covers with openings and heartbeat-indicator window",
+    "Fixings: M3 × 30 mm bolts and M4 self-tapping screws"
+  ],
+  "stats": [
+    {
+      "value": "7",
+      "label": "sheets"
+    },
+    {
+      "value": "PLA",
+      "label": "3D printed"
+    },
+    {
+      "value": "mm",
+      "label": "units"
+    }
+  ],
+  "slug": "krakatoa-k500-enclosure"
+}
