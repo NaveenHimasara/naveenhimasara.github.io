@@ -1,0 +1,75 @@
+{
+  "order": 16,
+  "featured": true,
+  "category": "embedded",
+  "badge": "PCB",
+  "title": "AlphaFlight Mini: ESP32-S3 Drone Flight Board",
+  "short": "AlphaFlight Mini PCB",
+  "tagline": "A complete micro-drone on one board: ESP32-S3, battery charging, power conversion, four motor drivers, USB-C and a kill switch.",
+  "meta": {
+    "Period": "Oct - Nov 2026",
+    "Status": "V1.0 · in design",
+    "Role": "Schematic, PCB layout, BOM"
+  },
+  "stats": [
+    {
+      "value": "6",
+      "label": "schematic sheets"
+    },
+    {
+      "value": "4",
+      "label": "motor MOSFET drivers"
+    },
+    {
+      "value": "1S",
+      "label": "LiPo with on-board charging"
+    }
+  ],
+  "flow": [
+    "USB-C / 1S LiPo",
+    "Charger + buck-boost",
+    "ESP32-S3 (Wi-Fi)",
+    "IMU sensors",
+    "4 × AO3400A motor drivers",
+    "4 motors (2 CW, 2 CCW)"
+  ],
+  "problem": "My drone flight software needed a light, purpose-built board instead of a breadboard of modules: everything a small drone needs, on one PCB that is also the frame centre.",
+  "why": "Fewer wires and modules mean less weight, fewer loose connections and a drone that is easier to build and repair.",
+  "challenge": [
+    "Fitting charger, power conversion, MCU, sensors and four motor drivers on a small octagon board.",
+    "Keeping motor current noise away from the IMU and the ESP32 supply.",
+    "Safety: 2 A fuse, ESD protection on USB, a hardware kill switch and status LEDs (power, health, charging, USB, kill)."
+  ],
+  "contribution": [
+    "Designed all 6 schematic sheets: power (charger, buck-boost, filtering), ESP32-S3, sensors, motor drivers (AO3400A + Schottky diodes) and USB-C.",
+    "Laid out the board with motor connectors marked CW / CCW at each corner and a labelled GPIO breakout.",
+    "Wrote the flight firmware that runs on it (see the AlphaFlight drone project)."
+  ],
+  "tech": "Compact mixed-signal PCB design, battery power management, motor driving.",
+  "tech_tags": [
+    "KiCad 10",
+    "ESP32-S3",
+    "LiPo charging",
+    "Buck-boost",
+    "AO3400A MOSFET",
+    "USB-C",
+    "ESD protection"
+  ],
+  "value": [
+    "One board replaces a stack of modules: lighter, cleaner and cheaper."
+  ],
+  "result": [
+    "V1.0 schematic and layout complete with interactive BOM."
+  ],
+  "cover": "01-3d-view.png",
+  "captions": {
+    "01-3d-view.png": "3D view of AlphaFlight Mini",
+    "02-top.png": "Top side: ESP32-S3 and motor corners",
+    "03-bottom.png": "Bottom side",
+    "04-schematic-esp32.png": "Schematic: ESP32-S3",
+    "05-schematic-power.png": "Schematic: power, charger and kill switch",
+    "06-schematic-motors.png": "Schematic: motor drivers",
+    "07-schematic-usb.png": "Schematic: USB-C",
+    "08-assembly-view.png": "Assembly view (interactive BOM)"
+  }
+}

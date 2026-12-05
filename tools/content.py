@@ -404,41 +404,146 @@ P.append(dict(
 
 # ---------------------------------------------------------------- EMBEDDED / PCB
 P.append(dict(
-    slug="alphatronic-pcb-designs", order=12, featured=True, category="embedded",
-    title="Alphatronic PCB Designs", short="PCB Designs",
-    tagline="Six KiCad boards: a 1.5 kW heater controller, 25 A motor drivers, a mains triac controller, a drone flight board and a 4G IoT module.",
-    meta={"Period": "Oct – Nov 2026", "Status": "Designs in review / prototype", "Role": "Schematic, layout, BOM"},
-    stats=[{"value": "6", "label": "boards"}, {"value": "1500 W", "label": "heater switching"}, {"value": "25 A", "label": "motor driver"}],
-    flow=["Requirements", "Schematic", "Datasheet checklist", "PCB layout", "BOM (LCSC) + interactive BOM", "Review by pull request"],
-    problem="Alphatronic needed its own boards for real products: switching mains heaters, driving DC motors, controlling AC tracks, flying drones and connecting devices over 4G.",
-    why="Own boards mean lower cost, exact fit and full control of quality, compared with buying ready-made modules.",
+    slug="alphaheater-pcb", order=12, featured=True, category="embedded", badge="PCB",
+    title="AlphaHeater: 1500 W Water-Heater Controller PCB", short="AlphaHeater PCB",
+    tagline="A mains heater controller that switches a 1000-1500 W element with a triac, with temperature control, a water-level safety cut-out and isolated drive.",
+    meta={"Period": "Oct - Nov 2026", "Status": "V1.0 · in design review", "Role": "Schematic, PCB layout, BOM"},
+    stats=[{"value": "1500 W", "label": "max heater load"}, {"value": "~6.5 A", "label": "triac current at 230 V"}, {"value": "3", "label": "status LEDs: heater, water, 5 V"}],
+    flow=["230 V mains in", "Low-voltage 5 V supply", "NTC temperature + set-point", "Water probe check", "LM393 comparator logic", "MOC3020 optotriac", "BTA16 triac -> heater"],
+    problem="A water heater must keep the water at a set temperature and must never heat when there is no water, because a dry element burns out or becomes dangerous. A simple, low-cost controller board was needed for Alphatronic's heater products.",
+    why="Ready-made controllers are expensive or hard to repair. An own board gives exact features (set-point knob, water cut-out, status LEDs), low cost and parts that are easy to buy locally.",
     challenge=[
-        "<b>Mains safety</b>: clearance and creepage between 230 V copper and the 5 V side, an optotriac for isolation, and triac sizing (~6.5 A at 1500 W).",
-        "<b>High current</b>: 25 A / 35 V motor paths need wide copper and good heat handling.",
-        "<b>RF and modem power</b>: the 4G module draws 2 A bursts and needs a 50 Ω antenna feed.",
-        "<b>Flight board</b>: IMU placement away from noisy power, SPI bus for fast sampling."
+        "<b>Mains safety</b>: the 230 V side (live, neutral, triac) must be kept apart from the 5 V control side with enough clearance and creepage. The optotriac gives galvanic isolation for the triac drive.",
+        "<b>Current</b>: at 1500 W the triac carries about 6.5 A, so the L-in -> triac -> L-out copper path and the heatsink were sized for it.",
+        "<b>Simple, reliable logic</b> without a microcontroller: an LM393 comparator compares the NTC voltage with the set-point, and an NE555 + BC547 handle timing and drive.",
+        "Protection decisions: fuse / MOV on the mains input, and whether the triac needs a snubber for this load."
     ],
     contribution=[
-        "<b>AlphaHeater</b>: 1000–1500 W heater controller (BTA16 triac, MOC3020 optotriac, LM393 + NE555 logic, NTC + water probe).",
-        "<b>AlphaDrive</b> and <b>AlphaDrive-M</b>: 25 A / 35 V DC motor speed controllers (automatic and manual, 12 V).",
-        "<b>AlphaPowerAC</b>: mains triac power controller for tracks.",
-        "<b>AlphaFlight</b>: ESP32-S3 drone flight module. <b>AlphaLink</b>: ESP32 + SIMCom A7670C 4G LTE module.",
-        "Prepared LCSC BOMs and interactive BOMs, and set up GitHub repos with CI design checks (ERC/DRC) and pull-request reviews."
+        "Designed the full schematic: MB2S bridge + zener 5 V supply, NTC and water-probe inputs, LM393 comparators, NE555 timer, MOC3020M optotriac and BTA16-800SW triac.",
+        "Laid out the double-sided PCB with the high-voltage area separated from the low-voltage area and wide mains traces.",
+        "Prepared the LCSC BOM and the interactive BOM, and set up the GitHub repo with automatic ERC/DRC checks and pull-request reviews.",
+        "Planned and checked the first hand-built version on perfboard (see the Perfboard Planner project)."
     ],
-    tech="Power electronics, mains isolation, motor drive, RF, and professional hardware version control.",
-    tech_tags=["KiCad 10", "Power electronics", "Triac / optotriac", "MOSFET motor drive", "ESP32 / ESP32-S3", "4G LTE (A7670C)", "LCSC BOM", "GitHub + KiBot CI"],
-    value=["Product-ready designs with safety checklists from the datasheets.",
-           "Every change is reviewed on GitHub, so the design history is clear."],
-    result=["Six boards designed; the heater, motor drivers and flight board have interactive BOMs ready for assembly.",
-            "Prototypes and revisions continue through pull requests."],
-    cover="01-alphaheater.png",
-    captions={"01-alphaheater.png": "AlphaHeater: 1000–1500 W heater controller (front and back)",
-              "02-alphadrive.png": "AlphaDrive: 25 A / 35 V motor speed controller",
-              "03-alphaflight.png": "AlphaFlight Mini: ESP32-S3 flight board"}
+    tech="Mains power electronics, isolation, analog comparator design and PCB layout for safety.",
+    tech_tags=["KiCad 10", "BTA16-800SW triac", "MOC3020M optotriac", "LM393", "NE555", "NTC sensing", "LCSC BOM", "GitHub + KiBot CI"],
+    value=["Cheap, repairable controller with a built-in dry-run safety cut-out.", "Clear safety checklist taken from the datasheets before production."],
+    result=["V1.0 schematic and PCB complete with BOM and interactive BOM; design review and prototype are next."],
+    cover="01-3d-view.png",
+    captions={"01-3d-view.png": "3D view of the AlphaHeater board", "02-top.png": "Top side", "03-bottom.png": "Bottom side: wide mains copper path", "04-schematic.png": "Schematic", "05-assembly-view.png": "Assembly view (interactive BOM)"}
 ))
 
 P.append(dict(
-    slug="perfboard-planner", order=13, featured=False, category="embedded",
+    slug="alphadrive-pcb", order=13, featured=False, category="embedded", badge="PCB",
+    title="AlphaDrive: 25 A DC Motor Driver PCB", short="AlphaDrive PCB",
+    tagline="A 12 V H-bridge motor driver for up to 25 A, with direction and enable control from a microcontroller and XT60 power connectors.",
+    meta={"Period": "Nov 2026", "Status": "In design review", "Role": "Schematic, PCB layout, BOM"},
+    stats=[{"value": "25 A", "label": "motor current"}, {"value": "35 V", "label": "max voltage rating"}, {"value": "4", "label": "IRFZ44N power MOSFETs"}],
+    flow=["MCU signals: EN, IN_A, IN_B", "Gate drivers", "4-MOSFET H-bridge", "Motor forward / reverse / speed"],
+    problem="Robots and machines need to drive DC motors forward and backward with speed control, at currents far above what small driver modules can handle.",
+    why="Cheap motor-driver modules overheat or fail at high current. An own board can be sized for the real motor current and fitted to the product.",
+    challenge=["High current paths: wide copper pours and XT60 connectors for 25 A.",
+               "H-bridge safety: the two MOSFETs on one side must never turn on together (shoot-through), handled by the gate drivers and input logic.",
+               "Heat: four TO-252 MOSFETs placed to spread heat over the board."],
+    contribution=["Designed the H-bridge with four IRFZ44N MOSFETs and two SOIC-8 gate drivers, SS34 protection and 35 V bulk capacitors.",
+                  "Added status LEDs for power, enable and both direction inputs, so faults are easy to see.",
+                  "Laid out the board with XT60 power connectors and a 4-pin control header, and prepared the BOM."],
+    tech="Power MOSFET H-bridge design, gate driving, high-current PCB layout.",
+    tech_tags=["KiCad 10", "IRFZ44N MOSFET", "H-bridge", "Gate drivers", "XT60", "PCB thermal design"],
+    value=["A strong, low-cost driver for robots, carts and actuators, controlled with three simple signals."],
+    result=["Schematic, PCB and interactive BOM complete; prototype next."],
+    cover="01-3d-view.png",
+    captions={"01-3d-view.png": "3D view of AlphaDrive", "02-top.png": "Top side: four power MOSFETs", "03-bottom.png": "Bottom side", "04-schematic.png": "Schematic", "05-assembly-view.png": "Assembly view (interactive BOM)"}
+))
+
+P.append(dict(
+    slug="alphadrive-m-pcb", order=14, featured=False, category="embedded", badge="PCB",
+    title="AlphaDrive-M: Manual Motor Speed Controller PCB", short="AlphaDrive-M PCB",
+    tagline="A stand-alone 12 V PWM speed controller: turn the knob to set the motor speed, no microcontroller needed.",
+    meta={"Period": "Nov 2026", "Status": "In design review", "Role": "Schematic, PCB layout, BOM"},
+    stats=[{"value": "3", "label": "parallel IRFZ44N MOSFETs"}, {"value": "NE555", "label": "PWM generator"}, {"value": "0", "label": "code needed"}],
+    flow=["12 V in (XT60)", "NE555 PWM oscillator", "Speed knob (100 kΩ)", "3 parallel MOSFETs", "Motor out (XT60)"],
+    problem="Many machines (fans, pumps, conveyors) just need a simple, strong speed control with a knob, without programming a microcontroller.",
+    why="A manual controller is the cheapest and most robust option for these jobs, and easy for any user to operate.",
+    challenge=["Sharing current between three parallel MOSFETs evenly.",
+               "Flyback protection for the motor with a dual Schottky diode.",
+               "Choosing the 555 timing capacitors for a PWM frequency that runs the motor smoothly."],
+    contribution=["Designed the NE555 PWM circuit with a 100 kΩ speed potentiometer, three parallel IRFZ44N MOSFETs and dual Schottky flyback protection.",
+                  "Laid out the board with XT60 input/output, a screw terminal and wide copper for the motor current."],
+    tech="Analog PWM design, power switching, high-current layout.",
+    tech_tags=["KiCad 10", "NE555 PWM", "IRFZ44N MOSFET", "Schottky flyback", "XT60"],
+    value=["Simple, strong and cheap: a speed control anyone can use."],
+    result=["Schematic, PCB and interactive BOM complete; prototype next."],
+    cover="01-3d-view.png",
+    captions={"01-3d-view.png": "3D view of AlphaDrive-M", "02-top.png": "Top side", "03-bottom.png": "Bottom side", "04-schematic.png": "Schematic", "05-assembly-view.png": "Assembly view (interactive BOM)"}
+))
+
+P.append(dict(
+    slug="alphapowerac-pcb", order=15, featured=False, category="embedded", badge="PCB",
+    title="AlphaPowerAC: Mains Triac Power Module PCB", short="AlphaPowerAC PCB",
+    tagline="A small isolated AC power switch: a microcontroller turns mains loads on and off safely through an optotriac and a 16 A triac.",
+    meta={"Period": "Nov 2026", "Status": "In design review", "Role": "Schematic, PCB layout, BOM"},
+    stats=[{"value": "16 A", "label": "triac rating (BTA16)"}, {"value": "Isolated", "label": "optotriac drive"}],
+    flow=["MCU control pin", "MOC3020M optotriac (isolation)", "BTA16 triac", "Mains load on / off"],
+    problem="Microcontroller projects often need to switch mains loads (heaters, lamps, tracks), but the 3.3/5 V logic must be kept safely isolated from 230 V.",
+    why="A reusable, isolated triac module saves redesigning the same safety-critical circuit for every product.",
+    challenge=["Isolation and clearance between the control header and the mains terminals.",
+               "Triac and terminal sizing for the load current.",
+               "Clear status LEDs for power and load state."],
+    contribution=["Designed the schematic (MOC3020M optotriac + BTA16-800SW triac, 5-pin control header, status LEDs) and the compact PCB with screw terminals."],
+    tech="Mains switching and isolation design.",
+    tech_tags=["KiCad 10", "BTA16-800SW triac", "MOC3020M optotriac", "Mains isolation"],
+    value=["A safe, reusable building block for any product that switches AC power."],
+    result=["Schematic and PCB complete; prototype next."],
+    cover="01-3d-view.png",
+    captions={"01-3d-view.png": "3D view of AlphaPowerAC", "02-top.png": "Top side", "03-bottom.png": "Bottom side", "04-schematic.png": "Schematic"}
+))
+
+P.append(dict(
+    slug="alphaflight-pcb", order=16, featured=True, category="embedded", badge="PCB",
+    title="AlphaFlight Mini: ESP32-S3 Drone Flight Board", short="AlphaFlight Mini PCB",
+    tagline="A complete micro-drone on one board: ESP32-S3, battery charging, power conversion, four motor drivers, USB-C and a kill switch.",
+    meta={"Period": "Oct - Nov 2026", "Status": "V1.0 · in design", "Role": "Schematic, PCB layout, BOM"},
+    stats=[{"value": "6", "label": "schematic sheets"}, {"value": "4", "label": "motor MOSFET drivers"}, {"value": "1S", "label": "LiPo with on-board charging"}],
+    flow=["USB-C / 1S LiPo", "Charger + buck-boost", "ESP32-S3 (Wi-Fi)", "IMU sensors", "4 × AO3400A motor drivers", "4 motors (2 CW, 2 CCW)"],
+    problem="My drone flight software needed a light, purpose-built board instead of a breadboard of modules: everything a small drone needs, on one PCB that is also the frame centre.",
+    why="Fewer wires and modules mean less weight, fewer loose connections and a drone that is easier to build and repair.",
+    challenge=["Fitting charger, power conversion, MCU, sensors and four motor drivers on a small octagon board.",
+               "Keeping motor current noise away from the IMU and the ESP32 supply.",
+               "Safety: 2 A fuse, ESD protection on USB, a hardware kill switch and status LEDs (power, health, charging, USB, kill)."],
+    contribution=["Designed all 6 schematic sheets: power (charger, buck-boost, filtering), ESP32-S3, sensors, motor drivers (AO3400A + Schottky diodes) and USB-C.",
+                  "Laid out the board with motor connectors marked CW / CCW at each corner and a labelled GPIO breakout.",
+                  "Wrote the flight firmware that runs on it (see the AlphaFlight drone project)."],
+    tech="Compact mixed-signal PCB design, battery power management, motor driving.",
+    tech_tags=["KiCad 10", "ESP32-S3", "LiPo charging", "Buck-boost", "AO3400A MOSFET", "USB-C", "ESD protection"],
+    value=["One board replaces a stack of modules: lighter, cleaner and cheaper."],
+    result=["V1.0 schematic and layout complete with interactive BOM."],
+    cover="01-3d-view.png",
+    captions={"01-3d-view.png": "3D view of AlphaFlight Mini", "02-top.png": "Top side: ESP32-S3 and motor corners", "03-bottom.png": "Bottom side", "04-schematic-esp32.png": "Schematic: ESP32-S3", "05-schematic-power.png": "Schematic: power, charger and kill switch", "06-schematic-motors.png": "Schematic: motor drivers", "07-schematic-usb.png": "Schematic: USB-C", "08-assembly-view.png": "Assembly view (interactive BOM)"}
+))
+
+P.append(dict(
+    slug="alphalink-pcb", order=17, featured=False, category="embedded", badge="PCB",
+    title="AlphaLink: ESP32 + 4G LTE IoT Module PCB", short="AlphaLink PCB",
+    tagline="An ESP32 development board with a SIMCom A7670C 4G LTE modem, for IoT devices that must work where there is no Wi-Fi.",
+    meta={"Period": "Oct 2026", "Status": "V1.0 · in design", "Role": "Schematic, PCB layout"},
+    stats=[{"value": "4G", "label": "LTE Cat-1 (A7670C)"}, {"value": "2 A", "label": "modem burst current planned for"}],
+    flow=["USB-C (CP2102N)", "Power: modem rail + 3.3 V", "ESP32 (Wi-Fi + BT)", "UART", "A7670C 4G modem + SIM", "Cloud"],
+    problem="Many field devices (farms, vehicles, remote sensors) have no Wi-Fi. They need cellular data, SMS and calls, together with the ESP32's own Wi-Fi and Bluetooth.",
+    why="A ready ESP32 + 4G board makes every future remote-IoT prototype faster to build.",
+    challenge=["The modem draws short bursts of up to ~2 A while transmitting, so the supply and bulk capacitance were sized for it.",
+               "Logic-level match between the modem UART and the ESP32 3.3 V I/O, and firmware control of PWRKEY / RESET.",
+               "RF: 50 Ω antenna feed with ground-via fencing; ESD protection on the SIM and USB lines."],
+    contribution=["Designed the schematic (ESP32, A7670C module, nano-SIM, CP2102N USB-UART, USB-C with fuse and ESD protection) and the board layout with full pin headers."],
+    tech="RF and cellular module integration, power design for burst loads.",
+    tech_tags=["KiCad 10", "ESP32", "SIMCom A7670C 4G", "CP2102N", "USB-C", "RF layout"],
+    value=["Cellular connectivity for any ESP32 project, on one board."],
+    result=["V1.0 schematic and layout complete; prototype next."],
+    cover="01-3d-view.png",
+    captions={"01-3d-view.png": "3D view of AlphaLink", "02-top.png": "Top side: ESP32 and 4G module", "03-bottom.png": "Bottom side", "04-schematic.png": "Schematic (USB and power)"}
+))
+
+P.append(dict(
+    slug="perfboard-planner", order=22, featured=False, category="tools",
     title="Perfboard Planner + Water-Heater Controller Build", short="Perfboard Planner",
     tagline="A browser tool to plan perfboard circuits in front, bottom and 3D views, used to lay out a full mains water-heater controller.",
     meta={"Period": "Oct 2026", "Status": "Complete", "Role": "Tool design, layout, safety review"},
@@ -450,7 +555,7 @@ P.append(dict(
                "Showing the bottom side mirrored correctly, with X-ray view of the parts above.",
                "Spotting electrical safety problems in the schematic."],
     contribution=["Built a single-file HTML tool: front, bottom and 3D views, planned links, overlap and link checks, build-step layers, image export.",
-                  "Laid out the water-heater controller with an automatic placer and router: all 71 links wired.",
+                  "Laid out the water-heater controller (the first hand-built version of the AlphaHeater board) with an automatic placer and router: all 71 links wired.",
                   "Found and reported safety problems: the non-isolated supply made the water probes live (suggested an isolated HLK-PM01 supply), and an unconnected LED net."],
     tech="Circuit layout, optimisation algorithms and electrical safety review.",
     tech_tags=["HTML / JavaScript", "Canvas + 3D", "Simulated annealing", "Grid routing", "Electronics safety"],
@@ -461,7 +566,7 @@ P.append(dict(
 ))
 
 P.append(dict(
-    slug="windows-monitor-widget", order=14, featured=False, category="tools",
+    slug="windows-monitor-widget", order=20, featured=False, category="tools",
     title="Windows Real-Time Monitoring Widget", short="Monitor Widget",
     tagline="A small always-visible desktop widget that shows CPU, GPU, RAM, storage, network speed, temperatures and my ESP32 devices' status.",
     meta={"Period": "Jul 2026", "Status": "Complete · open source", "Role": "Design and development"},
@@ -487,7 +592,7 @@ P.append(dict(
 
 # ---------------------------------------------------------------- TOOLS & SYSTEMS
 P.append(dict(
-    slug="home-server-platform", order=15, featured=False, category="tools",
+    slug="home-server-platform", order=21, featured=False, category="tools",
     title="Secure Home Server Platform", short="Home Servers",
     tagline="A Raspberry Pi, an Orange Pi and a Fedora server, reachable from anywhere but closed to the internet, running all my services.",
     meta={"Period": "Oct 2026 – now", "Status": "Running", "Role": "Linux admin, security, services"},
@@ -509,7 +614,7 @@ P.append(dict(
 ))
 
 P.append(dict(
-    slug="money-tracker", order=16, featured=False, category="tools",
+    slug="money-tracker", order=23, featured=False, category="tools",
     title="Money: Private Project & Payment Tracker", short="Money Tracker",
     tagline="My private web app to track every project's promised price, every payment and what is still owed. (Screenshot uses demo data.)",
     meta={"Period": "Nov 2026", "Status": "In daily use", "Role": "Full stack"},
@@ -531,7 +636,7 @@ P.append(dict(
 ))
 
 P.append(dict(
-    slug="stock-watch", order=17, featured=False, category="tools",
+    slug="stock-watch", order=24, featured=False, category="tools",
     title="Stock Watch: Daily Shop Stock Checker", short="Stock Watch",
     tagline="Checks two online shops every day at 12:30 for the servo motors I need and messages me on Telegram.",
     meta={"Period": "Nov 2026", "Status": "Running daily", "Role": "Design and development"},
@@ -552,7 +657,7 @@ P.append(dict(
 ))
 
 P.append(dict(
-    slug="device-link", order=18, featured=False, category="tools",
+    slug="device-link", order=25, featured=False, category="tools",
     title="Device Link: Secure Battery Sharing Between Devices", short="Device Link",
     tagline="My laptop and two phones share their battery levels every minute through my Pi, encrypted end to end, with an Android widget.",
     meta={"Period": "Nov 2026", "Status": "Running", "Role": "Protocol, server, Android app"},
@@ -572,7 +677,7 @@ P.append(dict(
 ))
 
 P.append(dict(
-    slug="ram-guard", order=19, featured=False, category="tools",
+    slug="ram-guard", order=26, featured=False, category="tools",
     title="RAM Guard: Smart Memory Helper for Windows", short="RAM Guard",
     tagline="Shows which background apps use the most memory when RAM passes 80%, and fully closes apps I installed once I close their window.",
     meta={"Period": "Nov 2026", "Status": "In daily use", "Role": "Design and development"},
@@ -592,7 +697,7 @@ P.append(dict(
 ))
 
 P.append(dict(
-    slug="autoyes", order=20, featured=False, category="tools",
+    slug="autoyes", order=27, featured=False, category="tools",
     title="AutoYes: Lightweight Screen Automation", short="AutoYes",
     tagline="Watches the screen and clicks one specific confirmation button when it appears, using template matching in only ~32 MB of memory.",
     meta={"Period": "Nov 2026", "Status": "Complete", "Role": "Design and development"},
@@ -612,7 +717,7 @@ P.append(dict(
 ))
 
 P.append(dict(
-    slug="spellflow", order=21, featured=False, category="tools",
+    slug="spellflow", order=28, featured=False, category="tools",
     title="SpellFlow: Offline Spelling Assistant", short="SpellFlow",
     tagline="Checks each word as you type in any Windows app and shows a small coloured label under the word. Fully offline, about 28 MB.",
     meta={"Period": "Nov 2026", "Status": "Layer 1 done", "Role": "Design and development"},

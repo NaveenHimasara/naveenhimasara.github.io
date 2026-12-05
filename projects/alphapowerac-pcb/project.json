@@ -1,0 +1,60 @@
+{
+  "order": 15,
+  "featured": false,
+  "category": "embedded",
+  "badge": "PCB",
+  "title": "AlphaPowerAC: Mains Triac Power Module PCB",
+  "short": "AlphaPowerAC PCB",
+  "tagline": "A small isolated AC power switch: a microcontroller turns mains loads on and off safely through an optotriac and a 16 A triac.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "In design review",
+    "Role": "Schematic, PCB layout, BOM"
+  },
+  "stats": [
+    {
+      "value": "16 A",
+      "label": "triac rating (BTA16)"
+    },
+    {
+      "value": "Isolated",
+      "label": "optotriac drive"
+    }
+  ],
+  "flow": [
+    "MCU control pin",
+    "MOC3020M optotriac (isolation)",
+    "BTA16 triac",
+    "Mains load on / off"
+  ],
+  "problem": "Microcontroller projects often need to switch mains loads (heaters, lamps, tracks), but the 3.3/5 V logic must be kept safely isolated from 230 V.",
+  "why": "A reusable, isolated triac module saves redesigning the same safety-critical circuit for every product.",
+  "challenge": [
+    "Isolation and clearance between the control header and the mains terminals.",
+    "Triac and terminal sizing for the load current.",
+    "Clear status LEDs for power and load state."
+  ],
+  "contribution": [
+    "Designed the schematic (MOC3020M optotriac + BTA16-800SW triac, 5-pin control header, status LEDs) and the compact PCB with screw terminals."
+  ],
+  "tech": "Mains switching and isolation design.",
+  "tech_tags": [
+    "KiCad 10",
+    "BTA16-800SW triac",
+    "MOC3020M optotriac",
+    "Mains isolation"
+  ],
+  "value": [
+    "A safe, reusable building block for any product that switches AC power."
+  ],
+  "result": [
+    "Schematic and PCB complete; prototype next."
+  ],
+  "cover": "01-3d-view.png",
+  "captions": {
+    "01-3d-view.png": "3D view of AlphaPowerAC",
+    "02-top.png": "Top side",
+    "03-bottom.png": "Bottom side",
+    "04-schematic.png": "Schematic"
+  }
+}
