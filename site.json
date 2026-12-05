@@ -10,7 +10,7 @@
   "intro": "I build complete systems: the mechanical design, the electronics, the firmware, the AI model and the app people use. These are projects I designed, built and tested between 2026 and now. Each page explains the problem, why it matters, and what the result was.",
   "email": "nhimasara2001@gmail.com",
   "phone": "",
-  "linkedin": "",
+  "linkedin": "https://www.linkedin.com/in/naveenhimasara",
   "github": "https://github.com/NaveenHimasara",
   "og_image": "projects/humanoid-robot/images/01-hard-pose-one-leg.png",
   "stats": [
@@ -68,5 +68,168 @@
       "Run it on servers or edge devices, monitor it, keep improving."
     ]
   ],
-  "contact_text": "Have a project or a role where this kind of work fits? Send me a message and I will reply quickly."
+  "contact_text": "Have a project or a role where this kind of work fits? Send me a message and I will reply quickly.",
+  "skillset": [
+    {
+      "icon": "code",
+      "title": "Programming",
+      "items": [
+        "C++",
+        "Python",
+        "JavaScript, HTML and CSS"
+      ]
+    },
+    {
+      "icon": "board",
+      "title": "Embedded & electronics",
+      "items": [
+        "ESP32",
+        "Raspberry Pi",
+        "Arduino",
+        "PLC programming",
+        "PlatformIO firmware",
+        "KiCad PCB design",
+        "Digital logic design",
+        "Motor drivers and sensors"
+      ]
+    },
+    {
+      "icon": "ruler",
+      "title": "Mechanical design",
+      "items": [
+        "SolidWorks CAD design",
+        "Engineering drawing",
+        "FEA (SolidWorks Simulation)",
+        "Fusion 360",
+        "3D and 2D animation",
+        "Panel board wiring"
+      ]
+    },
+    {
+      "icon": "eye",
+      "title": "AI",
+      "items": [
+        "OpenCV",
+        "YOLO and PyTorch model training",
+        "Vision language models",
+        "Local LLM deployment",
+        "LLM optimization",
+        "API integration",
+        "Whisper speech recognition",
+        "ONNX on edge devices"
+      ]
+    },
+    {
+      "icon": "tool",
+      "title": "Manufacturing",
+      "items": [
+        "Lathe machine operation",
+        "CNC machine operation",
+        "Mechanical work",
+        "Welding",
+        "3D printing",
+        "PCB soldering",
+        "PCB fabrication"
+      ]
+    },
+    {
+      "icon": "chip",
+      "title": "Software & tools",
+      "items": [
+        "SolidWorks",
+        "VS Code",
+        "Arduino IDE",
+        "PlatformIO",
+        "MATLAB",
+        "Fusion 360",
+        "Blender",
+        "Antigravity",
+        "Android Studio",
+        "KiCad",
+        "MuJoCo",
+        "Linux servers",
+        "Git and GitHub"
+      ]
+    },
+    {
+      "icon": "robot",
+      "title": "Engineering & leadership",
+      "items": [
+        "Robotics and automation",
+        "Product development",
+        "Project supervision",
+        "Engineering research and technical writing"
+      ]
+    },
+    {
+      "icon": "chat",
+      "title": "Languages",
+      "items": [
+        "Sinhala (native)",
+        "English (professional working proficiency)"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "when": "2026 – now",
+      "what": "Mechatronic & R&D Engineer",
+      "where": "Alphatronic Technology, Homagama"
+    },
+    {
+      "when": "2025 – now",
+      "what": "SolidWorks Designer",
+      "where": "NERDC, Mechatronic Department research"
+    },
+    {
+      "when": "Founder",
+      "what": "CEO and Co-Founder",
+      "where": "Dimension Editors (Pvt) Ltd"
+    },
+    {
+      "when": "Internship",
+      "what": "Engineering Intern",
+      "where": "Atlas, Welisara plant"
+    },
+    {
+      "when": "2019 – now",
+      "what": "3D Animator and 3D Designer",
+      "where": "Online 3D printing and SolidWorks drawing services"
+    },
+    {
+      "when": "2022 – 2026",
+      "what": "BSc Engineering (Hons) in Mechatronic Engineering",
+      "where": "NSBM Green University, Sri Lanka"
+    }
+  ],
+  "workshop": {
+    "video": "design-timelapse.mp4",
+    "video_caption": "Time-lapse: designing a machine in SolidWorks (22 minutes in 44 seconds)",
+    "images": [
+      [
+        "01-lathe.jpg",
+        "Turning a part on the lathe"
+      ],
+      [
+        "02-lathe-turning.jpg",
+        "Lathe work: facing and turning"
+      ],
+      [
+        "03-turned-parts.jpg",
+        "Parts I turned on the lathe"
+      ],
+      [
+        "04-welding.jpg",
+        "Welding a mild-steel frame"
+      ],
+      [
+        "05-welded-frame.jpg",
+        "The finished welded frame"
+      ],
+      [
+        "06-lathe-work.jpg",
+        "Setting up the lathe"
+      ]
+    ]
+  }
 }

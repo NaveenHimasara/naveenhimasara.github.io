@@ -43,6 +43,7 @@ QUESTIONS = [
     ("result", "What was the final result?", "flag"),
 ]
 ICONS = {
+    "code": '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
     "flask": '<path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 006 21h12a1.6 1.6 0 001.5-2.5L14 9V3"/><path d="M7.5 14h9"/>',
     "target": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
     "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
@@ -165,7 +166,7 @@ def topbar(site, rel, back=False, back_to="projects", back_text="All projects"):
     return f'''<header class="top">
   <a class="brand" href="{rel}index.html"><span class="mono">NH</span><span class="bname">{esc(site["name"])}</span></a>
   {left}
-  <nav class="nav"><a href="{rel}index.html#projects">Projects</a><a href="{rel}index.html#drawings">Drawings</a><a href="{rel}index.html#about">About</a><a class="btn primary sm" href="{rel}index.html#contact">Contact</a></nav>
+  <nav class="nav"><a href="{rel}index.html#projects">Projects</a><a href="{rel}index.html#research">Research</a><a href="{rel}index.html#skills">Skills</a><a href="{rel}index.html#drawings">Drawings</a><a href="{rel}index.html#about">About</a><a class="btn primary sm" href="{rel}index.html#contact">Contact</a></nav>
 </header>
 '''
 
@@ -408,6 +409,34 @@ def drawing_cards(drawings, rel=""):
     return cards
 
 
+def skills_section(site):
+    groups = site.get("skillset")
+    if not groups:
+        return ""
+    cards = "".join(
+        f'<div class="sk-card reveal"><div class="sk-head"><span class="ic">{icon(g.get("icon", "spark"), 22)}</span><h3>{esc(g["title"])}</h3></div>'
+        f'<div class="sk-chips">{"".join(f"<span>{esc(x)}</span>" for x in g["items"])}</div></div>' for g in groups)
+    exp = "".join(f'<li><span class="when">{esc(e["when"])}</span><b>{esc(e["what"])}</b><span class="where">{esc(e["where"])}</span></li>'
+                  for e in site.get("experience", []))
+    ws = site.get("workshop") or {}
+    figs = "".join(f'<button class="g-item zoom reveal" data-src="assets/skills/{esc(f)}" data-cap="{esc(c)}"><img src="assets/skills/{esc(f)}" alt="{esc(c)}" loading="lazy"><span>{esc(c)}</span></button>'
+                   for f, c in ws.get("images", []))
+    vid = ""
+    if ws.get("video"):
+        po = ws["video"].rsplit(".", 1)[0] + ".jpg"
+        vid = (f'<figure class="vid reveal sk-vid"><video controls preload="none" playsinline poster="assets/skills/{esc(po)}"><source src="assets/skills/{esc(ws["video"])}"></video>'
+               f'<figcaption>{esc(ws.get("video_caption", ""))}</figcaption></figure>')
+    return f'''<section class="skillset" id="skills">
+  <div class="sec-head reveal"><h2>Skills</h2><p class="muted">Everything I use to take a machine from idea to working product: design, electronics, code, AI and the workshop.</p></div>
+  <div class="sk-grid">{cards}</div>
+  <div class="sk-lower">
+    <div class="sk-exp reveal"><h3>Experience & education</h3><ul>{exp}</ul></div>
+    <div class="sk-work"><h3 class="reveal">In the workshop</h3>{vid}<div class="gallery sk-gallery">{figs}</div></div>
+  </div>
+</section>
+'''
+
+
 def build_home(projects, site, drawings=()):
     rel = ""
     out = [head(f'{site["name"]} · {site["title"]}', site["intro_short"], rel, site, site.get("og_image"), site["base_url"] + "/"),
@@ -481,6 +510,7 @@ def build_home(projects, site, drawings=()):
 </section>
 ''')
     steps = "".join(f'<li class="reveal" style="--i:{i}"><b>{esc(a)}</b><span>{esc(b)}</span></li>' for i, (a, b) in enumerate(site["process"]))
+    out.append(skills_section(site))
     out.append(f'''<section class="about" id="about">
   <div class="about-text reveal"><h2>About me</h2>{rich(site["about"])}</div>
   <div class="process reveal"><h3 class="mini">How I work</h3><ol>{steps}</ol></div>
