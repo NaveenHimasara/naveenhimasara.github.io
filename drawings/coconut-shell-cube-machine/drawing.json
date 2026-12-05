@@ -1,0 +1,31 @@
+{
+  "slug": "coconut-shell-cube-machine",
+  "order": 3,
+  "title": "Smart Cube Making Machine (Coconut Shell Powder)",
+  "tagline": "Weigh, mix, convey and press coconut-shell powder into cubes, all in one machine.",
+  "org": "University of Colombo project",
+  "date": "October 2025",
+  "summary": "A 33-sheet SolidWorks drawing set for a machine that makes cubes from coconut-shell powder. Load-cell buckets weigh each ingredient and drop it into a motor-driven mixer. A conveyor carries the mix to a piston press with a screw jack and a mould, and a control panel runs every stage.",
+  "contents": [
+    "Full unit and frame: 92.5 × 51.5 × 75.5 cm",
+    "Mixer: tank parts, mixing blades, 10 kg load-cell dosing buckets with rack-and-pinion doors",
+    "Conveyor belt: 12 V gear motor, 12/60-tooth pulleys, nylon rollers, 6201 bearings",
+    "Piston press: screw jack, two wiper motors, cylinder and mould, mould door",
+    "3D-printed PLA+ parts: buckets, door, printed press units",
+    "Control panel board with breakers, motor drivers and switches"
+  ],
+  "stats": [
+    {
+      "value": "33",
+      "label": "sheets"
+    },
+    {
+      "value": "4",
+      "label": "sub-assemblies"
+    },
+    {
+      "value": "A3",
+      "label": "third-angle"
+    }
+  ]
+}

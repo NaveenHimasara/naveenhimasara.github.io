@@ -31,3 +31,14 @@ Note: `tools/content.py` holds the first version of all texts. Running it again 
 `project.json`, so after the first build edit the `project.json` files directly.
 
 © 2026 Naveen Himasara. The pictures, videos and texts are my own work and may not be reused without permission.
+
+## Drawings (SolidWorks PDFs)
+
+The PDF is never uploaded. Turn it into protected sheet pictures, then build:
+
+    python tools/prep_drawings.py <slug> "path/to/drawing.pdf"
+    python tools/build.py
+
+Then create `drawings/<slug>/drawing.json` (copy an existing one: title, tagline, org, date, summary,
+contents, stats, order). Sheets are watermarked and stored shuffled; the viewer rebuilds them on a canvas
+with right-click, save and print turned off. No web page can fully block screenshots or a phone camera.

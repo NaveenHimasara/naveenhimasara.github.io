@@ -1,0 +1,31 @@
+{
+  "slug": "ev-conversion-chassis",
+  "order": 2,
+  "title": "EV Conversion Chassis (Blue Wheel V1)",
+  "tagline": "Chassis assembly and part drawings for converting a three-wheeler to electric drive.",
+  "org": "National Engineering Research & Development Centre of Sri Lanka (NERDC)",
+  "date": "September 2026",
+  "summary": "An assembly and part drawing set for an electric-vehicle conversion chassis. It covers the roof cage, passenger frame, battery and floor frames, front cage and sheet-metal side panels. Every bent sheet part has its flat pattern with bend lines, so it can go straight to fabrication.",
+  "contents": [
+    "3D overview and general assembly: 2340 × 1344 × 1511 mm",
+    "Exploded view with 20 numbered parts",
+    "Tube frames: roof cage, side frames, floor and battery frames, front cage",
+    "Sheet-metal panels with flat patterns, bend angles and bend radii",
+    "Brackets, gussets, spacers and the steering-column mount"
+  ],
+  "stats": [
+    {
+      "value": "23",
+      "label": "sheets"
+    },
+    {
+      "value": "20+",
+      "label": "parts"
+    },
+    {
+      "value": "mm",
+      "label": "units"
+    }
+  ],
+  "tag": "NERDC Sri Lanka"
+}
