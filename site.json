@@ -42,7 +42,8 @@
     "embedded": "ESP32 firmware (PlatformIO, C++), KiCad PCB design, mains and motor power electronics.",
     "tools": "Linux servers, Raspberry Pi / Orange Pi, Tailscale, systemd, Android apps and Windows utilities.",
     "iot": "Wireless sensor networks: ESP32 nodes, ESP-NOW mesh, MQTT, live dashboards and over-the-air updates.",
-    "drawings": "SolidWorks 3D design and full drawing sets: assemblies, exploded views, sheet metal and dimensioned parts."
+    "drawings": "SolidWorks 3D design and full drawing sets: assemblies, exploded views, sheet metal and dimensioned parts.",
+    "research": "Engineering research from idea to working machine: literature review, design calculations, simulation, fabrication, testing and a published journal article (JRTE 2026)."
   },
   "about": "I am a mechatronics engineer from Sri Lanka. I like problems that need hardware and software together: a robot that has to balance on cheap servos, a camera that has to find a 1 mm defect, or a chat bot that has to answer real customers correctly.\n\nMy way of working is simple: understand the real problem, prove the idea (in simulation when hardware is expensive), build it, then measure it honestly on real data. I use AI coding tools (Claude Code) as a pair programmer. I set the design, the rules and the tests, and I check every result on real hardware and real data.",
   "process": [

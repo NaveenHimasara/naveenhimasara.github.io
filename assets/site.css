@@ -399,3 +399,10 @@ button.hero-img:hover img { transform: scale(1.03); }
   .ab-grid { display: flex; flex-wrap: wrap; justify-content: center; }
   .ab-card { flex: 0 0 calc(25% - 12px); }
 }
+@media (min-width: 1100px) {
+  .chips-row { gap: 5px; }
+  .chip { padding: 0 10px; font-size: 13px; gap: 5px; height: 36px; }
+  .chip b { padding: 1px 6px; }
+}
+.hero-btns { gap: 10px; }
+.hero-btns .btn { padding: 0 13px; font-size: 14px; height: 42px; gap: 6px; }

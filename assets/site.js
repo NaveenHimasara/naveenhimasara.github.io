@@ -65,9 +65,11 @@
   }));
   search && search.addEventListener("input", apply);
   const pick = (f) => { const ch = chips.find((x) => x.dataset.f === f); if (ch) { ch.click(); const g = document.getElementById("projects"); g && g.scrollIntoView({ behavior: "smooth" }); } };
-  document.querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); pick(a.dataset.goto); history.replaceState(null, "", "#drawings"); }));
-  if (location.hash === "#drawings") setTimeout(() => pick("drawings"), 60);
-  window.addEventListener("hashchange", () => { if (location.hash === "#drawings") pick("drawings"); });
+  const GOTO = ["drawings", "research"];
+  document.querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); pick(a.dataset.goto); history.replaceState(null, "", "#" + a.dataset.goto); }));
+  const fromHash = () => { const h = location.hash.slice(1); if (GOTO.includes(h)) pick(h); };
+  if (GOTO.includes(location.hash.slice(1))) setTimeout(fromHash, 60);
+  window.addEventListener("hashchange", fromHash);
 
   // question nav highlight
   const qlinks = $$(".qnav a");
