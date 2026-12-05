@@ -1,0 +1,31 @@
+{
+  "slug": "automated-briquetting-machine",
+  "order": 1,
+  "title": "Automated Briquetting Machine",
+  "tagline": "Full mechanical design of a mobile machine that doses, mixes and presses briquettes.",
+  "org": "Dimension Editors",
+  "date": "June 2026",
+  "summary": "A complete SolidWorks drawing set for an automated briquetting machine on a castor-wheel frame. Four feed tanks drop raw material into a mixer, and a stepper-driven screw conveyor pushes the mix through a multi-hole die. A control panel with a touch screen runs the machine.",
+  "contents": [
+    "Rendered 3D overview of the full machine",
+    "Main frame, mild steel, 106.6 × 80.3 × 76.6 cm",
+    "Tank bed plate with four tank openings and the mixer opening",
+    "Feed tank: cylinder, hopper (with flat pattern), door, support rings and bars, mounting rings",
+    "Mixer: cylinder, hopper (with flat pattern), support rings and bars, valve ring",
+    "Screw conveyor and mould system: NEMA 34 stepper, 1:90 worm gearbox, multi-hole die plate"
+  ],
+  "stats": [
+    {
+      "value": "15",
+      "label": "sheets"
+    },
+    {
+      "value": "4",
+      "label": "feed tanks"
+    },
+    {
+      "value": "A3",
+      "label": "third-angle"
+    }
+  ]
+}

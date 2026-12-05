@@ -20,6 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECTS = ROOT / "projects"
+DRAWINGS = ROOT / "drawings"
+DRAW_COL = "#22d3ee"
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"}
 VID_EXT = {".mp4", ".webm", ".mov"}
 CATS = {
@@ -57,6 +59,8 @@ ICONS = {
     "eye": '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     "chat": '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
     "board": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7zM15 8v8M7 16h4M3 10h-1M3 14h-1M22 10h-1M22 14h-1"/>',
+    "ruler": '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+    "lock": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
     "tool": '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
 }
 CAT_ICON = {"robotics": "robot", "vision": "eye", "agents": "chat", "embedded": "board", "tools": "tool"}
@@ -152,12 +156,12 @@ def head(title, desc, rel, site, image=None, url=None):
 '''
 
 
-def topbar(site, rel, back=False):
-    left = (f'<a class="back" href="{rel}index.html#projects">{icon("back", 20)}<span>All projects</span></a>' if back else "")
+def topbar(site, rel, back=False, back_to="projects", back_text="All projects"):
+    left = (f'<a class="back" href="{rel}index.html#{back_to}">{icon("back", 20)}<span>{back_text}</span></a>' if back else "")
     return f'''<header class="top">
   <a class="brand" href="{rel}index.html"><span class="mono">NH</span><span class="bname">{esc(site["name"])}</span></a>
   {left}
-  <nav class="nav"><a href="{rel}index.html#projects">Projects</a><a href="{rel}index.html#about">About</a><a class="btn primary sm" href="{rel}index.html#contact">Contact</a></nav>
+  <nav class="nav"><a href="{rel}index.html#projects">Projects</a><a href="{rel}index.html#drawings">Drawings</a><a href="{rel}index.html#about">About</a><a class="btn primary sm" href="{rel}index.html#contact">Contact</a></nav>
 </header>
 '''
 
@@ -295,7 +299,80 @@ def build_project(p, projects, site):
     (PROJECTS / p["slug"] / "index.html").write_text("".join(out), encoding="utf-8")
 
 
-def build_home(projects, site):
+def load_drawings():
+    out = []
+    for f in sorted(DRAWINGS.glob("*/drawing.json")) if DRAWINGS.exists() else []:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        sj = f.parent / "sheets.json"
+        if not sj.exists():
+            print(f"  skip drawing {f.parent.name}: run tools/prep_drawings.py first")
+            continue
+        d["_sheets"] = json.loads(sj.read_text(encoding="utf-8"))
+        out.append(d)
+    return sorted(out, key=lambda d: (d.get("order", 99), d["title"]))
+
+
+def build_drawing(d, drawings, site):
+    rel = "../../"
+    url = f'{site["base_url"]}/drawings/{d["slug"]}/'
+    n = len(d["_sheets"])
+    out = [head(f'{d["title"]} · Drawings · {site["name"]}', d["tagline"], rel, site, f'drawings/{d["slug"]}/cover.webp', url),
+           topbar(site, rel, back=True, back_to="drawings", back_text="All drawings")]
+    meta = "".join(f'<span><b>{k}</b>{esc(v)}</span>' for k, v in
+                   [("For", d.get("org", "")), ("Date", d.get("date", "")), ("Made in", "SolidWorks"), ("Sheets", str(n))] if v)
+    thumbs = "".join(f'<button aria-label="Sheet {i + 1}"><img src="thumbs/{s["f"]}" alt="" loading="lazy" draggable="false"><i>{i + 1}</i></button>'
+                     for i, s in enumerate(d["_sheets"]))
+    btn = lambda a, label, txt: f'<button class="vbtn" data-a="{a}" aria-label="{label}" title="{label}">{txt}</button>'
+    data = json.dumps({"base": "sheets/", "sheets": d["_sheets"]}, separators=(",", ":"))
+    items = "".join(f"<li>{esc(c)}</li>" for c in d.get("contents", []))
+    others = "".join(f'<a class="pn-card reveal" href="../{o["slug"]}/index.html"><small>Another drawing set</small><b>{esc(o["title"])}</b></a>'
+                     for o in drawings if o is not d)
+    out.append(f'''<main class="pmain dmain" style="--cat:{DRAW_COL}">
+<section class="dhero reveal">
+  <a class="pill" href="{rel}index.html#drawings">{icon("ruler", 16)}Engineering drawing</a>
+  <h1>{esc(d["title"])}</h1>
+  <p class="lead">{esc(d["tagline"])}</p>
+  <div class="meta">{meta}</div>
+</section>
+<section class="viewer reveal" id="viewer" aria-label="Drawing viewer">
+  <div class="vbar">
+    <span class="vlabel">Sheet 1 / {n}</span>
+    <span class="vtools">{btn("prev", "Previous sheet", "‹")}{btn("next", "Next sheet", "›")}<i class="vsep"></i>{btn("out", "Zoom out", "−")}{btn("in", "Zoom in", "+")}{btn("fit", "Fit sheet", "⤢")}{btn("full", "Full screen", "⛶")}</span>
+  </div>
+  <div class="vstage"><canvas></canvas><div class="vload">Loading sheet…</div><button class="vshield">{icon("lock", 22)}<span>Click to continue viewing</span></button></div>
+  <div class="vthumbs">{thumbs}</div>
+  <p class="vhint muted small">{icon("lock", 14)} View only. Scroll or pinch to zoom, drag to move, arrow keys change the sheet.</p>
+</section>
+<section class="dinfo">
+  <div class="reveal"><h2>About this drawing set</h2><p>{esc(d["summary"])}</p></div>
+  <div class="reveal"><h3 class="mini">What the {n} sheets contain</h3><ul class="dlist">{items}</ul></div>
+</section>
+<nav class="pn">{others}</nav>
+<section class="cta reveal"><h2>Need a machine designed?</h2><p class="muted">I can take a machine from idea to full SolidWorks drawings ready for fabrication.</p><div class="contact-btns">{contact_buttons(site)}</div></section>
+</main>
+<script>window.DRAW={data};</script><script defer src="{rel}assets/viewer.js"></script>''')
+    out.append(footer(site))
+    (DRAWINGS / d["slug"] / "index.html").write_text("".join(out), encoding="utf-8")
+
+
+def drawings_section(drawings, rel=""):
+    if not drawings:
+        return ""
+    cards = []
+    for d in drawings:
+        st = "".join(f'<span><b>{esc(s["value"])}</b> {esc(s["label"])}</span>' for s in (d.get("stats") or [])[:2])
+        cards.append(f'''<a class="card reveal" href="{rel}drawings/{d["slug"]}/index.html" style="--cat:{DRAW_COL}">
+  <div class="card-media"><img src="{rel}drawings/{d["slug"]}/cover.webp" alt="{esc(d["title"])}" loading="lazy" draggable="false"><span class="badge">{len(d["_sheets"])} sheets</span></div>
+  <div class="card-body"><span class="cat">{icon("ruler", 15)}SolidWorks drawing</span><h3>{esc(d["title"])}</h3><p>{esc(d["tagline"])}</p>
+  <div class="cstats">{st}</div><div class="tags"><i>{esc(d.get("tag") or d.get("org", ""))}</i></div></div></a>''')
+    return f'''<section class="projects drawings" id="drawings">
+  <div class="sec-head reveal"><h2>Drawings</h2><p class="muted">Mechanical design drawing sets I made in SolidWorks: assemblies, exploded views and dimensioned part drawings. Open one to page through the sheets (view only).</p></div>
+  <div class="grid">{"".join(cards)}</div>
+</section>
+'''
+
+
+def build_home(projects, site, drawings=()):
     rel = ""
     out = [head(f'{site["name"]} · {site["title"]}', site["intro_short"], rel, site, site.get("og_image"), site["base_url"] + "/"),
            topbar(site, rel)]
@@ -339,6 +416,7 @@ def build_home(projects, site):
   <p class="empty muted center" hidden>No project matches that search.</p>
 </section>
 ''')
+    out.append(drawings_section(drawings))
     steps = "".join(f'<li class="reveal" style="--i:{i}"><b>{esc(a)}</b><span>{esc(b)}</span></li>' for i, (a, b) in enumerate(site["process"]))
     out.append(f'''<section class="about" id="about">
   <div class="about-text reveal"><h2>About me</h2>{rich(site["about"])}</div>
@@ -359,8 +437,11 @@ def main():
             sys.exit(f'{p["slug"]}: unknown category {p["category"]}')
         (ROOT / "assets" / "covers" / f'{p["slug"]}.svg').write_text(cover_svg(p), encoding="utf-8")
         build_project(p, projects, site)
-    build_home(projects, site)
-    print(f"built {len(projects)} project pages + index.html")
+    drawings = load_drawings()
+    for d in drawings:
+        build_drawing(d, drawings, site)
+    build_home(projects, site, drawings)
+    print(f"built {len(projects)} project pages, {len(drawings)} drawing pages + index.html")
     for p in projects:
         print(f'  {p["slug"]:28s} {len(p["_images"])} pictures, {len(p["_videos"])} videos')
 
