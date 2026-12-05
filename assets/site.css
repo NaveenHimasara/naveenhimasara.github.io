@@ -273,3 +273,23 @@ button.hero-img:hover img { transform: scale(1.03); }
   .phero-media { order: -1; }
   .hero-img img { max-height: 62vh; }
 }
+
+/* related project card (e.g. PCB <-> its controller) */
+.related-wrap { display: grid; gap: 12px; margin: 0 0 26px; }
+.related { display: grid; grid-template-columns: 150px 1fr auto; gap: 18px; align-items: center; padding: 12px; border-radius: 20px; text-decoration: none;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--cat) 16%, transparent), var(--card) 60%); border: 1px solid color-mix(in srgb, var(--cat) 45%, transparent);
+  transition: transform .4s var(--spring), box-shadow .4s, border-color .3s; }
+.related:hover { transform: translateY(-3px); box-shadow: 0 20px 44px -22px color-mix(in srgb, var(--cat) 70%, transparent); border-color: var(--cat); }
+.rel-media { border-radius: 14px; overflow: hidden; aspect-ratio: 16/10; background: #0d1428; }
+.rel-media img { width: 100%; height: 100%; object-fit: cover; }
+.rel-text { display: grid; gap: 3px; }
+.rel-text small { color: var(--cat); font-weight: 750; letter-spacing: .05em; text-transform: uppercase; font-size: 12px; }
+.rel-text b { font-size: 19px; }
+.rel-text span { color: var(--muted); font-size: 14.5px; }
+.rel-go { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--cat); color: #0b1020; margin-right: 8px; transition: transform .4s var(--spring); }
+.related:hover .rel-go { transform: translateX(4px); }
+@media (max-width: 640px) {
+  .related { grid-template-columns: 96px 1fr; gap: 12px; }
+  .rel-go { display: none; }
+  .rel-text b { font-size: 16px; }
+}

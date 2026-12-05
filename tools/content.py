@@ -104,7 +104,8 @@ P.append(dict(
 ))
 
 P.append(dict(
-    slug="alphaflight-drone", order=4, featured=True, category="embedded",
+    slug="alphaflight-drone", order=19, featured=True, category="tools",
+    related=[{"slug": "alphaflight-pcb", "label": "The drone board I designed for it", "text": "AlphaFlight Mini: my own ESP32-S3 drone PCB with charging, power conversion and four motor drivers. This controller software runs on it."}],
     title="AlphaFlight: ESP32 Drone Flight Controller", short="AlphaFlight Drone",
     tagline="My own drone flight controller: 1 kHz stabilisation loop, autotune, phone control over Wi-Fi, wireless firmware updates and a custom PCB.",
     meta={"Period": "Oct 2026 – now", "Status": "v3.1 · tuning and flight tests", "Role": "Firmware, control, web app, PCB"},
@@ -500,6 +501,7 @@ P.append(dict(
 
 P.append(dict(
     slug="alphaflight-pcb", order=16, featured=True, category="embedded", badge="PCB",
+    related=[{"slug": "alphaflight-drone", "label": "The flight controller I built for this board", "text": "AlphaFlight flight controller: my own firmware with a 1 kHz stabilisation loop, autotune, phone control over Wi-Fi and wireless updates."}],
     title="AlphaFlight Mini: ESP32-S3 Drone Flight Board", short="AlphaFlight Mini PCB",
     tagline="A complete micro-drone on one board: ESP32-S3, battery charging, power conversion, four motor drivers, USB-C and a kill switch.",
     meta={"Period": "Oct - Nov 2026", "Status": "V1.0 · in design", "Role": "Schematic, PCB layout, BOM"},
@@ -512,7 +514,7 @@ P.append(dict(
                "Safety: 2 A fuse, ESD protection on USB, a hardware kill switch and status LEDs (power, health, charging, USB, kill)."],
     contribution=["Designed all 6 schematic sheets: power (charger, buck-boost, filtering), ESP32-S3, sensors, motor drivers (AO3400A + Schottky diodes) and USB-C.",
                   "Laid out the board with motor connectors marked CW / CCW at each corner and a labelled GPIO breakout.",
-                  "Wrote the flight firmware that runs on it (see the AlphaFlight drone project)."],
+                  "Wrote the flight controller software that runs on it (see the linked AlphaFlight flight controller project)."],
     tech="Compact mixed-signal PCB design, battery power management, motor driving.",
     tech_tags=["KiCad 10", "ESP32-S3", "LiPo charging", "Buck-boost", "AO3400A MOSFET", "USB-C", "ESD protection"],
     value=["One board replaces a stack of modules: lighter, cleaner and cheaper."],

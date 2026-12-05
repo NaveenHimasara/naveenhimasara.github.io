@@ -239,6 +239,17 @@ def build_project(p, projects, site):
   <div class="phero-media reveal">{hero_media}</div>
 </section>
 ''')
+    rel_cards = []
+    for r in p.get("related", []):
+        q = next((x for x in projects if x["slug"] == r["slug"]), None)
+        if not q:
+            continue
+        rel_cards.append(f'''<a class="related reveal" href="../{q["slug"]}/index.html" style="--cat:{CATS[q["category"]][1]}">
+  <span class="rel-media">{card_media(q, rel)}</span>
+  <span class="rel-text"><small>{esc(r.get("label", "Related project"))}</small><b>{esc(q["title"])}</b><span>{esc(r.get("text", q["tagline"]))}</span></span>
+  <span class="rel-go">{icon("arrow", 22)}</span></a>''')
+    if rel_cards:
+        out.append('<section class="related-wrap">' + "".join(rel_cards) + '</section>')
     out.append('<section class="media-top">')
     # gallery
     if p["_images"]:
