@@ -25,6 +25,7 @@ DRAW_COL = "#22d3ee"
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"}
 VID_EXT = {".mp4", ".webm", ".mov"}
 CATS = {
+    "research": ("Research", "#fb923c"),
     "robotics": ("Robotics", "#34d399"),
     "vision": ("AI Vision", "#60a5fa"),
     "agents": ("AI Agents & Bots", "#a78bfa"),
@@ -42,6 +43,8 @@ QUESTIONS = [
     ("result", "What was the final result?", "flag"),
 ]
 ICONS = {
+    "code": '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+    "flask": '<path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 006 21h12a1.6 1.6 0 001.5-2.5L14 9V3"/><path d="M7.5 14h9"/>',
     "target": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
     "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
     "mountain": '<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10l1.5 2.5"/>',
@@ -65,7 +68,7 @@ ICONS = {
     "lock": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
     "tool": '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
 }
-CAT_ICON = {"robotics": "robot", "vision": "eye", "agents": "chat", "embedded": "board", "iot": "wifi", "tools": "tool", "drawings": "ruler"}
+CAT_ICON = {"robotics": "robot", "vision": "eye", "agents": "chat", "embedded": "board", "iot": "wifi", "tools": "tool", "drawings": "ruler", "research": "flask"}
 
 
 def esc(s):
@@ -163,7 +166,7 @@ def topbar(site, rel, back=False, back_to="projects", back_text="All projects"):
     return f'''<header class="top">
   <a class="brand" href="{rel}index.html"><span class="mono">NH</span><span class="bname">{esc(site["name"])}</span></a>
   {left}
-  <nav class="nav"><a href="{rel}index.html#projects">Projects</a><a href="{rel}index.html#drawings">Drawings</a><a href="{rel}index.html#about">About</a><a class="btn primary sm" href="{rel}index.html#contact">Contact</a></nav>
+  <nav class="nav"><a href="{rel}index.html#projects">Projects</a><a href="{rel}index.html#research">Research</a><a href="{rel}index.html#skills">Skills</a><a href="{rel}index.html#drawings">Drawings</a><a href="{rel}index.html#about">About</a><a class="btn primary sm" href="{rel}index.html#contact">Contact</a></nav>
 </header>
 '''
 
@@ -271,6 +274,16 @@ def build_project(p, projects, site):
 ''')
     rel_cards = []
     for r in p.get("related", []):
+        if r.get("drawing"):
+            ds = r["drawing"]
+            if not (DRAWINGS / ds / "drawing.json").exists():
+                continue
+            dj = json.loads((DRAWINGS / ds / "drawing.json").read_text(encoding="utf-8"))
+            rel_cards.append(f'''<a class="related reveal" href="{rel}drawings/{ds}/index.html" style="--cat:{DRAW_COL}">
+  <span class="rel-media"><img src="{rel}drawings/{ds}/cover.webp" alt="{esc(dj["title"])}" loading="lazy" draggable="false"></span>
+  <span class="rel-text"><small>{esc(r.get("label", "SolidWorks drawings"))}</small><b>{esc(dj["title"])}</b><span>{esc(r.get("text", dj["tagline"]))}</span></span>
+  <span class="rel-go">{icon("arrow", 22)}</span></a>''')
+            continue
         q = next((x for x in projects if x["slug"] == r["slug"]), None)
         if not q:
             continue
@@ -396,6 +409,34 @@ def drawing_cards(drawings, rel=""):
     return cards
 
 
+def skills_section(site):
+    groups = site.get("skillset")
+    if not groups:
+        return ""
+    cards = "".join(
+        f'<div class="sk-card reveal"><div class="sk-head"><span class="ic">{icon(g.get("icon", "spark"), 22)}</span><h3>{esc(g["title"])}</h3></div>'
+        f'<div class="sk-chips">{"".join(f"<span>{esc(x)}</span>" for x in g["items"])}</div></div>' for g in groups)
+    exp = "".join(f'<li><span class="when">{esc(e["when"])}</span><b>{esc(e["what"])}</b><span class="where">{esc(e["where"])}</span></li>'
+                  for e in site.get("experience", []))
+    ws = site.get("workshop") or {}
+    figs = "".join(f'<button class="g-item zoom reveal" data-src="assets/skills/{esc(f)}" data-cap="{esc(c)}"><img src="assets/skills/{esc(f)}" alt="{esc(c)}" loading="lazy"><span>{esc(c)}</span></button>'
+                   for f, c in ws.get("images", []))
+    vid = ""
+    if ws.get("video"):
+        po = ws["video"].rsplit(".", 1)[0] + ".jpg"
+        vid = (f'<figure class="vid reveal sk-vid"><video controls preload="none" playsinline poster="assets/skills/{esc(po)}"><source src="assets/skills/{esc(ws["video"])}"></video>'
+               f'<figcaption>{esc(ws.get("video_caption", ""))}</figcaption></figure>')
+    return f'''<section class="skillset" id="skills">
+  <div class="sec-head reveal"><h2>Skills</h2><p class="muted">Everything I use to take a machine from idea to working product: design, electronics, code, AI and the workshop.</p></div>
+  <div class="sk-grid">{cards}</div>
+  <div class="sk-lower">
+    <div class="sk-exp reveal"><h3>Experience & education</h3><ul>{exp}</ul></div>
+    <div class="sk-work"><h3 class="reveal">In the workshop</h3>{vid}<div class="gallery sk-gallery">{figs}</div></div>
+  </div>
+</section>
+'''
+
+
 def build_home(projects, site, drawings=()):
     rel = ""
     out = [head(f'{site["name"]} · {site["title"]}', site["intro_short"], rel, site, site.get("og_image"), site["base_url"] + "/"),
@@ -411,13 +452,15 @@ def build_home(projects, site, drawings=()):
     <h1><span class="grad">{esc(site["name"])}</span></h1>
     <p class="role">{esc(site["title"])} · {esc(site["subtitle"])}</p>
     <p class="lead">{esc(site["intro"])}</p>
-    <div class="hero-btns"><a class="btn primary" href="#projects">See my projects {icon("arrow", 18)}</a><a class="btn" href="#drawings" data-goto="drawings">{icon("ruler", 17)}Drawings</a><a class="btn" href="#try-live">{icon("play", 17)}Try my tools</a></div>
+    <div class="hero-btns"><a class="btn primary" href="#projects">See my projects {icon("arrow", 18)}</a><a class="btn" href="#research" data-goto="research">{icon("flask", 17)}Research</a><a class="btn" href="#drawings" data-goto="drawings">{icon("ruler", 17)}Drawings</a><a class="btn" href="#try-live">{icon("play", 17)}Try my tools</a></div>
     {stats_html([dict(x, value=str(len(drawings))) if x.get("value") == "auto-drawings" else x for x in site.get("stats", [])], "stats big", len(projects))}
   </div>
   <div class="showcase reveal" aria-label="Featured projects">{slides}<div class="dots">{"".join(f"<i{' class=on' if i == 0 else ''}></i>" for i in range(len(shows)))}</div></div>
 </section>
 ''')
-    skills = "".join(f'<div class="skill reveal" style="--cat:{CATS[k][1]}">{icon(CAT_ICON[k], 28)}<h3>{esc(CATS[k][0])}</h3><p>{esc(site["skills"][k])}</p></div>'
+    skills = "".join((f'<a class="skill reveal" href="#research" data-goto="research" style="--cat:{CATS[k][1]};text-decoration:none;color:inherit">' if k == "research"
+                      else f'<div class="skill reveal" style="--cat:{CATS[k][1]}">')
+                     + f'{icon(CAT_ICON[k], 28)}<h3>{esc(CATS[k][0])}</h3><p>{esc(site["skills"][k])}</p>' + ("</a>" if k == "research" else "</div>")
                      for k in CATS if k in site.get("skills", {}))
     if drawings and site.get("skills", {}).get("drawings"):
         skills += (f'<a class="skill reveal" href="#drawings" data-goto="drawings" style="--cat:{DRAW_COL};text-decoration:none;color:inherit">{icon("ruler", 28)}'
@@ -426,9 +469,10 @@ def build_home(projects, site, drawings=()):
     live = [p for p in projects if p.get("live")]
     nmedia = sum(1 for p in projects if p["_images"] or p["_videos"])
     out.append(f"""<section class="explore" aria-label="What you can explore">
-  <div class="sec-head reveal"><h2>What you can explore here</h2><p class="muted">Three ways to see my work. Pick one.</p></div>
+  <div class="sec-head reveal"><h2>What you can explore here</h2><p class="muted">Four ways to see my work. Pick one.</p></div>
   <div class="ex-grid">
     <a class="ex-card reveal" href="#projects" style="--cat:#34d399">{icon("eye", 30)}<b>{len(projects)} projects</b><span>Real photos and videos first, then the problem, my part and the result. {nmedia} have real pictures.</span><em>Browse projects {icon("arrow", 16)}</em></a>
+    <a class="ex-card reveal" href="#research" data-goto="research" style="--cat:{CATS["research"][1]}">{icon("flask", 30)}<b>{sum(1 for p in projects if p["category"] == "research")} research projects</b><span>My final-year research, published in a journal in 2026, and a machine I built for a University of Colombo research project. Real videos, tests and results.</span><em>See the research {icon("arrow", 16)}</em></a>
     <a class="ex-card reveal" href="#drawings" data-goto="drawings" style="--cat:{DRAW_COL}">{icon("ruler", 30)}<b>{len(drawings)} SolidWorks drawing sets</b><span>Full mechanical drawings: assemblies, exploded views and dimensioned parts, in a view-only sheet viewer.</span><em>Open the drawings {icon("arrow", 16)}</em></a>
     <a class="ex-card reveal" href="#try-live" style="--cat:#f472b6">{icon("play", 30)}<b>{len(live)} tools you can use now</b><span>Run my engineering tools yourself in the browser: robot arm control, arm design, motor sizing and more. Nothing to install.</span><em>Try them live {icon("arrow", 16)}</em></a>
   </div>
@@ -445,9 +489,9 @@ def build_home(projects, site, drawings=()):
 """)
 
     chips = '<button class="chip on" data-f="all">All <b>' + str(len(projects) + len(drawings)) + '</b></button>' + "".join(
-        f'<button class="chip" data-f="{k}" style="--cat:{c}">{esc(l)} <b>{sum(1 for p in projects if p["category"] == k)}</b></button>'
+        f'<button class="chip" data-f="{k}"{' id="research"' if k == "research" else ""} style="--cat:{c}">{esc(l)} <b>{sum(1 for p in projects if p["category"] == k)}</b></button>'
         for k, (l, c) in CATS.items() if any(p["category"] == k for p in projects)) + (
-        f'<button class="chip" data-f="drawings" id="drawings" style="--cat:{DRAW_COL}">SolidWorks Drawings <b>{len(drawings)}</b></button>' if drawings else "")
+        f'<button class="chip" data-f="drawings" id="drawings" style="--cat:{DRAW_COL}">Drawings <b>{len(drawings)}</b></button>' if drawings else "")
     cards = []
     for p in projects:
         label, col = CATS[p["category"]]
@@ -466,6 +510,7 @@ def build_home(projects, site, drawings=()):
 </section>
 ''')
     steps = "".join(f'<li class="reveal" style="--i:{i}"><b>{esc(a)}</b><span>{esc(b)}</span></li>' for i, (a, b) in enumerate(site["process"]))
+    out.append(skills_section(site))
     out.append(f'''<section class="about" id="about">
   <div class="about-text reveal"><h2>About me</h2>{rich(site["about"])}</div>
   <div class="process reveal"><h3 class="mini">How I work</h3><ol>{steps}</ol></div>

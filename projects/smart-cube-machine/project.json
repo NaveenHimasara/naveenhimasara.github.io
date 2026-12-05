@@ -1,0 +1,93 @@
+{
+  "order": 3.6,
+  "category": "research",
+  "badge": "University research build",
+  "title": "Smart Cube Making Machine: University of Colombo Research Build",
+  "short": "Smart Cube Machine",
+  "tagline": "A fully automated machine that crushes coconut shells, grinds them to powder, mixes in paraffin and camphor and presses fire-starter cubes. I designed and built it for a University of Colombo final-year research project.",
+  "meta": {
+    "Period": "2025",
+    "For": "University of Colombo, Faculty of Technology (final-year research project)",
+    "Status": "Built, running and cubes fire-tested",
+    "Role": "Machine design, fabrication, ESP32 control system"
+  },
+  "stats": [
+    {
+      "value": "25.96 mm",
+      "label": "mean cube diameter (±0.05 mm, 10 cubes)"
+    },
+    {
+      "value": "~89 s",
+      "label": "per cube, fully automatic"
+    },
+    {
+      "value": "7,384 N",
+      "label": "pressing force, from a lab test"
+    },
+    {
+      "value": "8 : 2 : 1",
+      "label": "powder : paraffin : camphor"
+    }
+  ],
+  "flow": [
+    "Crusher 1: shell to ~10 mm",
+    "Crusher 2: to under 5 mm",
+    "Hammer-mill blender: fine powder",
+    "3 load-cell hoppers dose each material",
+    "Mixer",
+    "Piston press makes the cube",
+    "Conveyor carries it out"
+  ],
+  "problem": "Coconut shells are a cheap, plentiful waste in Sri Lanka and make an excellent fire-starter fuel, but making fire-starter cubes by hand is slow and the quality changes from cube to cube. Existing machines are labour-heavy, or rely on complex and costly pneumatic and hydraulic systems.",
+  "why": "The research team needed a real machine that does every step, from whole shells to finished cubes, automatically and at low cost. I took on the engineering: designing and building that machine so the research could be tested on real hardware.",
+  "challenge": [
+    "Coconut shell is very hard (around 20–25 MPa compressive strength), so crushing is split into two crusher stages before a hammer-mill blender makes the fine powder.",
+    "Dosing by weight: three hoppers sit on 10 kg load cells (HX711 amplifiers), and motor-driven doors open and close so each ingredient goes in at the right ratio.",
+    "Pressing a dry mix: a lab test showed that 7,384 ± 244 N is needed to press the mix into a solid cube. The piston press is driven by 12 V wiper motors (about 9 A), and the first tests had cubes sticking in the mould until the mechanism was refined.",
+    "Two ESP32 boards share the work: one handles the display and the load cells, the other drives the motors, limit switches and rotary encoder."
+  ],
+  "contribution": "I designed the machine in SolidWorks (33-sheet drawing set) and built it: the crushers, blender, mixer, load-cell hoppers, piston press, conveyor, frame and control panel. I also built the ESP32 control system that runs the whole process automatically, with the LCD screen, load cells, rotary encoder and limit switches.",
+  "tech": "SolidWorks for the design and drawings. Mild-steel fabrication and 3D-printed PLA+ parts. ESP32 control with HX711 load-cell amplifiers, BTS7960 and L298N motor drivers, relays, buck converters, a rotary encoder, limit switches, servo motors, timing belts, a 12 V geared conveyor and an LCD operator screen.",
+  "tech_tags": [
+    "SolidWorks",
+    "Mechanical design",
+    "Fabrication",
+    "ESP32",
+    "Load cells + HX711",
+    "BTS7960 / L298N",
+    "3D printing",
+    "Motor control"
+  ],
+  "value": "It turns a free agricultural waste into a useful product with very little labour, using simple parts that can be found locally. Automation keeps every cube the same and saves time, which makes small-scale production practical.",
+  "result": [
+    "The complete machine was built and runs the full process automatically, from shells to cubes.",
+    "In a 10-cube test the diameter was 25.96 mm on average (25.88–26.03 mm, standard deviation 0.047 mm) for a 26 mm design.",
+    "Each cube took about 89 s (80–100 s). Height varied more (25.7–35.7 mm) because it depends on how much mix each bucket drops, the next thing to tune.",
+    "The cubes light and burn steadily (see the fire test video).",
+    "The full SolidWorks drawing set for this machine is on this site in the view-only viewer."
+  ],
+  "related": [
+    {
+      "drawing": "coconut-shell-cube-machine",
+      "label": "The full SolidWorks drawing set",
+      "text": "Open the 33 view-only drawing sheets of this machine: mixer, load-cell buckets, conveyor and piston press."
+    }
+  ],
+  "cover": "01-machine-side.jpg",
+  "videos_first": true,
+  "captions": {
+    "01-machine-running.mp4": "The machine running: operator screen, hoppers and the press",
+    "02-machine-walkthrough.mp4": "Walk-through of the finished machine and its control screen",
+    "03-cube-fire-test.mp4": "Fire test: a finished coconut-shell cube lights and burns steadily",
+    "04-crusher-blades.mp4": "Crusher stage: the cutting blades",
+    "05-conveyor-unit.mp4": "The conveyor unit that carries finished cubes out",
+    "00-machine-top.jpg": "The finished machine: three dosing hoppers on top",
+    "01-machine-side.jpg": "Side view of the machine",
+    "02-front-panel.jpg": "Front panel: status lights and meters",
+    "03-control-box.jpg": "Control box: breakers, power supply and drivers",
+    "04-controller-wiring.jpg": "ESP32 controller wiring",
+    "05-conveyor.jpg": "The conveyor unit during assembly",
+    "06-cubes-row.jpg": "Finished fire-starter cubes",
+    "07-finished-cube.jpg": "One finished fire-starter cube"
+  }
+}

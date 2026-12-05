@@ -1,0 +1,91 @@
+{
+  "order": 3.5,
+  "featured": true,
+  "category": "research",
+  "badge": "Published research",
+  "title": "Automated Briquetting Machine: Final-Year Research",
+  "short": "Briquetting Machine Research",
+  "tagline": "My final-year research at NSBM: a mobile, ESP32-controlled machine that doses, heats, mixes and presses farm waste into same-size fuel briquettes. Published as a journal article in 2026.",
+  "meta": {
+    "Period": "Final year · 2026",
+    "Degree": "BSc Eng (Hons) Mechatronic Engineering, NSBM Green University",
+    "Published": "J. Res. Technol. Eng. (JRTE) 7(1), 2026",
+    "Role": "Research, mechanical design, fabrication, control"
+  },
+  "stats": [
+    {
+      "value": "26.3",
+      "label": "frame factor of safety (FEA, 5000 N load)"
+    },
+    {
+      "value": "<100 ms",
+      "label": "controller response"
+    },
+    {
+      "value": "10 Hz",
+      "label": "live sensor updates"
+    },
+    {
+      "value": "118.6 kg",
+      "label": "mobile machine on castor wheels"
+    }
+  ],
+  "flow": [
+    "4 feed tanks with level + humidity sensors",
+    "Stepper screw conveyors dose each material",
+    "Heated mixer adds the binder",
+    "Main screw conveyor (NEMA 34 + worm gearbox)",
+    "Multi-hole die + cutter = briquettes",
+    "ESP32 control, Raspberry Pi monitor"
+  ],
+  "problem": "Sri Lanka spends a lot on imported fuel, while farm waste such as paddy husk and corn stalks is simply burned in the open. That waste could be solid fuel, but the briquetting machines available locally are manual or semi-automatic: low output, uneven quality, a lot of labour and weak safety. Imported automatic machines are expensive and hard to maintain.",
+  "why": "I wanted to prove that a small, low-cost, fully automated machine can be designed and built locally with parts you can buy here, so that small and medium industries can switch from fossil fuel to biomass briquettes. It also became my final-year research and a journal article.",
+  "challenge": [
+    "Getting the material ratio right: each of the four tanks has its own stepper-driven mini screw conveyor, so the mix is dosed by the controller, not by hand.",
+    "Heating the mixer evenly: 2 kW cartridge heaters are run through a solid-state relay and an OMRON temperature controller with a Pt100 sensor. Heat spread through the machine, so warm-up took about 13 minutes instead of the planned 8, and I lengthened the hot mixing stage to keep the mix uniform.",
+    "The open-loop stepper on the main screw lost speed under load (it ran hot at 60 rpm). I added a rotary encoder so the controller can see the real speed and count, and settled at a safe 50 rpm.",
+    "Keeping the frame strong but mobile: I checked the mild-steel frame in SolidWorks Simulation under a 5000 N load before cutting any steel."
+  ],
+  "contribution": "This is my own research project, from the literature review to the working machine. I designed the full machine in SolidWorks (frame, tanks, mixer, screw conveyors, die and control panel), ran the frame simulation, built the frame and panel, wired the electrical system with MCBs, power supplies and indicators, programmed the ESP32 control and the Raspberry Pi monitor screen, and tested the machine. I then wrote the thesis and the journal article with my co-author and supervisor.",
+  "tech": "SolidWorks for the 3D design, the drawing set and the frame simulation. An ESP32 runs the whole sequence: stepper drivers, NEMA 24 and NEMA 34 steppers, a worm gearbox, cartridge heaters through an SSR, an OMRON E5CZ temperature controller with a Pt100 RTD, DS18B20 and JSN-SR04T ultrasonic level sensors, and safety interlocks with a manual override. A Raspberry Pi Zero W with a 19-inch screen shows temperature, screw speed and status.",
+  "tech_tags": [
+    "SolidWorks",
+    "SolidWorks Simulation (FEA)",
+    "ESP32",
+    "Raspberry Pi",
+    "NEMA 34 stepper",
+    "Pt100 + OMRON PID",
+    "SSR heating",
+    "Ultrasonic level sensing",
+    "Mild-steel fabrication"
+  ],
+  "value": "It turns farm waste into a fuel that industries can actually use, with one operator instead of a team. It is built from local materials and parts, so it is cheap to build and easy to repair. The design is modular, so each unit (feeding, mixing, heating, pressing) can be improved on its own.",
+  "result": [
+    "The machine was built and tested. Feeding, heated mixing and screw pressing all worked as one automatic sequence.",
+    "Frame: maximum stress 13.37 MPa against a 351.6 MPa yield strength, factor of safety 26.3.",
+    "Briquettes came out 29.2–30.5 mm long for a 30 mm target and 19.8–22 mm across for a 20 mm die. Most variation came from the moisture of the raw material.",
+    "Sensors stayed close to their design accuracy: level ±2.1 % and ±2.3 % (target ±2 %), temperature ±1.2 °C (target ±1 °C). The ESP32 completed 98 % of test cycles without a communication fault.",
+    "Published: H.G.N. Himasara, J.M.S. Anjelika, U.S.P.R. Arachchige, \"Design and Fabrication of an Automated Briquetting Machine for Biomass Replacement in Industrial Process\", J. Res. Technol. Eng. 7(1), 2026.",
+    "Next steps from the research: more biomass types (rice husk, coconut shell, sawdust), IIoT remote monitoring, and AI control of screw speed and temperature."
+  ],
+  "related": [
+    {
+      "drawing": "automated-briquetting-machine",
+      "label": "The full SolidWorks drawing set",
+      "text": "Open the view-only drawings of this machine: frame, feed tanks, mixer, screw conveyor and die."
+    }
+  ],
+  "cover": "00-machine-design.jpg",
+  "videos_first": true,
+  "captions": {
+    "01-research-video.mp4": "Research video: how the machine works, from the storage tanks to the finished briquette",
+    "02-control-panel-build.mp4": "Building and wiring the control panel",
+    "00-machine-design.jpg": "SolidWorks design of the full machine on its mobile frame",
+    "01-tanks-on-frame.jpg": "Real build: the steel feed tanks on the frame",
+    "02-mild-steel-frame.jpg": "The welded mild-steel frame on castor wheels",
+    "03-control-panel.jpg": "Control panel: switches, indicators and the ESP32 being programmed",
+    "04-panel-wiring.jpg": "Inside the panel: MCBs, relays, drivers and controllers",
+    "05-frame-fea.jpg": "SolidWorks Simulation of the frame under a 5000 N load (strain plot)",
+    "06-mixer-hopper.jpg": "Tank outlets above the mixer"
+  }
+}

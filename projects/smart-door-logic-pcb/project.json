@@ -1,0 +1,78 @@
+{
+  "order": 11.6,
+  "category": "iot",
+  "badge": "No code, pure logic",
+  "title": "Smart Door Closer: Logic-Gate Controller PCB",
+  "short": "Smart Door Closer",
+  "tagline": "A door that opens and closes by itself from outside light, rain and room temperature. It is controlled by a PCB I designed using only AND, OR and NOT gates: no Arduino, no ESP32, no code.",
+  "meta": {
+    "Period": "2nd year, BSc Mechatronic Engineering (NSBM)",
+    "Status": "Built and working on a real door",
+    "Role": "Logic design, PCB design, motor driver PCB, build"
+  },
+  "stats": [
+    {
+      "value": "0",
+      "label": "lines of code: pure logic gates"
+    },
+    {
+      "value": "3",
+      "label": "sensor triggers: light, rain, temperature"
+    },
+    {
+      "value": "2",
+      "label": "outputs: door motor and emergency alarm"
+    },
+    {
+      "value": "2",
+      "label": "custom PCBs: logic board and motor driver"
+    }
+  ],
+  "flow": [
+    "Light sensor",
+    "Rain sensor",
+    "Room temperature sensor",
+    "AND / OR / NOT gate logic PCB",
+    "My motor driver PCB (relays)",
+    "Gearbox pushes / pulls the door + emergency alarm"
+  ],
+  "problem": "Doors and windows are left open when it starts to rain, when it gets dark or when the room gets too hot, and nobody is there to react. Most automatic systems solve this with a microcontroller and code, which brings firmware bugs, programming tools and more cost.",
+  "why": "I wanted to show that a real automation job, the kind people normally give to an Arduino or ESP32, can be done with plain digital logic. If the decision rules are fixed, logic gates react instantly, cannot crash and need no programming at all.",
+  "challenge": [
+    "Turning the rules (light, rain, temperature) into a gate-level circuit: every decision had to be written as AND, OR and NOT combinations, then checked on a breadboard before the PCB.",
+    "Turning each analog sensor (light, rain, temperature) into a clean on/off signal the gates can use.",
+    "Driving a geared motor in both directions (push to open, pull to close) safely from logic-level signals, which needed a separate driver board.",
+    "Fitting it all into a compact enclosure mounted on the door frame."
+  ],
+  "contribution": "I did the whole project: the logic design, the breadboard prototype, the logic-gate PCB design and assembly, the relay motor driver PCB, the gearbox push-pull mechanism, the enclosure and the installation on a real door.",
+  "tech": "Digital logic design (AND, OR and NOT gate ICs), turning each sensor into a clean on/off signal, PCB design and soldering (boards made by JLCPCB), a relay motor driver for direction control, a DC geared motor and gearbox for the push-pull action, an alarm output, and a compact enclosure on the door frame.",
+  "tech_tags": [
+    "Digital logic",
+    "Logic gate ICs",
+    "PCB design",
+    "Motor driver",
+    "Relays",
+    "Sensors"
+  ],
+  "value": "It does the job of a microcontroller-based controller with no code to write, debug or update. It responds instantly and keeps working where firmware can fail, and it shows that I understand electronics below the Arduino level: gates, signals and power switching.",
+  "result": [
+    "Built, installed on a real door, and working: it opens and closes the door automatically from the three sensor conditions and sounds the emergency alarm.",
+    "Two custom PCBs: the logic-gate controller and the relay motor driver."
+  ],
+  "cover": "00-logic-pcb-assembled.jpg",
+  "videos_first": true,
+  "captions": {
+    "01-door-system-demo.mp4": "The system on a real door: controller, sensors and the push-pull gearbox",
+    "00-logic-pcb-assembled.jpg": "The logic-gate controller PCB I designed, assembled",
+    "01-controller-on-door.jpg": "The controller enclosure mounted on the door frame",
+    "02-controller-wiring.jpg": "Inside: logic board, relay driver and wiring",
+    "03-logic-gate-ics.jpg": "AND, OR and NOT gate ICs doing the job of a microcontroller",
+    "04-bare-logic-pcb.jpg": "The bare logic PCB",
+    "05-bare-pcb-back.jpg": "Back side of the logic PCB",
+    "06-motor-driver-relays.jpg": "My relay motor driver PCB",
+    "07-driver-pcb-bare.jpg": "The bare motor driver PCB",
+    "08-breadboard-prototype.jpg": "First the whole logic was proven on breadboards",
+    "09-pcbs-arrived.jpg": "The PCBs arrive from the factory",
+    "10-driver-boards.jpg": "Motor driver boards"
+  }
+}
