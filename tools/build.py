@@ -441,12 +441,21 @@ def skills_section(site, projects=()):
         + f'<b>{esc(h[0])}</b><span>{esc(h[1])}</span><em class="{"ongoing" if h[2] == "Ongoing" else "done"}">{esc(h[2])}</em>'
         + ("</a>" if h[3] else "</div>") for h in site.get("project_history", []))
     n_items = sum(len(g["items"]) for g in groups)
+    ld = site.get("leadership") or {}
+    lead = ""
+    if ld:
+        lfigs = "".join(f'<button class="g-item zoom reveal" data-src="assets/skills/{esc(f)}" data-cap="{esc(c)}"><img src="assets/skills/{esc(f)}" alt="{esc(c)}" loading="lazy"><span>{esc(c)}</span></button>'
+                        for f, c in ld.get("images", []))
+        lpts = "".join(f"<li>{esc(x)}</li>" for x in ld.get("points", []))
+        lead = (f'<div class="lead-row"><div class="lead-text reveal"><span class="ic">{icon("hand", 28)}</span><h3>{esc(ld["title"])}</h3><p>{esc(ld["text"])}</p><ul>{lpts}</ul></div>'
+                f'<div class="gallery lead-gallery">{lfigs}</div></div>')
     return f'''<section class="skillset" id="skills">
   <div class="sec-head reveal"><h2>Skills</h2><p class="muted">I take a machine from idea to working product myself: the design, the build, the electronics, the code and the AI. Every skill below is backed by a real project on this site.</p></div>
   <h3 class="sk-sub reveal">What I do</h3>
   <div class="pillars">{"".join(pil)}</div>
   <h3 class="sk-sub reveal">Full toolkit <span class="muted">{n_items} skills and tools</span></h3>
   <div class="kit">{kit}</div>
+  {lead}
   <div class="sk-lower">
     <div class="sk-exp reveal"><h3>Experience & education</h3><ul>{exp}</ul></div>
     <div class="sk-work"><h3 class="reveal">In the workshop</h3>{vid}<div class="gallery sk-gallery">{figs}</div></div>

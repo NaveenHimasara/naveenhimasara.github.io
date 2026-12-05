@@ -474,3 +474,14 @@ a.ph-item b::after { content: " \2192"; color: #fb923c; }
 .kit-group .ic { color: var(--cat); display: inline-flex; }
 .kit-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .kit-chips span { font-size: 13px; padding: 5px 10px; border-radius: 99px; background: var(--card2); border: 1px solid var(--line2); }
+
+.lead-row { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 22px; margin-top: 10px; align-items: stretch; }
+.lead-text { padding: 22px; border-radius: 20px; display: flex; flex-direction: column; gap: 10px;
+  background: linear-gradient(165deg, rgba(52,211,153,.18), rgba(255,255,255,.03) 70%); border: 1px solid rgba(52,211,153,.45); }
+.lead-text .ic { color: #34d399; }
+.lead-text h3 { margin: 0; font-size: 20px; }
+.lead-text p { margin: 0; line-height: 1.6; opacity: .88; font-size: 14.5px; }
+.lead-text ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.6; font-size: 14px; }
+.lead-gallery { grid-template-columns: repeat(3, 1fr); }
+.lead-gallery .g-item img { aspect-ratio: 3 / 4; object-fit: cover; height: 100%; }
+@media (max-width: 860px) { .lead-row { grid-template-columns: 1fr; } }

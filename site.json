@@ -461,5 +461,28 @@
         "stereo-depth-vision"
       ]
     }
-  ]
+  ],
+  "leadership": {
+    "title": "Leading the team",
+    "text": "As CEO and co-founder of Dimension Editors I lead projects from the drawing to the finished machine. Before anything is cut or welded, I walk the team through the drawings: dimensions, joints, the order of the build, and what to check at each step.",
+    "points": [
+      "CEO and co-founder, Dimension Editors (Pvt) Ltd",
+      "Project supervision in the workshop",
+      "Turning drawings into clear build steps for the team"
+    ],
+    "images": [
+      [
+        "07-guiding-teammate.jpg",
+        "Walking a teammate through the frame drawings before fabrication"
+      ],
+      [
+        "08-reviewing-drawings.jpg",
+        "Reviewing the Dimension Editors drawing set together"
+      ],
+      [
+        "09-planning-the-build.jpg",
+        "Planning the build order and the checks for each step"
+      ]
+    ]
+  }
 }
