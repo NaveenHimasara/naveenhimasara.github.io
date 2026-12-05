@@ -512,16 +512,6 @@ def build_home(projects, site, drawings=()):
     out.append(f'<section class="skills">{skills}</section>')
     live = [p for p in projects if p.get("live")]
     nmedia = sum(1 for p in projects if p["_images"] or p["_videos"])
-    out.append(f"""<section class="explore" aria-label="What you can explore">
-  <div class="sec-head reveal"><h2>What you can explore here</h2><p class="muted">Four ways to see my work. Pick one.</p></div>
-  <div class="ex-grid">
-    <a class="ex-card reveal" href="#projects" style="--cat:#34d399">{icon("eye", 30)}<b>{len(projects)} projects</b><span>Real photos and videos first, then the problem, my part and the result. {nmedia} have real pictures.</span><em>Browse projects {icon("arrow", 16)}</em></a>
-    <a class="ex-card reveal" href="#research" data-goto="research" style="--cat:{CATS["research"][1]}">{icon("flask", 30)}<b>{sum(1 for p in projects if p["category"] == "research")} research projects</b><span>My final-year research, published in a journal in 2026, and a machine I built for a University of Colombo research project. Real videos, tests and results.</span><em>See the research {icon("arrow", 16)}</em></a>
-    <a class="ex-card reveal" href="#drawings" data-goto="drawings" style="--cat:{DRAW_COL}">{icon("ruler", 30)}<b>{len(drawings)} SolidWorks drawing sets</b><span>Full mechanical drawings: assemblies, exploded views and dimensioned parts, in a view-only sheet viewer.</span><em>Open the drawings {icon("arrow", 16)}</em></a>
-    <a class="ex-card reveal" href="#try-live" style="--cat:#f472b6">{icon("play", 30)}<b>{len(live)} tools you can use now</b><span>Run my engineering tools yourself in the browser: robot arm control, arm design, motor sizing and more. Nothing to install.</span><em>Try them live {icon("arrow", 16)}</em></a>
-  </div>
-</section>
-""")
     if live:
         tl = "".join(f"""<div class="tl-card reveal"><a class="tl-media" href="projects/{p['slug']}/index.html">{card_media(p, rel)}</a>
   <div class="tl-body"><h3>{esc(p['title'])}</h3><p>{esc(p['tagline'])}</p>
