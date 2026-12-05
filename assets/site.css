@@ -540,3 +540,12 @@ main.home .chips-row { gap: 8px; justify-content: center; }
 main.home .chip { flex: 0 1 auto; height: 48px; padding: 0 13px; font-size: 14.5px; }
 main.home .chip b { margin-left: 4px; }
 @media (max-width: 700px) { main.home .chip span { white-space: normal; overflow: visible; line-height: 1.15; } main.home .chip { font-size: 13.5px; height: 50px; } }
+/* hero: clearer "What you can explore" panel */
+.jump { padding: 16px 16px 14px; border-radius: 18px; background: rgba(255,255,255,.035); border: 1px solid var(--line2); }
+.jump-head { margin-bottom: 12px; }
+.jump-head h2 { margin: 0; font-size: 19px; line-height: 1.2; }
+.jump-head p { margin: 3px 0 0; font-size: 13.5px; opacity: .7; }
+.jp { cursor: pointer; }
+.jp::after { content: "\2192"; font-weight: 700; opacity: .45; margin-left: 2px; transition: transform .15s, opacity .15s; }
+.jp:hover::after { opacity: 1; transform: translateX(3px); }
+@media (max-width: 700px) { .jump-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .jp { padding: 8px 9px; font-size: 13px; } .jp span { flex: 1; white-space: normal; line-height: 1.15; } .jp::after { display: none; } }

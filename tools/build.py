@@ -497,7 +497,7 @@ def build_home(projects, site, drawings=()):
     <p class="role">{esc(site["title"])} · {esc(site["subtitle"])}</p>
     <p class="lead">{esc(site["intro"])}</p>
     <div class="hero-btns"><a class="btn primary" href="#projects">See all {len(projects)} projects {icon("arrow", 18)}</a><a class="btn" href="#contact">{icon("mail", 17)}Contact me</a></div>
-    <div class="jump reveal"><small>Jump straight to</small><div class="jump-grid">{jump}</div></div>
+    <div class="jump reveal"><div class="jump-head"><h2>What you can explore</h2><p>Click any button to jump straight to that part of my work.</p></div><div class="jump-grid">{jump}</div></div>
     {stats_html([dict(x, value=str(len(drawings))) if x.get("value") == "auto-drawings" else x for x in site.get("stats", [])], "stats big", len(projects))}
   </div>
   <div class="showcase reveal" aria-label="Featured projects">{slides}<div class="sc-bar"><button class="sc-prev" aria-label="Previous project">{icon("back", 16)}</button><span class="sc-count"><b>1</b> / {len(shows)} projects</span><button class="sc-next" aria-label="Next project">{icon("arrow", 16)}</button></div><div class="sc-progress"><i></i></div></div>
