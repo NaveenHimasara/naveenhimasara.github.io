@@ -54,24 +54,21 @@
     show(0); restart();
   }
 
-  // project filter + search
-  const chips = $$(".chip"), cards = $$(".card"), search = document.querySelector(".search"), empty = document.querySelector(".empty");
+  // project filter: category groups
+  const chips = $$(".chip"), cards = $$(".card"), heads = $$(".grp-head");
   let cat = "all";
   const apply = () => {
-    const q = (search && search.value || "").trim().toLowerCase();
-    let shown = 0;
     cards.forEach((c) => {
-      const ok = (cat === "all" || c.dataset.cat === cat) && (!q || c.dataset.text.includes(q));
+      const ok = cat === "all" || c.dataset.cat === cat;
       c.classList.toggle("hide", !ok);
-      if (ok) { shown++; c.classList.add("in"); }
+      if (ok) c.classList.add("in");
     });
-    if (empty) empty.hidden = shown > 0;
+    heads.forEach((h) => h.classList.toggle("hide", !(cat === "all" || h.dataset.grp === cat)));
   };
   chips.forEach((ch) => ch.addEventListener("click", () => {
     chips.forEach((x) => x.classList.toggle("on", x === ch));
     cat = ch.dataset.f; apply();
   }));
-  search && search.addEventListener("input", apply);
   const pick = (f) => { const ch = chips.find((x) => x.dataset.f === f); if (ch) { ch.click(); const g = document.getElementById("projects"); g && g.scrollIntoView({ behavior: "smooth" }); } };
   const GOTO = chips.map((x) => x.dataset.f).filter((f) => f !== "all");
   document.querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); pick(a.dataset.goto); history.replaceState(null, "", "#" + a.dataset.goto); }));
