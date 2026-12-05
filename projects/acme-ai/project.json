@@ -70,5 +70,12 @@
   "result": [
     "Deployed live on its own domain with a password-protected staff dashboard.",
     "WhatsApp number connection is being finalised with the client."
-  ]
+  ],
+  "captions": {
+    "01-dashboard-home.jpg": "Dashboard home (demo data)",
+    "02-conversation.jpg": "AI answer to an equipment question (demo data)",
+    "03-orders.jpg": "Enquiries and orders (demo data)",
+    "04-demand.jpg": "Most-asked products (demo data)"
+  },
+  "cover": "02-conversation.jpg"
 }

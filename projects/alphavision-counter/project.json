@@ -64,11 +64,16 @@
     "Measurement version: all parts found, identical counts over repeated frames, 0.31 mm max error.",
     "Counter deployed on the Orange Pi; the Trainer stays on the laptop and shares models over the network."
   ],
-  "cover": "01-25-screws.jpg",
+  "cover": "00-counter-on-the-bench.jpg",
   "captions": {
     "01-25-screws.jpg": "25 screws in a pile, counted exactly (25 by eye)",
     "02-synthetic-piles.jpg": "Synthetic training piles made from real parts",
     "03-cut-out-parts.jpg": "Real parts cut out automatically for training",
-    "04-boot-screen.png": "AlphaVision start screen on the Orange Pi"
+    "04-boot-screen.png": "AlphaVision start screen on the Orange Pi",
+    "00-counter-on-the-bench.jpg": "The counter on the bench: camera above the LED backlight bed",
+    "00b-live-count-screen.jpg": "Live count on the screen",
+    "v1-counting-live.mp4": "Counting parts live",
+    "v2-counting-bed.mp4": "Parts on the backlit counting bed",
+    "v3-screws-and-washers.mp4": "Counting screws and washers"
   }
 }

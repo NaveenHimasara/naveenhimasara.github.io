@@ -67,9 +67,11 @@
     "Per type: run oil 11/11, sunflower 69/73, RDB 15/17, white coconut 55/63.",
     "The web version is live on my server for invited users only."
   ],
-  "cover": "01-white-coconut.png",
+  "cover": "00-detecting-a-bottle.jpg",
   "captions": {
     "01-white-coconut.png": "White coconut oil identified: all 10 image areas agree",
-    "02-sunflower.png": "Sunflower oil identified"
+    "02-sunflower.png": "Sunflower oil identified",
+    "00-detecting-a-bottle.jpg": "Detecting the oil type of a real bottle",
+    "v1-detecting-oil.mp4": "Live oil detection"
   }
 }
