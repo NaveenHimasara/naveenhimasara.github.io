@@ -409,13 +409,23 @@ def drawing_cards(drawings, rel=""):
     return cards
 
 
-def skills_section(site):
+def skills_section(site, projects=()):
     groups = site.get("skillset")
     if not groups:
         return ""
-    cards = "".join(
-        f'<div class="sk-card reveal"><div class="sk-head"><span class="ic">{icon(g.get("icon", "spark"), 22)}</span><h3>{esc(g["title"])}</h3></div>'
-        f'<div class="sk-chips">{"".join(f"<span>{esc(x)}</span>" for x in g["items"])}</div></div>' for g in groups)
+    by_slug = {p["slug"]: p for p in projects}
+    pil = []
+    for p in site.get("pillars", []):
+        proof = "".join(f'<a href="projects/{q}/index.html">{esc(by_slug[q].get("short", by_slug[q]["title"]))}</a>' for q in p.get("proof", []) if q in by_slug)
+        if p.get("drawings"):
+            proof += '<a href="#drawings" data-goto="drawings">SolidWorks drawings</a>'
+        pil.append(f'''<div class="pillar reveal" style="--cat:{p["color"]}">
+  <span class="ic">{icon(p["icon"], 30)}</span><h3>{esc(p["title"])}</h3><p>{esc(p["text"])}</p>
+  <div class="pl-tools">{"".join(f"<span>{esc(t)}</span>" for t in p["tools"])}</div>
+  <div class="pl-proof"><small>See it in</small>{proof}</div></div>''')
+    kit = "".join(
+        f'<div class="kit-group reveal" style="--cat:{g.get("color", "#fb923c")}"><h4><span class="ic">{icon(g.get("icon", "spark"), 18)}</span>{esc(g["title"])}</h4>'
+        f'<div class="kit-chips">{"".join(f"<span>{esc(x)}</span>" for x in g["items"])}</div></div>' for g in groups)
     exp = "".join(f'<li><span class="when">{esc(e["when"])}</span><b>{esc(e["what"])}</b><span class="where">{esc(e["where"])}</span></li>'
                   for e in site.get("experience", []))
     ws = site.get("workshop") or {}
@@ -426,13 +436,22 @@ def skills_section(site):
         po = ws["video"].rsplit(".", 1)[0] + ".jpg"
         vid = (f'<figure class="vid reveal sk-vid"><video controls preload="none" playsinline poster="assets/skills/{esc(po)}"><source src="assets/skills/{esc(ws["video"])}"></video>'
                f'<figcaption>{esc(ws.get("video_caption", ""))}</figcaption></figure>')
+    hist = "".join(
+        (f'<a class="ph-item" href="{esc(h[3])}">' if h[3] else '<div class="ph-item">')
+        + f'<b>{esc(h[0])}</b><span>{esc(h[1])}</span><em class="{"ongoing" if h[2] == "Ongoing" else "done"}">{esc(h[2])}</em>'
+        + ("</a>" if h[3] else "</div>") for h in site.get("project_history", []))
+    n_items = sum(len(g["items"]) for g in groups)
     return f'''<section class="skillset" id="skills">
-  <div class="sec-head reveal"><h2>Skills</h2><p class="muted">Everything I use to take a machine from idea to working product: design, electronics, code, AI and the workshop.</p></div>
-  <div class="sk-grid">{cards}</div>
+  <div class="sec-head reveal"><h2>Skills</h2><p class="muted">I take a machine from idea to working product myself: the design, the build, the electronics, the code and the AI. Every skill below is backed by a real project on this site.</p></div>
+  <h3 class="sk-sub reveal">What I do</h3>
+  <div class="pillars">{"".join(pil)}</div>
+  <h3 class="sk-sub reveal">Full toolkit <span class="muted">{n_items} skills and tools</span></h3>
+  <div class="kit">{kit}</div>
   <div class="sk-lower">
     <div class="sk-exp reveal"><h3>Experience & education</h3><ul>{exp}</ul></div>
     <div class="sk-work"><h3 class="reveal">In the workshop</h3>{vid}<div class="gallery sk-gallery">{figs}</div></div>
   </div>
+  {f'<div class="ph reveal"><h3>All my projects</h3><p class="muted small">The full list from my CV. The ones with a page on this site open when you click them.</p><div class="ph-grid">{hist}</div></div>' if hist else ""}
 </section>
 '''
 
@@ -510,7 +529,7 @@ def build_home(projects, site, drawings=()):
 </section>
 ''')
     steps = "".join(f'<li class="reveal" style="--i:{i}"><b>{esc(a)}</b><span>{esc(b)}</span></li>' for i, (a, b) in enumerate(site["process"]))
-    out.append(skills_section(site))
+    out.append(skills_section(site, projects))
     out.append(f'''<section class="about" id="about">
   <div class="about-text reveal"><h2>About me</h2>{rich(site["about"])}</div>
   <div class="process reveal"><h3 class="mini">How I work</h3><ol>{steps}</ol></div>
