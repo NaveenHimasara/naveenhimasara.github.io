@@ -3,6 +3,13 @@
   "featured": true,
   "category": "embedded",
   "badge": "PCB",
+  "related": [
+    {
+      "slug": "alphaflight-drone",
+      "label": "The flight controller I built for this board",
+      "text": "AlphaFlight flight controller: my own firmware with a 1 kHz stabilisation loop, autotune, phone control over Wi-Fi and wireless updates."
+    }
+  ],
   "title": "AlphaFlight Mini: ESP32-S3 Drone Flight Board",
   "short": "AlphaFlight Mini PCB",
   "tagline": "A complete micro-drone on one board: ESP32-S3, battery charging, power conversion, four motor drivers, USB-C and a kill switch.",
@@ -43,7 +50,7 @@
   "contribution": [
     "Designed all 6 schematic sheets: power (charger, buck-boost, filtering), ESP32-S3, sensors, motor drivers (AO3400A + Schottky diodes) and USB-C.",
     "Laid out the board with motor connectors marked CW / CCW at each corner and a labelled GPIO breakout.",
-    "Wrote the flight firmware that runs on it (see the AlphaFlight drone project)."
+    "Wrote the flight controller software that runs on it (see the linked AlphaFlight flight controller project)."
   ],
   "tech": "Compact mixed-signal PCB design, battery power management, motor driving.",
   "tech_tags": [

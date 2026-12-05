@@ -1,7 +1,14 @@
 {
-  "order": 4,
+  "order": 19,
   "featured": true,
-  "category": "embedded",
+  "category": "tools",
+  "related": [
+    {
+      "slug": "alphaflight-pcb",
+      "label": "The drone board I designed for it",
+      "text": "AlphaFlight Mini: my own ESP32-S3 drone PCB with charging, power conversion and four motor drivers. This controller software runs on it."
+    }
+  ],
   "title": "AlphaFlight: ESP32 Drone Flight Controller",
   "short": "AlphaFlight Drone",
   "tagline": "My own drone flight controller: 1 kHz stabilisation loop, autotune, phone control over Wi-Fi, wireless firmware updates and a custom PCB.",
