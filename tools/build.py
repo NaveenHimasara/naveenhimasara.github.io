@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PROJECTS = ROOT / "projects"
 DRAWINGS = ROOT / "drawings"
 DRAW_COL = "#22d3ee"
+import hashlib as _hl
+ASSET_V = _hl.md5(b"".join((Path(__file__).resolve().parent.parent / "assets" / f).read_bytes() for f in ("site.css", "site.js", "viewer.js"))).hexdigest()[:8]
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"}
 VID_EXT = {".mp4", ".webm", ".mov"}
 CATS = {
@@ -153,8 +155,8 @@ def head(title, desc, rel, site, image=None, url=None):
 <meta property="og:description" content="{esc(desc)}">
 {og_img}{og_url}
 <link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{rel}assets/site.css">
-<script defer src="{rel}assets/site.js"></script>
+<link rel="stylesheet" href="{rel}assets/site.css?v={ASSET_V}">
+<script defer src="{rel}assets/site.js?v={ASSET_V}"></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -393,7 +395,7 @@ def build_drawing(d, drawings, site):
 <nav class="pn">{others}</nav>
 <section class="cta reveal"><h2>Need a machine designed?</h2><p class="muted">I can take a machine from idea to full SolidWorks drawings ready for fabrication.</p><div class="contact-btns">{contact_buttons(site)}</div></section>
 </main>
-<script>window.DRAW={data};</script><script defer src="{rel}assets/viewer.js"></script>''')
+<script>window.DRAW={data};</script><script defer src="{rel}assets/viewer.js?v={ASSET_V}"></script>''')
     out.append(footer(site))
     (DRAWINGS / d["slug"] / "index.html").write_text("".join(out), encoding="utf-8")
 
