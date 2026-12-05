@@ -192,9 +192,10 @@ def card_media(p, rel):
     return f'<img src="{rel}assets/covers/{p["slug"]}.svg" alt="{esc(p["title"])}" loading="lazy">'
 
 
-def stats_html(stats, cls="stats"):
+def stats_html(stats, cls="stats", count=None):
     if not stats:
         return ""
+    stats = [dict(s, value=str(count)) if s.get("value") == "auto" and count is not None else s for s in stats]
     cells = "".join(f'<div class="stat"><strong data-count="{esc(s["value"])}">{esc(s["value"])}</strong><span>{esc(s["label"])}</span></div>'
                     for s in stats)
     return f'<div class="{cls}">{cells}</div>'
@@ -238,19 +239,7 @@ def build_project(p, projects, site):
   <div class="phero-media reveal">{hero_media}</div>
 </section>
 ''')
-    short = ["The problem", "Why I built it", "Technical challenges", "My contribution", "Technology & skills", "Why it is valuable", "Final result"]
-    qnav = "".join(f'<a href="#{k}"><span>{i + 1}</span>{esc(short[i])}</a>' for i, (k, q, _) in enumerate(QUESTIONS))
-    out.append(f'<div class="qlayout"><nav class="qnav" aria-label="Questions">{qnav}</nav><div class="qcol">')
-    out.append(flow_html(p.get("flow")))
-    for i, (k, q, ic) in enumerate(QUESTIONS):
-        body = rich(p.get(k, ""))
-        extra = ""
-        if k == "tech" and p.get("tech_tags"):
-            extra = '<div class="chips">' + "".join(f"<span>{esc(t)}</span>" for t in p["tech_tags"]) + "</div>"
-        if k == "contribution" and p.get("chat"):
-            extra = chat_html(p["chat"])
-        out.append(f'''<section class="qa reveal" id="{k}"><div class="qhead"><span class="qnum">{i + 1}</span>{icon(ic, 24)}<h2>{esc(q)}</h2></div>
-<div class="qbody">{body}{extra}</div></section>''')
+    out.append('<section class="media-top">')
     # gallery
     if p["_images"]:
         figs = "".join(
@@ -264,6 +253,21 @@ def build_project(p, projects, site):
             f'<source src="videos/{esc(v)}"></video><figcaption>{esc(caps.get(v, nice_name(v)))}</figcaption></figure>'
             for v, po in p["_videos"])
         out.append(f'<section class="gallery-sec" id="videos"><h2 class="sec-title reveal">Videos</h2><div class="videos">{vids}</div></section>')
+    out.append('</section>')
+    out.append('<div class="details-head reveal"><h2>Project details</h2><p class="muted">The problem, why I built it, the challenges, my contribution, the technology, the value and the result.</p></div>')
+    short = ["The problem", "Why I built it", "Technical challenges", "My contribution", "Technology & skills", "Why it is valuable", "Final result"]
+    qnav = "".join(f'<a href="#{k}"><span>{i + 1}</span>{esc(short[i])}</a>' for i, (k, q, _) in enumerate(QUESTIONS))
+    out.append(f'<div class="qlayout"><nav class="qnav" aria-label="Questions">{qnav}</nav><div class="qcol">')
+    out.append(flow_html(p.get("flow")))
+    for i, (k, q, ic) in enumerate(QUESTIONS):
+        body = rich(p.get(k, ""))
+        extra = ""
+        if k == "tech" and p.get("tech_tags"):
+            extra = '<div class="chips">' + "".join(f"<span>{esc(t)}</span>" for t in p["tech_tags"]) + "</div>"
+        if k == "contribution" and p.get("chat"):
+            extra = chat_html(p["chat"])
+        out.append(f'''<section class="qa reveal" id="{k}"><div class="qhead"><span class="qnum">{i + 1}</span>{icon(ic, 24)}<h2>{esc(q)}</h2></div>
+<div class="qbody">{body}{extra}</div></section>''')
     if p.get("credits"):
         out.append(f'<p class="credits muted small">{p["credits"]}</p>')
     out.append("</div></div>")
@@ -296,7 +300,7 @@ def build_home(projects, site):
     <p class="role">{esc(site["title"])} · {esc(site["subtitle"])}</p>
     <p class="lead">{esc(site["intro"])}</p>
     <div class="hero-btns"><a class="btn primary" href="#projects">See my projects {icon("arrow", 18)}</a><a class="btn" href="#contact">Contact me</a></div>
-    {stats_html(site.get("stats"), "stats big")}
+    {stats_html(site.get("stats"), "stats big", len(projects))}
   </div>
   <div class="showcase reveal" aria-label="Featured projects">{slides}<div class="dots">{"".join(f"<i{' class=on' if i == 0 else ''}></i>" for i in range(len(shows)))}</div></div>
 </section>

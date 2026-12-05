@@ -262,3 +262,14 @@ button.hero-img:hover img { transform: scale(1.03); }
   .stats.big .stat strong { font-size: 26px; }
   .lb-prev, .lb-next { top: auto; bottom: 20px; }
 }
+
+/* pictures and videos first, details below */
+.media-top { margin: 0 0 10px; }
+.media-top .sec-title { margin-top: 6px; }
+.details-head { margin: 46px 0 18px; padding-top: 30px; border-top: 1px solid var(--line); }
+.details-head h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 800; margin-bottom: 6px; }
+@media (max-width: 980px) {
+  .phero { padding-top: 18px; gap: 18px; }
+  .phero-media { order: -1; }
+  .hero-img img { max-height: 62vh; }
+}

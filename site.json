@@ -14,7 +14,7 @@
   "github": "https://github.com/NaveenHimasara",
   "og_image": "projects/humanoid-robot/images/01-hard-pose-one-leg.png",
   "stats": [
-    {"value": "21", "label": "projects on this page"},
+    {"value": "auto", "label": "projects on this page"},
     {"value": "10+", "label": "AI models trained and deployed"},
     {"value": "6", "label": "PCBs designed in KiCad"},
     {"value": "3", "label": "Linux servers I run 24/7"}
