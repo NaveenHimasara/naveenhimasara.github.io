@@ -45,6 +45,7 @@ QUESTIONS = [
     ("result", "What was the final result?", "flag"),
 ]
 ICONS = {
+    "grid": '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     "code": '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
     "flask": '<path d="M9 3h6M10 3v6L4.5 18.5A1.6 1.6 0 006 21h12a1.6 1.6 0 001.5-2.5L14 9V3"/><path d="M7.5 14h9"/>',
     "target": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
@@ -522,10 +523,11 @@ def build_home(projects, site, drawings=()):
 </section>
 """)
 
-    chips = '<button class="chip on" data-f="all">All <b>' + str(len(projects) + len(drawings)) + '</b></button>' + "".join(
-        f'<button class="chip" data-f="{k}"{' id="research"' if k == "research" else ""} style="--cat:{c}">{esc(l)} <b>{sum(1 for p in projects if p["category"] == k)}</b></button>'
-        for k, (l, c) in CATS.items() if any(p["category"] == k for p in projects)) + (
-        f'<button class="chip" data-f="drawings" id="drawings" style="--cat:{DRAW_COL}">Drawings <b>{len(drawings)}</b></button>' if drawings else "")
+    cat_keys = [k for k in CATS if any(p["category"] == k for p in projects)]
+    chips = (f'<button class="chip on" data-f="all" style="--cat:#e8ecf7">{icon("grid", 18)}<span>All</span><b>{len(projects) + len(drawings)}</b></button>' + "".join(
+        f'<button class="chip" data-f="{k}"{' id="research"' if k == "research" else ""} style="--cat:{CATS[k][1]}">{icon(CAT_ICON[k], 18)}<span>{esc(CATS[k][0])}</span><b>{sum(1 for p in projects if p["category"] == k)}</b></button>'
+        for k in cat_keys) + (
+        f'<button class="chip" data-f="drawings" id="drawings" style="--cat:{DRAW_COL}">{icon("ruler", 18)}<span>Drawings</span><b>{len(drawings)}</b></button>' if drawings else ""))
     cards = []
     for p in projects:
         label, col = CATS[p["category"]]
@@ -536,11 +538,22 @@ def build_home(projects, site, drawings=()):
   <div class="card-media">{card_media(p, rel)}{badge}{('<span class="vbadge">' + icon("play", 12) + " video</span>") if p["_videos"] else ""}{('<span class="vbadge live">' + icon("play", 12) + " try it live</span>") if p.get("live") else ""}</div>
   <div class="card-body"><span class="cat">{icon(CAT_ICON[p["category"]], 15)}{esc(label)}</span><h3>{esc(p["title"])}</h3><p>{esc(p["tagline"])}</p>
   <div class="cstats">{st}</div><div class="tags">{tags}</div></div></a>''')
+    by_cat = {}
+    for p, c in zip(projects, cards):
+        by_cat.setdefault(p["category"], []).append(c)
+    def grp_head(k, label, col, ic, n):
+        return f'<div class="grp-head" data-grp="{k}" style="--cat:{col}">{icon(ic, 20)}<h3>{esc(label)}</h3><b>{n}</b></div>'
+    grouped = []
+    for k in cat_keys:
+        grouped.append(grp_head(k, CATS[k][0], CATS[k][1], CAT_ICON[k], len(by_cat[k])))
+        grouped += by_cat[k]
+    if drawings:
+        grouped.append(grp_head("drawings", "SolidWorks Drawings", DRAW_COL, "ruler", len(drawings)))
+        grouped += drawing_cards(drawings)
     out.append(f'''<section class="projects" id="projects">
-  <div class="sec-head reveal"><h2>Projects &amp; Drawings</h2><p class="muted">Each project page answers seven questions: the problem, why I built it, what was hard, what I did, the technology, why it matters, and the result. SolidWorks drawing sets open in a view-only sheet viewer.</p></div>
-  <div class="filters reveal"><div class="chips-row">{chips}</div><input class="search" type="search" placeholder="Search projects and drawings, e.g. ESP32, YOLO, SolidWorks" aria-label="Search projects"></div>
-  <div class="grid">{"".join(cards + drawing_cards(drawings))}</div>
-  <p class="empty muted center" hidden>No project matches that search.</p>
+  <div class="sec-head reveal"><h2>Projects &amp; Drawings</h2><p class="muted">{len(projects)} projects and {len(drawings)} SolidWorks drawing sets, all my own work, sorted into {len(cat_keys) + (1 if drawings else 0)} groups. Pick a group, or scroll to see them all.</p></div>
+  <div class="filters reveal"><small class="pick-label">Choose a category</small><div class="chips-row">{chips}</div></div>
+  <div class="grid">{"".join(grouped)}</div>
 </section>
 ''')
     steps = "".join(f'<li class="reveal" style="--i:{i}"><b>{esc(a)}</b><span>{esc(b)}</span></li>' for i, (a, b) in enumerate(site["process"]))
