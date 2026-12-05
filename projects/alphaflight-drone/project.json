@@ -72,10 +72,14 @@
     "Firmware v3.1 with 1 kHz loop, autotune, self-fly tab and OTA is built; the custom PCB is designed.",
     "Currently in tuning and flight testing, with battery and gyro-noise fixes in progress."
   ],
-  "cover": "01-pilot-app.png",
+  "cover": "00-assembled-drone.jpg",
   "captions": {
     "01-pilot-app.png": "Phone pilot screen (shown here with no drone connected)",
     "02-tune-tab.png": "Live tuning tab",
-    "03-alphaflight-pcb.png": "AlphaFlight Mini V1.0 PCB (KiCad)"
+    "03-alphaflight-pcb.png": "AlphaFlight Mini V1.0 PCB (KiCad)",
+    "00-assembled-drone.jpg": "The assembled drone",
+    "00b-frame-and-props.jpg": "Frame and propellers",
+    "v1-motor-test.mp4": "Motor test",
+    "v2-assembled-drone.mp4": "The assembled drone"
   }
 }

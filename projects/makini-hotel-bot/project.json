@@ -68,5 +68,13 @@
   ],
   "result": [
     "Login, WhatsApp AI bot and guest profiles are live on a public domain. More steps follow with the client."
-  ]
+  ],
+  "captions": {
+    "01-conversation.jpg": "A guest booking chat answered by the AI (demo data)",
+    "02-overview.jpg": "Staff overview (demo data)",
+    "03-guest-profile.jpg": "Guest profile with stay details (demo data)",
+    "04-packages.jpg": "Packages the AI uses to answer (demo data)",
+    "05-guests.jpg": "Guest list (demo data)"
+  },
+  "cover": "01-conversation.jpg"
 }

@@ -92,5 +92,13 @@
   "result": [
     "Running live on the company server with the staff dashboard, filter layer and reply verification.",
     "The same base was reused for ACME AI and the Makini hotel bot."
-  ]
+  ],
+  "captions": {
+    "01-dashboard-home.jpg": "Dashboard home (demo data)",
+    "02-conversation.jpg": "A customer conversation answered by the AI (demo data)",
+    "03-orders.jpg": "Orders taken from chats (demo data)",
+    "04-demand.jpg": "Demand: what customers ask for most (demo data)",
+    "05-token-usage.jpg": "AI token usage and cost tracking (demo data)"
+  },
+  "cover": "02-conversation.jpg"
 }

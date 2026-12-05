@@ -1,0 +1,88 @@
+{
+  "order": 11.5,
+  "featured": true,
+  "category": "embedded",
+  "badge": "Client project",
+  "title": "Alpha Noise: Office Noise Monitoring Mesh for Elephant House",
+  "short": "Alpha Noise",
+  "tagline": "Battery sensor nodes with INMP441 microphones form a self-healing ESP-NOW mesh and show live dB(A) levels for each office section on a floor-plan dashboard.",
+  "meta": {
+    "Client": "Elephant House (office)",
+    "Status": "Prototype nodes + dashboard working",
+    "Role": "Hardware, firmware, dashboard"
+  },
+  "stats": [
+    {
+      "value": "2 s",
+      "label": "live update cycle"
+    },
+    {
+      "value": "16",
+      "label": "nodes per mesh"
+    },
+    {
+      "value": "2",
+      "label": "INMP441 mics per node"
+    },
+    {
+      "value": "125 ms",
+      "label": "dB(A) fast window"
+    }
+  ],
+  "flow": [
+    "INMP441 mics (I2S, 16 kHz)",
+    "dB(A) avg + peak per node",
+    "ESP-NOW mesh, elected leader",
+    "ESP32-S3 gateway",
+    "Floor-plan dashboard + alerts",
+    "WiFi bridge to office network"
+  ],
+  "problem": "The Elephant House office wanted to know which section of the open office makes the most noise, for example teams talking for a long time instead of working, without cameras and without recording anyone.",
+  "why": "Noise level is a simple, privacy-friendly signal: the nodes measure only sound level in dB(A), never record or send audio. A map with live levels lets managers see busy or noisy sections at a glance.",
+  "challenge": [
+    "<b>Real measurement on tiny hardware</b>: continuous I2S capture with DC blocking, 125 ms Fast windows and an average and a peak dB(A) per 2 s cycle, calibrated against a reference meter.",
+    "<b>No WiFi cables or router setup for nodes</b>: nodes talk over ESP-NOW and elect a leader by themselves; if the leader goes quiet, another node takes over within about 5 s.",
+    "<b>Synchronised readings</b>: every node free-runs its own 2 s timer, so the leader collects readings in a short window and drops stale ones.",
+    "<b>Battery nodes</b>: battery voltage is read through a divider and shown on the dashboard so a flat node is found early."
+  ],
+  "contribution": [
+    "Built the sensor nodes: Seeed XIAO ESP32 boards with two INMP441 microphones, status LEDs (mesh, audio, life) and a battery in a round 3D-printed case.",
+    "Wrote the node firmware: I2S audio pipeline, dB(A) maths, ESP-NOW protocol, leader election, settings stored in LittleFS.",
+    "Wrote the ESP32-S3 gateway with its own dashboard: floor plan with draggable sensor beacons, threshold alerts (level + duration), technical view with raw readings, network and OTA update pages.",
+    "Added a second ESP32 board that joins the office WiFi and mirrors the dashboard so it can be opened from office PCs and phones."
+  ],
+  "tech": "Embedded audio measurement, ESP-NOW mesh networking, embedded web dashboards and over-the-air updates.",
+  "tech_tags": [
+    "Seeed XIAO ESP32",
+    "ESP32-S3",
+    "INMP441 I2S mic",
+    "ESP-NOW mesh",
+    "Leader election",
+    "dB(A) metering",
+    "LittleFS",
+    "OTA updates",
+    "PlatformIO / C++"
+  ],
+  "value": [
+    "Managers see which office section is noisy, live, without cameras or audio recording.",
+    "Nodes are placed anywhere and join the mesh by themselves; no extra network setup."
+  ],
+  "result": [
+    "Working nodes, mesh and gateway dashboard with live floor-plan alerts, tested on the bench and on a phone."
+  ],
+  "cover": "03-nodes-on-the-bench.jpg",
+  "captions": {
+    "01-sensor-node.jpg": "A sensor node in its round 3D-printed case",
+    "02-inside-the-node.jpg": "Inside a node: two 18650 cells and the wiring to the board",
+    "03-nodes-on-the-bench.jpg": "Nodes on the bench during mesh testing",
+    "04-live-alert-floor-plan.jpg": "Dashboard: floor plan with a section over the noise limit (demo data)",
+    "05-phone-view.jpg": "The same dashboard on a phone (demo data)",
+    "06-node-readings.jpg": "Live dB(A) average and peak readings per node (demo data)",
+    "v1-node-and-dashboard.mp4": "A node reacting live on the dashboard",
+    "v2-live-alert.mp4": "Noise alert when a section stays over the limit",
+    "v3-inside-the-node.mp4": "Inside the sensor node",
+    "v4-phone-floor-plan.mp4": "Floor plan on a phone",
+    "v5-nodes-and-phone.mp4": "Several nodes and the phone dashboard together",
+    "v6-office-floor-plan.mp4": "The office floor plan view"
+  }
+}
