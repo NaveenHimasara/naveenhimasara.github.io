@@ -69,6 +69,9 @@
     "02-real-vs-map.png": "Real room (left) vs the map stereo vision built (right)",
     "03-3d-points.png": "3D point model from stereo depth",
     "04-floor-map.png": "Floor map from a simulated walk",
-    "vision_walk.mp4": "Camera-only steering along a path (simulation)"
-  }
+    "vision_walk.mp4": "Camera-only steering along a path (simulation)",
+    "00-real-camera-path-ai.mp4": "Real robot camera in my room: the path AI marks free floor (green) and obstacles (red) and picks a heading",
+    "00-real-camera-results.jpg": "Real photos: camera | correct answer | path AI result (green walk, red obstacle, yellow edge)"
+  },
+  "videos_first": true
 }
