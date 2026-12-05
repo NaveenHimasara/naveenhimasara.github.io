@@ -50,5 +50,9 @@
   ],
   "result": [
     "All three devices paired and syncing; the server keeps only the latest status."
-  ]
+  ],
+  "captions": {
+    "01-device-link-page.jpg": "Device Link page on the Pi: laptop and two phones, live battery"
+  },
+  "cover": "01-device-link-page.jpg"
 }

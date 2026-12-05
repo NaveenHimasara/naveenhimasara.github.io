@@ -340,3 +340,29 @@ button.hero-img:hover img { transform: scale(1.03); }
   .vthumbs button { width: 82px; }
 }
 @media print { .viewer, .vthumbs, .drawings .card-media { display: none !important; } }
+
+/* live tool button */
+.live-box { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.live-box .btn { height: 50px; font-size: 16px; }
+
+/* front page guide */
+.explore, .trylive { max-width: 1200px; margin: 0 auto; padding: 40px 22px 10px; }
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.ex-card { display: flex; flex-direction: column; gap: 10px; padding: 26px; border-radius: 20px; text-decoration: none; color: inherit;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cat) 18%, transparent), rgba(255,255,255,.03));
+  border: 1px solid color-mix(in srgb, var(--cat) 45%, transparent); transition: transform .2s, box-shadow .2s; }
+.ex-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px var(--cat); }
+.ex-card .ic { color: var(--cat); }
+.ex-card b { font-size: 22px; }
+.ex-card span { opacity: .8; line-height: 1.55; }
+.ex-card em { font-style: normal; font-weight: 700; color: var(--cat); display: inline-flex; align-items: center; gap: 6px; margin-top: auto; }
+.tl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.tl-card { border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.04); border: 1px solid rgba(244,114,182,.35); display: flex; flex-direction: column; }
+.tl-media { display: block; aspect-ratio: 16/9; overflow: hidden; }
+.tl-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+.tl-card:hover .tl-media img { transform: scale(1.04); }
+.tl-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.tl-body h3 { margin: 0; font-size: 18px; }
+.tl-body p { margin: 0; opacity: .78; font-size: 14.5px; line-height: 1.5; }
+.tl-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+.vbadge.live { background: rgba(244,114,182,.9); color: #fff; left: auto; right: 10px; }

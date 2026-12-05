@@ -48,5 +48,10 @@
   ],
   "result": [
     "Runs at start-up every day."
-  ]
+  ],
+  "captions": {
+    "01-ram-guard-window.jpg": "RAM Guard main window: RAM bar, rules and recently ended apps",
+    "02-background-panel.jpg": "Background-apps panel (opens by itself at 80 % RAM)"
+  },
+  "cover": "01-ram-guard-window.jpg"
 }

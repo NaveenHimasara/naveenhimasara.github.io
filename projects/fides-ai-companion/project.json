@@ -72,12 +72,14 @@
     "Gimbal camera scan finds an object with one AI call and centres it within 1°.",
     "Desktop window, Quick Mode, Telegram and an Android app all talk to the same assistant."
   ],
-  "cover": "01-fides.jpg",
+  "cover": "00-fides-app.jpg",
   "captions": {
     "01-fides.jpg": "FIDES character art used in the app",
     "02-happy.jpg": "One of her emotion expressions",
     "03-listening.jpg": "Listening state",
     "04-orb.png": "Animated FIDES orb (phone lock screen)",
-    "FIDES_orb_calm.mp4": "FIDES orb animation"
+    "FIDES_orb_calm.mp4": "FIDES orb animation",
+    "00-fides-app.jpg": "The FIDES desktop app (sample chat)",
+    "00b-hearing-settings.jpg": "Settings: offline Whisper hearing, wake word and push-to-talk"
   }
 }

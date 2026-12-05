@@ -73,7 +73,7 @@
   "result": [
     "V1.0 schematic and PCB complete with BOM and interactive BOM; design review and prototype are next."
   ],
-  "cover": "00-assembled-board.jpg",
+  "cover": "01-3d-view.png",
   "captions": {
     "01-3d-view.png": "3D view of the AlphaHeater board",
     "02-top.png": "Top side",
@@ -87,5 +87,6 @@
     "v3-pcb-panel.mp4": "The manufactured PCB panel",
     "v4-assembled-board.mp4": "Assembled board",
     "v5-heating-test.mp4": "Heating test"
-  }
+  },
+  "videos_first": true
 }
