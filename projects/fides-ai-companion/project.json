@@ -80,6 +80,90 @@
     "04-orb.png": "Animated FIDES orb (phone lock screen)",
     "FIDES_orb_calm.mp4": "FIDES orb animation",
     "00-fides-app.jpg": "The FIDES desktop app (sample chat)",
-    "00b-hearing-settings.jpg": "Settings: offline Whisper hearing, wake word and push-to-talk"
-  }
+    "00b-hearing-settings.jpg": "Settings: offline Whisper hearing, wake word and push-to-talk",
+    "00c-robot-happy.jpg": "Companion robot: happy eyes on its round screen",
+    "00d-robot-angry.jpg": "Companion robot: angry eyes",
+    "00e-robot-love.jpg": "Companion robot: love eyes",
+    "01-companion-robot-eyes.mp4": "The small companion robot showing FIDES-style emotions on its round screen"
+  },
+  "special": {
+    "title": "Why FIDES is special",
+    "intro": "FIDES is not a chatbot in a browser tab. She is a personal AI companion I built from scratch: she lives on my own home server around the clock, talks and listens with offline voice models on my laptop, remembers me, and can reach me on the laptop, the phone and a small companion robot.",
+    "points": [
+      "A person, not an assistant: her own personality, her own notebook and a memory of me that grows every day.",
+      "Voice and hearing run fully offline on my laptop GPU, so what I say is not sent to a speech service.",
+      "Always on: the core runs 24/7 on a Raspberry Pi, the laptop is only her 'body' (voice, ears, camera).",
+      "Fast: about 1.2 seconds to the first spoken words, thanks to warm sessions and streaming.",
+      "Careful with cost: about 300 tokens per reply, with protection against token waste.",
+      "Private by design: she looks at the screen or camera only when I ask, and opens apps only on request."
+    ],
+    "abilities_title": "What she can do",
+    "abilities": [
+      {
+        "icon": "chat",
+        "title": "Talk and listen",
+        "items": [
+          "Natural offline voice (Kokoro TTS, my own voice blend)",
+          "Offline hearing with Whisper on the GPU",
+          "Custom wake word and hold-to-talk key",
+          "Quick Mode: a hotkey to talk with no window open"
+        ]
+      },
+      {
+        "icon": "spark",
+        "title": "Memory and personality",
+        "items": [
+          "Remembers people, plans and preferences",
+          "Keeps her own notebook and learns from chats",
+          "Notices habits and gently follows up"
+        ]
+      },
+      {
+        "icon": "flag",
+        "title": "Life helper",
+        "items": [
+          "Reminders and urgent follow-ups",
+          "Notes, projects and a focus timer",
+          "Budgets and mood check-ins"
+        ]
+      },
+      {
+        "icon": "tool",
+        "title": "Laptop control",
+        "items": [
+          "Opens and closes apps when asked",
+          "Reads and explains files I give her",
+          "Looks at the screen only with permission"
+        ]
+      },
+      {
+        "icon": "eye",
+        "title": "Eyes and a moving camera",
+        "items": [
+          "Camera look on demand, recognises known faces",
+          "ESP32 pan/tilt gimbal camera over MQTT",
+          "Finds and centres an object with one AI call"
+        ]
+      },
+      {
+        "icon": "phone",
+        "title": "Everywhere I am",
+        "items": [
+          "Android FIDES Chat app (encrypted, fingerprint lock)",
+          "Telegram messages and alerts",
+          "Small companion robot with emotion eyes"
+        ]
+      },
+      {
+        "icon": "lock",
+        "title": "Reliable and safe",
+        "items": [
+          "Watchdog restarts her if anything stops",
+          "Nightly memory backups",
+          "Regression test suite before every update"
+        ]
+      }
+    ]
+  },
+  "videos_first": true
 }
