@@ -48,5 +48,9 @@
   ],
   "result": [
     "Works reliably across monitors and scales with very low memory."
-  ]
+  ],
+  "captions": {
+    "01-autoyes-window.jpg": "AutoYes window: screen to watch, scan speed, press count"
+  },
+  "cover": "01-autoyes-window.jpg"
 }

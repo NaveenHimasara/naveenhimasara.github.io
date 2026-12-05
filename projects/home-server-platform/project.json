@@ -59,5 +59,10 @@
   ],
   "result": [
     "All my services run on these servers: FIDES core, bots, counters, Money, Stock Watch, Device Link and the gimbal camera page."
-  ]
+  ],
+  "captions": {
+    "01-pi-portal-health.jpg": "Pi portal: live health of the server (addresses hidden)",
+    "02-pi-portal-tools.jpg": "Tools, services and one-click commands on the portal"
+  },
+  "cover": "01-pi-portal-health.jpg"
 }

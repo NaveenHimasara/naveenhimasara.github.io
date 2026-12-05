@@ -68,7 +68,7 @@
   "result": [
     "V1.0 schematic and layout complete with interactive BOM."
   ],
-  "cover": "00-real-board.jpg",
+  "cover": "01-3d-view.png",
   "captions": {
     "01-3d-view.png": "3D view of AlphaFlight Mini",
     "02-top.png": "Top side: ESP32-S3 and motor corners",
@@ -78,5 +78,6 @@
     "00b-board-powered.jpg": "Board powered up",
     "v1-board-power-on.mp4": "First power-on",
     "v2-board-leds.mp4": "Status LEDs working"
-  }
+  },
+  "videos_first": true
 }

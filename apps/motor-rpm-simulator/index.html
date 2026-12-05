@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motor RPM Simulator</title>
+<style>
+:root{
+  --bg:#f0f2f5;--panel:#fff;--border:#d4d6de;--text:#1c1c2e;--muted:#6b6d80;
+  --accent:#2563eb;--teal:#0d9488;--amber:#d97706;--purple:#7c3aed;--danger:#dc2626;--green:#16a34a;
+  --input-bg:#f7f8fb;--radius:8px;--shadow:0 1px 4px rgba(0,0,0,0.09);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;height:100vh;overflow:hidden;}
+.app{display:flex;flex-direction:column;height:100vh;}
+/* SCREENS */
+.screen{display:none;flex-direction:column;height:100vh;}
+.screen.active{display:flex;}
+/* TOPBAR */
+.topbar{background:var(--panel);border-bottom:1px solid var(--border);padding:8px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0;z-index:10;}
+.topbar h1{font-size:16px;font-weight:700;color:var(--accent);}
+.badge{background:#dbeafe;color:var(--accent);border-radius:4px;padding:2px 8px;font-size:11px;font-weight:700;}
+.topbar .sub{font-size:12px;color:var(--muted);}
+.live{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);margin-left:auto;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.3s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+/* LAYOUT */
+.main{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:290px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;}
+.sb-section{padding:12px 14px;border-bottom:1px solid var(--border);}
+.sb-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:9px;}
+.workspace{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.sim-area{flex:1;display:grid;grid-template-columns:1fr 300px 1fr;overflow:hidden;}
+.sim-col{display:flex;flex-direction:column;border-right:1px solid var(--border);overflow:hidden;}
+.sim-col:last-child{border-right:none;}
+.col-head{padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);flex-shrink:0;}
+.col-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:12px 10px;gap:8px;overflow-y:auto;}
+.gear-col{background:#f9f9f7;}
+/* INPUTS */
+label{display:block;font-size:10px;font-weight:600;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em;}
+input[type=number],select{width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text);font-size:13px;outline:none;transition:border-color .15s;}
+input[type=number]:focus,select:focus{border-color:var(--accent);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;}
+/* BUTTONS */
+.btn{padding:6px 13px;border:1px solid var(--border);border-radius:5px;background:var(--panel);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn:hover{background:#f0f0fa;border-color:var(--accent);color:var(--accent);}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn.pri:hover{background:#1d4ed8;}
+.btn.lift-btn{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:none;padding:6px 16px;font-weight:700;letter-spacing:.03em;}
+.btn.lift-btn:hover{opacity:.9;color:#fff;}
+.btn.back-btn{background:var(--panel);color:var(--accent);border-color:var(--accent);font-weight:700;}
+.btn.sm{padding:3px 9px;font-size:11px;}
+.btn.del{color:var(--danger);border-color:var(--danger);}
+.btn.del:hover{background:#fff0f0;}
+.mtbtn{padding:4px 10px;border:1.5px solid var(--border);border-radius:5px;background:var(--panel);color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;}
+.mtbtn.on{border-color:var(--accent);color:var(--accent);background:#eff6ff;}
+.gtbtn{padding:4px 10px;border:1.5px solid var(--border);border-radius:4px;background:var(--panel);color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;}
+.gtbtn.on{border-color:var(--teal);color:var(--teal);background:#f0fdf9;}
+/* CARDS */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;box-shadow:var(--shadow);}
+.stat-r{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;border-bottom:1px solid #f0f0f5;}
+.stat-r:last-child{border-bottom:none;}
+.sl{font-size:11px;color:var(--muted);}
+.sv{font-size:11px;font-weight:600;}
+.sv.a{color:var(--accent);}
+.sv.g{color:var(--green);}
+.sv.am{color:var(--amber);}
+/* BIG NUM */
+.big-num{text-align:center;}
+.big-num .n{font-size:28px;font-weight:800;line-height:1;}
+.big-num .u{font-size:13px;color:var(--muted);margin-left:3px;}
+.big-num .l{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:2px;}
+.divider{height:1px;background:var(--border);margin:7px 0;}
+/* KNOB */
+.rpm-slider{width:100%;accent-color:var(--accent);}
+/* GEAR VISUAL */
+.gsec{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:8px;width:100%;}
+.gsec-head{padding:6px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.gsec-body{padding:7px 9px;}
+.spd-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:#eff6ff;color:var(--accent);}
+.spd-badge.out{background:#f0fdf4;color:var(--green);}
+.layer-row{background:var(--input-bg);border:1px solid var(--border);border-radius:5px;padding:6px 8px;margin-bottom:5px;}
+.lr-title{font-size:10px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.info-box{background:#eff6ff;border-left:3px solid var(--accent);border-radius:4px;padding:5px 8px;font-size:11px;color:#334;margin-top:5px;}
+.behavior-bar{width:100%;height:5px;border-radius:3px;background:#e5e7eb;overflow:hidden;margin-top:2px;}
+.behavior-fill{height:100%;border-radius:3px;transition:width .3s,background .3s;}
+.motor-status{font-size:10px;color:var(--muted);text-align:center;min-height:14px;margin-top:3px;}
+/* VIBRATION GRAPH */
+.vib-graph-wrap{width:100%;background:#0d0d1a;border-radius:6px;overflow:hidden;border:1px solid #2a2a4a;}
+.vib-label{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#666;padding:3px 8px;background:#111128;display:flex;justify-content:space-between;align-items:center;}
+.vib-label span.hi{color:#60a5fa;font-weight:700;}
+/* ======================== LIFTING SCREEN ======================== */
+.lift-screen{flex:1;display:grid;grid-template-columns:1fr 300px;overflow:hidden;}
+.lift-canvas-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f1117;overflow:hidden;position:relative;}
+.lift-sidebar{background:var(--panel);border-left:1px solid var(--border);overflow-y:auto;padding:0;}
+.lift-sb-sec{padding:12px 14px;border-bottom:1px solid var(--border);}
+/* result panels */
+.result-ok{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:8px 12px;margin-top:8px;}
+.result-fail{background:#fff5f5;border:1px solid #fecaca;border-radius:6px;padding:8px 12px;margin-top:8px;}
+.result-warn{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:8px 12px;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ==================== MOTOR SIMULATOR SCREEN ==================== -->
+<div class="screen active" id="screenMotor">
+<div class="topbar">
+  <h1>⚙ Motor Simulator</h1>
+  <span class="badge">Real-World</span>
+  <span class="sub">True-speed simulation before you buy</span>
+  <button class="btn lift-btn" onclick="showLift()" style="margin-left:12px;">🏋 Lifting Simulator</button>
+  <div class="live"><span class="dot"></span>Live</div>
+</div>
+<div class="main">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-section">
+    <div class="sb-title">Motor Type</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button class="mtbtn on" onclick="setMType('brushless',this)">Brushless DC</button>
+      <button class="mtbtn" onclick="setMType('brush',this)">Brush DC</button>
+      <button class="mtbtn" onclick="setMType('stepper',this)">Stepper</button>
+    </div>
+    <div id="motorTypeDesc" style="font-size:10px;color:var(--muted);margin-top:7px;line-height:1.5;">Smooth, efficient. Near-zero vibration across full speed range.</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-title">Motor Specs</div>
+    <div class="row2" style="margin-bottom:7px;">
+      <div><label>Max RPM</label><input type="number" id="maxRPM" value="3000" min="1" max="200000" oninput="onMaxRPMChange()"></div>
+      <div><label>Torque (Nm)</label><input type="number" id="motorTorque" value="2.5" min="0.001" max="100000" step="0.1" oninput="recalc()"></div>
+    </div>
+    <div id="stepperFields" style="display:none;">
+      <div class="row2" style="margin-bottom:5px;">
+        <div><label>Steps/Rev</label><input type="number" id="stepSteps" value="200" min="1" oninput="onStepperChange()"></div>
+        <div><label>Microstep</label>
+          <select id="stepMicro" oninput="onStepperChange()">
+            <option value="1">Full (1)</option><option value="2">Half (2)</option>
+            <option value="4">1/4</option><option value="8">1/8</option>
+            <option value="16">1/16</option><option value="32">1/32</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div><label>Hold Torque (Nm)</label><input type="number" id="stepHold" value="0.9" min="0.001" step="0.1" oninput="recalc()"></div>
+        <div><label>Step Angle (°)</label><input type="number" id="stepAngle" value="1.8" readonly></div>
+      </div>
+      <div class="info-box" id="stepInfo">200 steps/rev | 1.8°/step</div>
+    </div>
+    <div id="brushFields" style="display:none;">
+      <div class="row2">
+        <div><label>No-load RPM</label><input type="number" id="brushNoLoad" value="3500" min="1" oninput="recalc()"></div>
+        <div><label>Brush Wear (%)</label><input type="number" id="brushWear" value="20" min="0" max="100" oninput="recalc()"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-title">Speed Control Knob</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;">
+      <canvas id="knobCanvas" width="100" height="100" style="cursor:pointer;"></canvas>
+      <div style="text-align:center;">
+        <span style="font-size:20px;font-weight:800;color:var(--accent);" id="knobRPMDisplay">1500</span>
+        <span style="font-size:12px;color:var(--muted);"> RPM</span>
+      </div>
+      <input type="range" class="rpm-slider" id="rpmSlider" min="0" max="3000" value="1500" oninput="onSliderChange(this.value)">
+      <div style="display:flex;justify-content:space-between;width:100%;font-size:10px;color:var(--muted);"><span>0</span><span id="sliderMaxLabel">3000</span></div>
+    </div>
+    <div class="motor-status" id="motorStatus">Medium speed — smooth</div>
+    <div style="margin-top:5px;">
+      <label>Smoothness</label>
+      <div class="behavior-bar"><div class="behavior-fill" id="behaviorFill" style="width:50%;background:var(--green);"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:1px;"><span>Rough</span><span>Smooth</span></div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-title">Add Gearbox</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+      <button class="gtbtn on" onclick="setGAdd('worm',this)">Worm</button>
+      <button class="gtbtn" onclick="setGAdd('planetary',this)">Planetary</button>
+      <button class="gtbtn" onclick="setGAdd('combination',this)">Combination</button>
+    </div>
+    <div id="gearAddPanel"></div>
+    <button class="btn pri" style="width:100%;margin-top:7px;" onclick="addGear()">+ Add Gearbox</button>
+  </div>
+
+  <div class="sb-section" style="flex:1;">
+    <div class="sb-title">Active Chain</div>
+    <div id="gearChain" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <div id="emptyChain" style="font-size:11px;color:var(--muted);text-align:center;padding:12px 0;">No gearboxes yet.</div>
+  </div>
+</div>
+
+<!-- SIMULATION -->
+<div class="workspace">
+<div class="sim-area">
+
+  <!-- INPUT MOTOR -->
+  <div class="sim-col">
+    <div class="col-head">Input Motor</div>
+    <div class="col-body">
+      <canvas id="motorCanvas" width="190" height="190"></canvas>
+      <!-- VIBRATION GRAPH INPUT -->
+      <div class="vib-graph-wrap" style="width:100%;max-width:220px;">
+        <div class="vib-label">Vibration <span class="hi" id="vibMotorAmp">0.00</span></div>
+        <canvas id="vibMotorCanvas" width="220" height="50"></canvas>
+      </div>
+      <div style="width:100%;max-width:220px;">
+        <div class="big-num">
+          <span class="n" id="dMotorRPM" style="color:var(--accent);">1500</span><span class="u">RPM</span>
+          <div class="l">Current Speed</div>
+        </div>
+        <div class="divider"></div>
+        <div class="stat-r"><span class="sl">Type</span><span class="sv" id="dMotorType">Brushless DC</span></div>
+        <div class="stat-r"><span class="sl">Torque</span><span class="sv a" id="dMotorTorque">2.50 Nm</span></div>
+        <div class="stat-r"><span class="sl">Power</span><span class="sv" id="dMotorPower">393 W</span></div>
+        <div class="stat-r"><span class="sl">ω</span><span class="sv" id="dMotorOmega">157.1 rad/s</span></div>
+        <div class="stat-r" id="stepStatRow" style="display:none;"><span class="sl">Step Angle</span><span class="sv am" id="dStepAngle">1.8°</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEAR -->
+  <div class="sim-col gear-col">
+    <div class="col-head">Gear</div>
+    <div class="col-body" id="gearColBody">
+      <div id="gearCalcDisplay" style="width:100%;">
+        <div style="text-align:center;color:var(--muted);font-size:12px;padding:24px 0;line-height:1.8;">No gearbox added.<br>Add one to see gear visuals.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="sim-col">
+    <div class="col-head">Output</div>
+    <div class="col-body">
+      <canvas id="outputCanvas" width="190" height="190"></canvas>
+      <!-- VIBRATION GRAPH OUTPUT -->
+      <div class="vib-graph-wrap" style="width:100%;max-width:220px;">
+        <div class="vib-label">Vibration <span class="hi" id="vibOutAmp" style="color:#34d399;">0.00</span></div>
+        <canvas id="vibOutCanvas" width="220" height="50"></canvas>
+      </div>
+      <div style="width:100%;max-width:220px;">
+        <div class="big-num">
+          <span class="n" id="dOutRPM" style="color:var(--teal);">1500</span><span class="u">RPM</span>
+          <div class="l">Output Speed</div>
+        </div>
+        <div class="divider"></div>
+        <div class="stat-r"><span class="sl">Output Torque</span><span class="sv g" id="dOutTorque">2.50 Nm</span></div>
+        <div class="stat-r"><span class="sl">Total Ratio</span><span class="sv" id="dTotalRatio">1:1</span></div>
+        <div class="stat-r"><span class="sl">Chain Eff.</span><span class="sv" id="dEff">100%</span></div>
+        <div class="stat-r"><span class="sl">Out Power</span><span class="sv" id="dOutPower">393 W</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div><!-- /main -->
+</div><!-- /screenMotor -->
+
+
+<!-- ==================== LIFTING SIMULATOR SCREEN ==================== -->
+<div class="screen" id="screenLift">
+<div class="topbar">
+  <button class="btn back-btn" onclick="showMotor()">← Back</button>
+  <h1 style="color:var(--purple);">🏋 Lifting Simulator</h1>
+  <span class="badge" style="background:#ede9fe;color:var(--purple);">Physics</span>
+  <span class="sub">Rotary arm lifting weight against gravity</span>
+  <div class="live"><span class="dot"></span>Live</div>
+</div>
+<div class="lift-screen">
+
+  <!-- CANVAS AREA: animation top, graph bottom -->
+  <div class="lift-canvas-wrap" style="flex-direction:column;justify-content:flex-start;align-items:stretch;">
+    <canvas id="liftCanvas" style="flex:1;width:100%;min-height:0;"></canvas>
+    <!-- graph strip -->
+    <div style="width:100%;background:#080c14;border-top:1px solid #1e2240;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:10px;padding:3px 10px;font-size:10px;color:#556;">
+        <span style="color:#60a5fa;">— Angle (°)</span>
+        <span style="color:#fbbf24;">— Motor Torque (Nm)</span>
+        <span style="color:#f87171;">— Load Torque (Nm)</span>
+        <span style="color:#34d399;">— Net Torque (Nm)</span>
+        <span style="margin-left:auto;color:#888;" id="graphTimeLabel">t=0s</span>
+      </div>
+      <canvas id="liftGraphCanvas" style="width:100%;display:block;" height="110"></canvas>
+    </div>
+    <!-- overlay stats -->
+    <div style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,.65);border-radius:7px;padding:8px 14px;font-size:12px;color:#e0e0f0;min-width:200px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:5px;">Live Physics</div>
+      <div style="display:grid;grid-template-columns:auto auto;gap:2px 14px;">
+        <span style="color:#999;">Arm Angle</span><span id="lo_angle" style="font-weight:700;color:#60a5fa;">0.0°</span>
+        <span style="color:#999;">Arm Speed</span><span id="lo_aspeed" style="font-weight:700;color:#60a5fa;">0.0 °/s</span>
+        <span style="color:#999;">Load Height</span><span id="lo_height" style="font-weight:700;color:#34d399;">0.00 m</span>
+        <span style="color:#999;">Motor Torque</span><span id="lo_mtorque" style="font-weight:700;color:#fbbf24;">0.00 Nm</span>
+        <span style="color:#999;">Load Torque</span><span id="lo_ltorque" style="font-weight:700;color:#f87171;">0.00 Nm</span>
+        <span style="color:#999;">Net Torque</span><span id="lo_ntorque" style="font-weight:700;">0.00 Nm</span>
+        <span style="color:#999;">Status</span><span id="lo_status" style="font-weight:700;color:#a78bfa;">Idle</span>
+      </div>
+    </div>
+    <!-- result badge -->
+    <div id="liftResult" style="position:absolute;bottom:130px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:700;padding:8px 22px;border-radius:20px;background:rgba(0,0,0,.75);color:#fff;display:none;white-space:nowrap;"></div>
+  </div>
+
+  <!-- LIFT SIDEBAR -->
+  <div class="lift-sidebar">
+    <div class="lift-sb-sec">
+      <div class="sb-title">Output Shaft (Motor or Gearbox)</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:7px;">Enter the RPM and Torque of whatever drives the arm — motor directly, or gearbox output.</div>
+      <div class="row2" style="margin-bottom:6px;">
+        <div><label>Output RPM</label><input type="number" id="l_rpm" value="150" min="0" max="200000" oninput="updateLift()"></div>
+        <div><label>Output Torque (Nm)</label><input type="number" id="l_torque" value="50" min="0.001" step="0.1" oninput="updateLift()"></div>
+      </div>
+    </div>
+
+    <div class="lift-sb-sec">
+      <div class="sb-title">Arm & Weight</div>
+      <div class="row2" style="margin-bottom:6px;">
+        <div><label>Arm Length (m)</label><input type="number" id="l_arm" value="0.5" min="0.01" step="0.01" oninput="updateLift()"></div>
+        <div><label>Weight Mass (kg)</label><input type="number" id="l_mass" value="2" min="0.01" step="0.1" oninput="updateLift()"></div>
+      </div>
+      <div class="row2">
+        <div><label>Arm Mass (kg)</label><input type="number" id="l_armMass" value="0.5" min="0" step="0.1" oninput="updateLift()"></div>
+        <div><label>Friction (Nm)</label><input type="number" id="l_friction" value="0.1" min="0" step="0.01" oninput="updateLift()"></div>
+      </div>
+    </div>
+
+    <div class="lift-sb-sec">
+      <div class="sb-title">Simulation Control</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:5px;">Angle: 0°=bottom, +90°=right, −90°=left, 180°=top. Increases anticlockwise.</div>
+      <div class="row2" style="margin-bottom:6px;">
+        <div><label>Start Angle (°)</label><input type="number" id="l_startAngle" value="0" min="-180" max="180" oninput="updateLift()"></div>
+        <div><label>Target Angle (°)</label><input type="number" id="l_targetAngle" value="90" min="-180" max="180" oninput="updateLift()"></div>
+      </div>
+      <div style="display:flex;gap:7px;margin-top:4px;">
+        <button class="btn pri" style="flex:1;" onclick="liftStart()">▶ Run</button>
+        <button class="btn" style="flex:1;" onclick="liftReset()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="lift-sb-sec">
+      <div class="sb-title">Calculated Values</div>
+      <div id="liftCalcPanel">
+        <div class="stat-r"><span class="sl">Output Torque</span><span class="sv a" id="lc_outTorque">—</span></div>
+        <div class="stat-r"><span class="sl">Output RPM</span><span class="sv" id="lc_outRPM">—</span></div>
+        <div class="stat-r"><span class="sl">Max Load Torque</span><span class="sv" id="lc_loadTorque">—</span></div>
+        <div class="stat-r"><span class="sl">Torque Margin</span><span class="sv" id="lc_margin">—</span></div>
+        <div class="stat-r"><span class="sl">Can Lift from Start?</span><span class="sv" id="lc_possible">—</span></div>
+        <div class="stat-r"><span class="sl">Hold Angle (max)</span><span class="sv" id="lc_holdAngle">—</span></div>
+        <div class="stat-r"><span class="sl">Angular Accel.</span><span class="sv" id="lc_alpha">—</span></div>
+        <div class="stat-r"><span class="sl">Elapsed Time</span><span class="sv" id="lc_time">—</span></div>
+      </div>
+      <div id="liftResultPanel"></div>
+    </div>
+
+    <div class="lift-sb-sec">
+      <div class="sb-title" style="margin-bottom:6px;">Energy Analysis</div>
+      <div class="stat-r"><span class="sl">Work done (J)</span><span class="sv g" id="le_work">0.00</span></div>
+      <div class="stat-r"><span class="sl">ΔPotential Energy</span><span class="sv" id="le_pe">0.00 J</span></div>
+      <div class="stat-r"><span class="sl">Efficiency Loss</span><span class="sv am" id="le_loss">0.00 J</span></div>
+    </div>
+  </div>
+</div>
+</div><!-- /screenLift -->
+
+</div><!-- /app -->
+
+<script>
+// ================================================================
+//  GLOBAL STATE
+// ================================================================
+let mType='brushless', gAddType='worm';
+let gears=[], gId=0;
+let currentRPM=1500, maxRPM=3000;
+let motorAngle=0, outputAngle=0, gearAngles={};
+let lastTs=null, noisePhase=0;
+
+// Vibration history buffers
+const VIB_LEN = 220;
+let vibMotorBuf = new Float32Array(VIB_LEN);
+let vibOutBuf   = new Float32Array(VIB_LEN);
+
+// Lifting sim state — angle in USER convention: 0=bottom, +anticlockwise
+let liftRunning=false, liftAngle=0, liftOmega=0, liftLastTs=null;
+let liftWorkDone=0, liftStartAngleSaved=0;
+
+// ================================================================
+//  SCREEN SWITCHING
+// ================================================================
+function showLift(){
+  document.getElementById('screenMotor').classList.remove('active');
+  document.getElementById('screenLift').classList.add('active');
+  setTimeout(()=>{resizeLiftCanvas();updateLift();},30);
+}
+function showMotor(){
+  document.getElementById('screenLift').classList.remove('active');
+  document.getElementById('screenMotor').classList.add('active');
+}
+
+// ================================================================
+//  MOTOR SIMULATOR
+// ================================================================
+const mDesc={
+  brushless:'Smooth, efficient. Near-zero vibration across full speed range.',
+  brush:'Commutator sparking adds electrical noise. Slight cogging & vibration, worse with wear.',
+  stepper:'Discrete steps. Heavy vibration & resonance at low RPM. Smooth only above ~500 RPM with microstepping.'
+};
+function setMType(t,btn){
+  mType=t;
+  document.querySelectorAll('.mtbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('motorTypeDesc').textContent=mDesc[t];
+  document.getElementById('stepperFields').style.display=t==='stepper'?'block':'none';
+  document.getElementById('brushFields').style.display=t==='brush'?'block':'none';
+  document.getElementById('stepStatRow').style.display=t==='stepper'?'flex':'none';
+  document.getElementById('dMotorType').textContent=t==='brushless'?'Brushless DC':t==='brush'?'Brush DC':'Stepper';
+  recalc();
+}
+function onStepperChange(){
+  const steps=parseInt(document.getElementById('stepSteps').value)||200;
+  const micro=parseInt(document.getElementById('stepMicro').value)||1;
+  const eff=steps*micro, ang=360/eff;
+  document.getElementById('stepAngle').value=ang.toFixed(4);
+  document.getElementById('stepInfo').textContent=`${eff} steps/rev | ${ang.toFixed(4)}°/step`;
+  document.getElementById('dStepAngle').textContent=ang.toFixed(2)+'°';
+  recalc();
+}
+function onMaxRPMChange(){
+  maxRPM=parseFloat(document.getElementById('maxRPM').value)||3000;
+  document.getElementById('rpmSlider').max=maxRPM;
+  document.getElementById('sliderMaxLabel').textContent=Math.round(maxRPM);
+  if(currentRPM>maxRPM) currentRPM=maxRPM;
+  document.getElementById('rpmSlider').value=currentRPM;
+  document.getElementById('knobRPMDisplay').textContent=Math.round(currentRPM);
+  drawKnob(currentRPM/maxRPM);
+  recalc();
+}
+function onSliderChange(val){
+  currentRPM=parseFloat(val)||0;
+  document.getElementById('knobRPMDisplay').textContent=Math.round(currentRPM);
+  drawKnob(currentRPM/maxRPM);
+  recalc();
+}
+
+// KNOB
+function drawKnob(frac){
+  const cv=document.getElementById('knobCanvas');
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=38;
+  ctx.clearRect(0,0,W,H);
+  const sA=Math.PI*.75,eA=Math.PI*2.25;
+  ctx.beginPath();ctx.arc(cx,cy,R,sA,eA);
+  ctx.strokeStyle='#e2e5ee';ctx.lineWidth=7;ctx.lineCap='round';ctx.stroke();
+  if(frac>0){
+    const fE=sA+frac*(eA-sA);
+    ctx.beginPath();ctx.arc(cx,cy,R,sA,fE);
+    const g2=ctx.createLinearGradient(cx-R,cy,cx+R,cy);
+    g2.addColorStop(0,'#60a5fa');g2.addColorStop(1,'#2563eb');
+    ctx.strokeStyle=g2;ctx.lineWidth=7;ctx.lineCap='round';ctx.stroke();
+  }
+  const pA=sA+frac*(eA-sA);
+  const px=cx+(R-11)*Math.cos(pA),py=cy+(R-11)*Math.sin(pA);
+  ctx.beginPath();ctx.arc(px,py,5,0,2*Math.PI);
+  ctx.fillStyle='#2563eb';ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,15,0,2*Math.PI);
+  ctx.fillStyle='#f0f2f5';ctx.fill();
+  ctx.strokeStyle='#d4d6de';ctx.lineWidth=1.5;ctx.stroke();
+}
+(function(){
+  let dragging=false;
+  function ang(e){
+    const r=document.getElementById('knobCanvas').getBoundingClientRect();
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const x=e.touches?e.touches[0].clientX:e.clientX;
+    const y=e.touches?e.touches[0].clientY:e.clientY;
+    return Math.atan2(y-cy,x-cx);
+  }
+  function apply(a){
+    const sA=Math.PI*.75,range=Math.PI*1.5;
+    let n=Math.max(0,Math.min(1,(a-sA)/range));
+    currentRPM=n*maxRPM;
+    document.getElementById('rpmSlider').value=currentRPM;
+    document.getElementById('knobRPMDisplay').textContent=Math.round(currentRPM);
+    drawKnob(n);recalc();
+  }
+  document.addEventListener('mousedown',e=>{if(e.target===document.getElementById('knobCanvas')){dragging=true;apply(ang(e));}});
+  document.addEventListener('mousemove',e=>{if(dragging)apply(ang(e));});
+  document.addEventListener('mouseup',()=>dragging=false);
+})();
+
+// GEAR ADD
+function setGAdd(t,btn){
+  gAddType=t;
+  document.querySelectorAll('.gtbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderGearAddPanel();
+}
+function renderGearAddPanel(){
+  const p=document.getElementById('gearAddPanel');
+  if(gAddType==='worm'){
+    p.innerHTML=`<div class="row2" style="margin-bottom:5px;">
+      <div><label>Worm Starts</label><input type="number" id="ga_wi" value="1" min="1" oninput="wRU()"></div>
+      <div><label>Wheel Teeth</label><input type="number" id="ga_wo" value="20" min="1" oninput="wRU()"></div>
+    </div><div style="font-size:11px;color:var(--muted)">Ratio:<b id="ga_wr"> 1:20.00</b></div>
+    <div style="margin-top:5px;"><label>Efficiency (%)</label><input type="number" id="ga_we" value="75" min="1" max="99"></div>`;
+  }else if(gAddType==='planetary'){
+    p.innerHTML=`<div><label>Stages</label><input type="number" id="ga_ps" value="1" min="1" max="4" oninput="updatePPanel()"></div>
+    <div id="ga_pf" style="margin-top:6px;"></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:3px;">Total:<b id="ga_ptr"> -</b></div>
+    <div style="margin-top:5px;"><label>Eff/stage (%)</label><input type="number" id="ga_pe" value="97" min="1" max="99"></div>`;
+    updatePPanel();
+  }else{
+    p.innerHTML=`<div><label>Stages</label><input type="number" id="ga_cs" value="2" min="2" max="6" oninput="updateCPanel()"></div>
+    <div id="ga_cf" style="margin-top:6px;"></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:3px;">Total:<b id="ga_ctr"> -</b></div>
+    <div style="margin-top:5px;"><label>Efficiency (%)</label><input type="number" id="ga_ce" value="93" min="1" max="99"></div>`;
+    updateCPanel();
+  }
+}
+function wRU(){const i=parseFloat(document.getElementById('ga_wi').value)||1,o=parseFloat(document.getElementById('ga_wo').value)||20;document.getElementById('ga_wr').textContent=` 1:${fr(o/i)}`;}
+function updatePPanel(){
+  const n=parseInt(document.getElementById('ga_ps').value)||1;
+  let h='';
+  for(let i=0;i<n;i++){const s=20+i*4,pl=30+i*5,r=s+2*pl;
+    h+=`<div class="layer-row"><div class="lr-title">Stage ${i+1}</div>
+    <div class="row3"><div><label>Sun</label><input type="number" id="ps${i}" value="${s}" min="6" oninput="syncP(${i});calcPR()"></div>
+    <div><label>Planet</label><input type="number" id="pp${i}" value="${pl}" min="6" oninput="syncP(${i});calcPR()"></div>
+    <div><label>Ring</label><input type="number" id="pr${i}" value="${r}" min="12" oninput="calcPR()"></div></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:3px;">Ratio:<b id="psr${i}"> -</b></div></div>`;}
+  document.getElementById('ga_pf').innerHTML=h;calcPR();
+}
+function syncP(i){const s=parseFloat(document.getElementById(`ps${i}`).value)||20,p=parseFloat(document.getElementById(`pp${i}`).value)||30,el=document.getElementById(`pr${i}`);if(el)el.value=Math.round(s+2*p);}
+function calcPR(){
+  const n=parseInt(document.getElementById('ga_ps').value)||1;let t=1;
+  for(let i=0;i<n;i++){const s=parseFloat(document.getElementById(`ps${i}`)?.value)||20,r=parseFloat(document.getElementById(`pr${i}`)?.value)||80,ratio=(r+s)/s;const el=document.getElementById(`psr${i}`);if(el)el.textContent=` 1:${fr(ratio)}`;t*=ratio;}
+  const el=document.getElementById('ga_ptr');if(el)el.textContent=` 1:${fr(t)}`;return t;
+}
+function updateCPanel(){
+  const n=parseInt(document.getElementById('ga_cs').value)||2;let h='';
+  for(let i=0;i<n;i++){h+=`<div class="layer-row"><div class="lr-title">Stage ${i+1}</div>
+    <div class="row2"><div><label>Driver</label><input type="number" id="cd${i}" value="${12+i*3}" min="6" oninput="calcCR()"></div>
+    <div><label>Driven</label><input type="number" id="cdn${i}" value="${36+i*8}" min="6" oninput="calcCR()"></div></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:3px;">Ratio:<b id="csr${i}"> -</b></div></div>`;}
+  document.getElementById('ga_cf').innerHTML=h;calcCR();
+}
+function calcCR(){
+  const n=parseInt(document.getElementById('ga_cs').value)||2;let t=1;
+  for(let i=0;i<n;i++){const d=parseFloat(document.getElementById(`cd${i}`)?.value)||12,dn=parseFloat(document.getElementById(`cdn${i}`)?.value)||36,r=dn/d;const el=document.getElementById(`csr${i}`);if(el)el.textContent=` 1:${fr(r)}`;t*=r;}
+  const el=document.getElementById('ga_ctr');if(el)el.textContent=` 1:${fr(t)}`;return t;
+}
+function addGear(){
+  const id=++gId;
+  if(gAddType==='worm'){
+    const wi=parseFloat(document.getElementById('ga_wi').value)||1,wo=parseFloat(document.getElementById('ga_wo').value)||20,we=parseFloat(document.getElementById('ga_we').value)/100||.75;
+    gears.push({id,type:'worm',ratio:wo/wi,eff:we,inT:wi,outT:wo});
+  }else if(gAddType==='planetary'){
+    const n=parseInt(document.getElementById('ga_ps').value)||1,pe=parseFloat(document.getElementById('ga_pe').value)/100||.97;
+    const stages=[];let tot=1;
+    for(let i=0;i<n;i++){const s=parseFloat(document.getElementById(`ps${i}`)?.value)||20,p=parseFloat(document.getElementById(`pp${i}`)?.value)||30,r=parseFloat(document.getElementById(`pr${i}`)?.value)||80,ratio=(r+s)/s;stages.push({sun:s,planet:p,ring:r,ratio});tot*=ratio;}
+    gears.push({id,type:'planetary',ratio:tot,eff:Math.pow(pe,n),stages});
+  }else{
+    const n=parseInt(document.getElementById('ga_cs').value)||2,ce=parseFloat(document.getElementById('ga_ce').value)/100||.93;
+    const stages=[];let tot=1;
+    for(let i=0;i<n;i++){const d=parseFloat(document.getElementById(`cd${i}`)?.value)||12,dn=parseFloat(document.getElementById(`cdn${i}`)?.value)||36,r=dn/d;stages.push({driver:d,driven:dn,ratio:r});tot*=r;}
+    gears.push({id,type:'combination',ratio:tot,eff:ce,stages});
+  }
+  gearAngles[id]=[];renderGearChain();recalc();
+}
+function removeGear(id){gears=gears.filter(g=>g.id!==id);delete gearAngles[id];renderGearChain();recalc();}
+function renderGearChain(){
+  const c=document.getElementById('gearChain'),e=document.getElementById('emptyChain');
+  if(!gears.length){c.innerHTML='';e.style.display='block';return;}
+  e.style.display='none';
+  c.innerHTML=gears.map((g,i)=>{
+    const col=g.type==='worm'?'#d97706':g.type==='planetary'?'#0d9488':'#7c3aed';
+    const nm=g.type==='worm'?'Worm':g.type==='planetary'?'Planetary':'Combination';
+    return`<div class="card" style="padding:8px 10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:11px;font-weight:700;color:${col};">${i+1}. ${nm}</span>
+        <button class="btn sm del" onclick="removeGear(${g.id})">✕</button>
+      </div>
+      <div style="font-size:10px;color:var(--muted);">1:${fr(g.ratio)} | Eff ${Math.round(g.eff*100)}%</div>
+    </div>`;
+  }).join('');
+}
+
+// CHAIN COMPUTE
+function computeChain(rpm,torque){
+  let r=rpm,t=torque,totalR=1,totalE=1;const steps=[];
+  for(const g of gears){
+    const oR=r/g.ratio,oT=t*g.ratio*g.eff;
+    totalR*=g.ratio;totalE*=g.eff;
+    steps.push({gear:g,inRPM:r,inTorque:t,outRPM:oR,outTorque:oT});
+    r=oR;t=oT;
+  }
+  return{outRPM:r,outTorque:t,totalRatio:totalR,totalEff:totalE,steps};
+}
+
+function recalc(){
+  const torque=parseFloat(document.getElementById('motorTorque').value)||2.5;
+  const rpm=currentRPM;
+  const omega=rpm*2*Math.PI/60,power=torque*omega;
+  document.getElementById('dMotorRPM').textContent=fRPM(rpm);
+  document.getElementById('dMotorTorque').textContent=torque.toFixed(2)+' Nm';
+  document.getElementById('dMotorPower').textContent=fW(power);
+  document.getElementById('dMotorOmega').textContent=omega.toFixed(1)+' rad/s';
+  let effTorque=torque;
+  if(mType==='stepper'){const sh=parseFloat(document.getElementById('stepHold').value)||.9,df=Math.max(.1,1-(rpm/(maxRPM*1.2)));effTorque=sh*df;document.getElementById('dMotorTorque').textContent=effTorque.toFixed(2)+' Nm (eff)';}
+  if(mType==='brush'){const w=(parseFloat(document.getElementById('brushWear').value)||0)/100;effTorque=torque*(1-w*.3);document.getElementById('dMotorTorque').textContent=effTorque.toFixed(2)+' Nm (derated)';}
+  const{outRPM,outTorque,totalRatio,totalEff,steps}=computeChain(rpm,effTorque);
+  const outOmega=outRPM*2*Math.PI/60,outPower=outTorque*outOmega;
+  document.getElementById('dOutRPM').textContent=fRPM(outRPM);
+  document.getElementById('dOutTorque').textContent=fNm(outTorque);
+  document.getElementById('dTotalRatio').textContent=`1:${fr(totalRatio)}`;
+  document.getElementById('dEff').textContent=Math.round(totalEff*100)+'%';
+  document.getElementById('dOutPower').textContent=fW(outPower);
+  updateBehavior(rpm);
+  renderGearVisuals(rpm,effTorque,steps,outRPM,outTorque,totalRatio,totalEff);
+}
+function updateBehavior(rpm){
+  const frac=maxRPM>0?rpm/maxRPM:0;
+  let smooth=0,status='';
+  const fill=document.getElementById('behaviorFill');
+  if(mType==='brushless'){smooth=Math.min(100,60+frac*40);status=rpm<50?'Near standstill':frac<.2?'Low speed — very smooth':frac<.7?'Medium speed — smooth':'High speed — smooth & efficient';fill.style.background='#16a34a';}
+  else if(mType==='brush'){const w=(parseFloat(document.getElementById('brushWear').value)||0)/100;smooth=Math.max(10,Math.min(85,50+frac*35-w*40));status=rpm<100?'Near standstill — cogging':frac<.3?'Low speed — brush noise':frac<.7?'Medium speed — commutator vibration':'High speed — sparking risk';fill.style.background=w>.5?'#dc2626':'#d97706';}
+  else{const steps=parseInt(document.getElementById('stepSteps').value)||200,micro=parseInt(document.getElementById('stepMicro').value)||1,sps=rpm/60*(steps*micro);status=rpm<5?'Standstill':sps<100?'⚠ Very low — heavy step vibration!':sps<500?'Low speed — resonance zone':sps<2000?'Medium — moderate vibration':'High speed — smoother';smooth=Math.max(5,Math.min(90,(sps/3000)*100));fill.style.background=sps<500?'#dc2626':sps<1500?'#d97706':'#16a34a';}
+  fill.style.width=smooth+'%';
+  document.getElementById('motorStatus').textContent=status;
+}
+
+// ================================================================
+//  VIBRATION GRAPH RENDERING
+// ================================================================
+function pushVibration(buf, val){
+  // shift left
+  for(let i=0;i<buf.length-1;i++) buf[i]=buf[i+1];
+  buf[buf.length-1]=val;
+}
+
+function drawVibGraph(canvasId, buf, color, ampId){
+  const cv=document.getElementById(canvasId);
+  if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background grid
+  ctx.strokeStyle='#1e2040';ctx.lineWidth=.5;
+  for(let y=0;y<=4;y++){
+    const yp=y*(H/4);
+    ctx.beginPath();ctx.moveTo(0,yp);ctx.lineTo(W,yp);ctx.stroke();
+  }
+  // Center line
+  ctx.strokeStyle='#2a2a5a';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+
+  // Find max amplitude for scaling
+  let maxAbs=0.0001;
+  for(let i=0;i<buf.length;i++) if(Math.abs(buf[i])>maxAbs) maxAbs=Math.abs(buf[i]);
+  const scale=(H/2-4)/maxAbs;
+
+  // Draw waveform
+  ctx.beginPath();
+  ctx.strokeStyle=color;ctx.lineWidth=1.5;
+  for(let i=0;i<buf.length;i++){
+    const x=i*(W/buf.length);
+    const y=H/2 - buf[i]*scale;
+    if(i===0) ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+
+  // Fill under curve
+  ctx.beginPath();
+  ctx.moveTo(0,H/2);
+  for(let i=0;i<buf.length;i++){const x=i*(W/buf.length);ctx.lineTo(x,H/2-buf[i]*scale);}
+  ctx.lineTo(W,H/2);ctx.closePath();
+  ctx.fillStyle=color+'28';ctx.fill();
+
+  // Amplitude display
+  if(ampId) document.getElementById(ampId).textContent=maxAbs.toFixed(4);
+}
+
+// ================================================================
+//  GEAR VISUALS
+// ================================================================
+function renderGearVisuals(mRPM,mT,steps,oRPM,oT,tR,tE){
+  const el=document.getElementById('gearCalcDisplay');
+  if(!steps.length){el.innerHTML=`<div style="text-align:center;color:var(--muted);font-size:12px;padding:24px 0;line-height:1.8;">No gearbox added.<br>Add one to see gear visuals.</div>`;return;}
+  let html='';
+  steps.forEach((s,idx)=>{
+    const g=s.gear,col=g.type==='worm'?'#d97706':g.type==='planetary'?'#0d9488':'#7c3aed';
+    const nm=g.type==='worm'?'Worm':g.type==='planetary'?'Planetary':'Combination';
+    html+=`<div class="gsec"><div class="gsec-head"><span style="font-size:11px;font-weight:700;color:${col};">${idx+1}. ${nm}</span><span class="spd-badge">${fRPM(s.inRPM)} RPM in</span></div>
+    <div class="gsec-body">`;
+    if(g.type==='worm') html+=`<div style="display:flex;justify-content:center;"><canvas id="wc_${g.id}" width="280" height="100"></canvas></div>
+      <div class="row2" style="font-size:10px;margin-top:3px;"><div class="stat-r"><span class="sl">Worm starts</span><span class="sv">${g.inT}</span></div><div class="stat-r"><span class="sl">Wheel teeth</span><span class="sv">${g.outT}</span></div></div>`;
+    else if(g.type==='planetary') g.stages.forEach((st,si)=>{
+      const pR=si===0?1:g.stages.slice(0,si).reduce((a,x)=>a*x.ratio,1),sIn=s.inRPM/pR,sOut=sIn/st.ratio;
+      html+=`<div style="margin-bottom:5px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--teal);margin-bottom:2px;">Stage ${si+1}</div>
+        <div style="display:flex;justify-content:center;"><canvas id="pc_${g.id}_${si}" width="280" height="110"></canvas></div>
+        <div class="row3" style="font-size:10px;margin-top:2px;"><div class="stat-r"><span class="sl">Sun</span><span class="sv">${st.sun}T</span></div><div class="stat-r"><span class="sl">Planet</span><span class="sv">${st.planet}T</span></div><div class="stat-r"><span class="sl">Ring</span><span class="sv">${st.ring}T</span></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:2px;"><span>In:${fRPM(sIn)}</span><span>1:${fr(st.ratio)}</span><span style="color:var(--green)">Out:${fRPM(sOut)}</span></div></div>`;
+    });
+    else g.stages.forEach((st,si)=>{
+      const pR=si===0?1:g.stages.slice(0,si).reduce((a,x)=>a*x.ratio,1),sIn=s.inRPM/pR,sOut=sIn/st.ratio;
+      html+=`<div style="margin-bottom:5px;"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:var(--purple);margin-bottom:2px;">Stage ${si+1}</div>
+        <div style="display:flex;justify-content:center;"><canvas id="cc_${g.id}_${si}" width="280" height="100"></canvas></div>
+        <div class="row2" style="font-size:10px;margin-top:2px;"><div class="stat-r"><span class="sl">Driver</span><span class="sv">${st.driver}T</span></div><div class="stat-r"><span class="sl">Driven</span><span class="sv">${st.driven}T</span></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:2px;"><span>In:${fRPM(sIn)}</span><span>1:${fr(st.ratio)}</span><span style="color:var(--green)">Out:${fRPM(sOut)}</span></div></div>`;
+    });
+    html+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;padding-top:5px;border-top:1px solid #eee;">
+      <span style="font-size:10px;color:var(--muted);">1:${fr(g.ratio)} | Eff ${Math.round(g.eff*100)}%</span>
+      <span class="spd-badge out">${fRPM(s.outRPM)} | ${fNm(s.outTorque)}</span></div>
+    </div></div>`;
+  });
+  html+=`<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:9px 11px;">
+    <div style="font-size:9px;font-weight:700;text-transform:uppercase;color:#065f46;margin-bottom:4px;">Final Output</div>
+    <div class="stat-r"><span class="sl">Speed</span><span class="sv a">${fRPM(oRPM)} RPM</span></div>
+    <div class="stat-r"><span class="sl">Torque</span><span class="sv g">${fNm(oT)}</span></div>
+    <div class="stat-r"><span class="sl">Ratio</span><span class="sv">1:${fr(tR)}</span></div>
+    <div class="stat-r"><span class="sl">Chain Eff</span><span class="sv">${Math.round(tE*100)}%</span></div>
+  </div>`;
+  el.innerHTML=html;
+}
+
+// ================================================================
+//  2D GEAR DRAW FUNCTIONS
+// ================================================================
+function drawGear(ctx,cx,cy,R,teeth,angle,stroke,fill){
+  teeth=Math.max(4,Math.min(teeth,60));R=Math.max(8,R);
+  const th=R*.22,iR=R-th,aPerT=(2*Math.PI)/teeth;
+  ctx.save();ctx.translate(cx,cy);
+  ctx.beginPath();
+  for(let i=0;i<teeth;i++){
+    const a0=angle+i*aPerT,a1=a0+aPerT*.35,a2=a0+aPerT*.45,a3=a0+aPerT*.55,a4=a0+aPerT*.65;
+    ctx.lineTo(iR*Math.cos(a0),iR*Math.sin(a0));
+    ctx.lineTo(R*Math.cos(a1),R*Math.sin(a1));ctx.lineTo(R*Math.cos(a2),R*Math.sin(a2));
+    ctx.lineTo(R*Math.cos(a3),R*Math.sin(a3));ctx.lineTo(R*Math.cos(a4),R*Math.sin(a4));
+    ctx.lineTo(iR*Math.cos(a4+aPerT*.35),iR*Math.sin(a4+aPerT*.35));
+  }
+  ctx.closePath();ctx.fillStyle=fill||'#dbeafe';ctx.fill();ctx.strokeStyle=stroke||'#2563eb';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,R*.18,0,2*Math.PI);ctx.fillStyle=stroke;ctx.globalAlpha=.22;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(R*.18*Math.cos(angle),R*.18*Math.sin(angle));ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
+  ctx.restore();
+}
+function drawRingGear(ctx,cx,cy,R,teeth,angle,col){
+  teeth=Math.max(8,Math.min(teeth,80));const th=R*.13,oR=R+th*.3,iR=R-th,aPerT=(2*Math.PI)/teeth;
+  ctx.save();ctx.translate(cx,cy);
+  ctx.beginPath();ctx.arc(0,0,oR,0,2*Math.PI);ctx.fillStyle='#d1fae5';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();
+  for(let i=0;i<teeth;i++){
+    const a0=angle+i*aPerT,a1=a0+aPerT*.35,a2=a0+aPerT*.45,a3=a0+aPerT*.55,a4=a0+aPerT*.65;
+    ctx.lineTo(R*Math.cos(a0),R*Math.sin(a0));
+    ctx.lineTo(iR*Math.cos(a1),iR*Math.sin(a1));ctx.lineTo(iR*Math.cos(a2),iR*Math.sin(a2));
+    ctx.lineTo(iR*Math.cos(a3),iR*Math.sin(a3));ctx.lineTo(iR*Math.cos(a4),iR*Math.sin(a4));
+    ctx.lineTo(R*Math.cos(a4+aPerT*.35),R*Math.sin(a4+aPerT*.35));
+  }
+  ctx.closePath();ctx.fillStyle='#d1fae5';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();
+  ctx.restore();
+}
+function drawWorm(ctx,cx,cy,len,rad,ang,col){
+  ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle='#fef3c7';ctx.strokeStyle=col;ctx.lineWidth=1.5;
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-len/2,-rad,len,rad*2,4);else ctx.rect(-len/2,-rad,len,rad*2);
+  ctx.fill();ctx.stroke();
+  for(let i=0;i<7;i++){const x=-len/2+(len/7)*i+(ang%(len/7));ctx.beginPath();ctx.moveTo(x,-rad);ctx.lineTo(x-rad,rad);ctx.strokeStyle=col;ctx.globalAlpha=.45;ctx.lineWidth=1.2;ctx.stroke();ctx.globalAlpha=1;}
+  ctx.restore();
+}
+
+// ================================================================
+//  MOTOR SHAFT DRAW
+// ================================================================
+function drawMotorShaft(canvas, angle, rpm, color, mT, noiseOff){
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=Math.min(W,H)/2-10;
+  ctx.clearRect(0,0,W,H);
+  ctx.beginPath();ctx.arc(cx,cy,R,0,2*Math.PI);ctx.strokeStyle='#c8cad4';ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,R-6,0,2*Math.PI);ctx.strokeStyle='#e2e5ee';ctx.lineWidth=1;ctx.stroke();
+  if(rpm>0){const mr=maxRPM||3000,frac=Math.min(rpm/mr,1);ctx.beginPath();ctx.arc(cx,cy,R-3,-Math.PI/2,-Math.PI/2+frac*2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=4;ctx.globalAlpha=.2;ctx.stroke();ctx.globalAlpha=1;}
+  for(let i=0;i<12;i++){const a=(i/12)*2*Math.PI;ctx.beginPath();ctx.moveTo(cx+(R-8)*Math.cos(a),cy+(R-8)*Math.sin(a));ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.strokeStyle='#c0c2cc';ctx.lineWidth=1.5;ctx.stroke();}
+  const dA=angle+noiseOff,bLen=R-18;
+  ctx.save();ctx.strokeStyle=color;ctx.lineWidth=6;ctx.lineCap='round';ctx.shadowColor=color;ctx.shadowBlur=7;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+bLen*Math.cos(dA),cy+bLen*Math.sin(dA));ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.globalAlpha=.25;
+  ctx.moveTo(cx,cy);ctx.lineTo(cx-bLen*.3*Math.cos(dA),cy-bLen*.3*Math.sin(dA));ctx.stroke();ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(cx,cy,6,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
+  if(mT==='stepper'&&rpm>0&&rpm<200){
+    const sts=parseInt(document.getElementById('stepSteps').value)||200,mc=parseInt(document.getElementById('stepMicro').value)||1;
+    const es=sts*mc,sa=2*Math.PI/es;
+    ctx.save();ctx.strokeStyle=color;ctx.globalAlpha=.12;ctx.lineWidth=1;
+    for(let i=0;i<Math.min(es,72);i++){const a=i*sa;ctx.beginPath();ctx.moveTo(cx+(R-22)*Math.cos(a),cy+(R-22)*Math.sin(a));ctx.lineTo(cx+(R-12)*Math.cos(a),cy+(R-12)*Math.sin(a));ctx.stroke();}
+    ctx.restore();
+  }
+}
+
+// ================================================================
+//  MAIN ANIMATION LOOP
+// ================================================================
+function animLoop(ts){
+  if(!lastTs)lastTs=ts;
+  const dt=Math.min((ts-lastTs)/1000,.05);
+  lastTs=ts;
+
+  const rpm=currentRPM;
+  const{outRPM,steps}=computeChain(rpm,1);
+  const motorRadS=rpm*2*Math.PI/60;
+  const outRadS=outRPM*2*Math.PI/60;
+
+  let motorNoise=0;
+  noisePhase+=dt*20;
+
+  // ---- Compute vibration amplitude (physics-based) ----
+  let motorVibAmp=0, outVibAmp=0;
+
+  if(mType==='brushless'){
+    if(rpm<50) motorNoise=Math.sin(noisePhase*3)*0.008*(1-rpm/50);
+    motorVibAmp=rpm<50?0.005*(1-rpm/50):0.0008;
+  }else if(mType==='brush'){
+    const wear=(parseFloat(document.getElementById('brushWear').value)||0)/100;
+    const slots=12,baseN=0.008+wear*.04;
+    motorNoise=Math.sin(noisePhase*slots)*baseN*(1/(0.1+rpm/300));
+    if(wear>.5&&Math.random()<.03) motorNoise+=(Math.random()-.5)*.05*wear;
+    motorVibAmp=baseN*(1/(0.1+rpm/300))+(wear>.5?wear*.03:0);
+  }else{
+    const steps2=parseInt(document.getElementById('stepSteps').value)||200;
+    const micro=parseInt(document.getElementById('stepMicro').value)||1;
+    const effSteps=steps2*micro,stepAngleRad=2*Math.PI/effSteps,sps=rpm/60*effSteps;
+    if(rpm<1){motorAngle=Math.round(motorAngle/stepAngleRad)*stepAngleRad;}
+    else if(sps<600){
+      const snapped=Math.round((motorAngle+motorRadS*dt)/stepAngleRad)*stepAngleRad;
+      const rf=Math.max(0,1-sps/600);
+      motorNoise=Math.sin(noisePhase*30)*stepAngleRad*.35*rf;
+      motorAngle=snapped;
+    }else{motorNoise=Math.sin(noisePhase*sps/200)*stepAngleRad*.05;}
+    motorVibAmp=sps<100?stepAngleRad*.5:sps<600?stepAngleRad*.3*(1-sps/600):stepAngleRad*.03;
+  }
+
+  // Output vibration is attenuated by gearbox inertia/mass
+  const gearAttn=gears.length>0?0.6:1.0;
+  outVibAmp=motorVibAmp*gearAttn*0.7;
+
+  // Generate vibration samples (noise signal)
+  const motorVibSample=motorVibAmp*(Math.sin(noisePhase*motorRadS*0.5+Math.random()*.2)+(Math.random()-.5)*motorVibAmp*0.3);
+  const outVibSample=outVibAmp*(Math.sin(noisePhase*outRadS*0.5+Math.random()*.2)+(Math.random()-.5)*outVibAmp*0.3);
+
+  pushVibration(vibMotorBuf, motorVibSample);
+  pushVibration(vibOutBuf,   outVibSample);
+  drawVibGraph('vibMotorCanvas', vibMotorBuf, '#60a5fa', 'vibMotorAmp');
+  drawVibGraph('vibOutCanvas',   vibOutBuf,   '#34d399', 'vibOutAmp');
+
+  // Angles
+  motorAngle+=motorRadS*dt;
+  outputAngle+=outRadS*dt;
+
+  const mc=mType==='brushless'?'#2563eb':mType==='brush'?'#d97706':'#7c3aed';
+  drawMotorShaft(document.getElementById('motorCanvas'),motorAngle,rpm,mc,mType,motorNoise);
+  drawMotorShaft(document.getElementById('outputCanvas'),outputAngle,outRPM,'#0d9488','brushless',0);
+
+  drawAllGearCvs(dt,rpm,steps);
+
+  // Lift animation (only when running, even in background)
+  if(liftRunning) stepLift(dt);
+
+  requestAnimationFrame(animLoop);
+}
+
+function drawAllGearCvs(dt,mRPM,steps){
+  steps.forEach(s=>{
+    const g=s.gear;if(!gearAngles[g.id])gearAngles[g.id]=[];
+    const inR=s.inRPM*2*Math.PI/60,outR=s.outRPM*2*Math.PI/60;
+    if(g.type==='worm'){
+      const cv=document.getElementById(`wc_${g.id}`);if(!cv)return;
+      const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+      if(!gearAngles[g.id][0])gearAngles[g.id][0]=0;if(!gearAngles[g.id][1])gearAngles[g.id][1]=0;
+      gearAngles[g.id][0]+=inR*dt;gearAngles[g.id][1]+=outR*dt;
+      drawWorm(ctx,72,cv.height/2,80,14,gearAngles[g.id][0],'#d97706');
+      drawGear(ctx,200,cv.height/2,36,Math.min(g.outT,40),gearAngles[g.id][1],'#d97706','#fef3c7');
+      ctx.font='10px Segoe UI,system-ui';ctx.fillStyle='#92400e';ctx.textAlign='center';
+      ctx.fillText('Worm',72,cv.height-2);ctx.fillText(`Wheel(${g.outT}T)`,200,cv.height-2);
+    }else if(g.type==='planetary'){
+      g.stages.forEach((st,si)=>{
+        const cv=document.getElementById(`pc_${g.id}_${si}`);if(!cv)return;
+        const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+        const base=si*4;
+        for(let k=0;k<4;k++)if(!gearAngles[g.id][base+k])gearAngles[g.id][base+k]=0;
+        const pR2=si===0?1:g.stages.slice(0,si).reduce((a,x)=>a*x.ratio,1);
+        const sIn=s.inRPM/pR2,sOut=sIn/st.ratio;
+        const sInR=sIn*2*Math.PI/60,cR=sOut*2*Math.PI/60,pSpin=sInR*(st.sun/st.planet);
+        gearAngles[g.id][base]+=sInR*dt;gearAngles[g.id][base+1]+=cR*dt;gearAngles[g.id][base+2]+=pSpin*dt;
+        const W=cv.width,H=cv.height,cx=W/2,cy=H/2,rR=Math.min(W,H)/2-6;
+        const sunR=rR*(st.sun/st.ring),planetR=rR*(st.planet/st.ring),orbitR=(rR-sunR-planetR*.1)*.72;
+        drawRingGear(ctx,cx,cy,rR,Math.min(st.ring,60),0,'#0d9488');
+        drawGear(ctx,cx,cy,sunR,Math.min(st.sun,30),gearAngles[g.id][base],'#0d9488','#d1fae5');
+        for(let p=0;p<3;p++){const pA=gearAngles[g.id][base+1]+(p*2*Math.PI/3);drawGear(ctx,cx+orbitR*Math.cos(pA),cy+orbitR*Math.sin(pA),planetR*.88,Math.min(st.planet,24),gearAngles[g.id][base+2]+p*2*Math.PI/3,'#059669','#a7f3d0');}
+        ctx.font='9px Segoe UI,system-ui';ctx.fillStyle='#065f46';ctx.textAlign='center';ctx.fillText('Sun',cx,cy+sunR+11);ctx.fillText('Ring(fixed)',cx,10);
+      });
+    }else{
+      g.stages.forEach((st,si)=>{
+        const cv=document.getElementById(`cc_${g.id}_${si}`);if(!cv)return;
+        const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+        const base=si*2;if(!gearAngles[g.id][base])gearAngles[g.id][base]=0;if(!gearAngles[g.id][base+1])gearAngles[g.id][base+1]=0;
+        const pR2=si===0?1:g.stages.slice(0,si).reduce((a,x)=>a*x.ratio,1),sIn=s.inRPM/pR2,sOut=sIn/st.ratio;
+        const sInR=sIn*2*Math.PI/60,sOutR=sOut*2*Math.PI/60;
+        gearAngles[g.id][base]+=sInR*dt;gearAngles[g.id][base+1]-=sOutR*dt;
+        const W=cv.width,H=cv.height,cy=H/2,tot=st.driver+st.driven,mxR=(Math.min(W,H)/2-10);
+        const dR=Math.max(14,(st.driver/tot)*mxR*1.8),dnR=Math.max(14,(st.driven/tot)*mxR*1.8);
+        const sc=Math.min(1,(W-14)/(dR*2+dnR*2+4));
+        const dCX=W/2-(dnR/2+dR/2+2)*sc,dnCX=W/2+(dR/2+dnR/2+2)*sc;
+        drawGear(ctx,dCX,cy,dR*sc,Math.min(st.driver,36),gearAngles[g.id][base],'#7c3aed','#ede9fe');
+        drawGear(ctx,dnCX,cy,dnR*sc,Math.min(st.driven,36),gearAngles[g.id][base+1],'#6d28d9','#ddd6fe');
+        ctx.font='9px Segoe UI,system-ui';ctx.fillStyle='#4c1d95';ctx.textAlign='center';ctx.fillText(`${st.driver}T`,dCX,H-2);ctx.fillText(`${st.driven}T`,dnCX,H-2);
+      });
+    }
+  });
+}
+
+// ================================================================
+//  LIFTING SIMULATOR
+// ================================================================
+const G=9.81;
+
+// Angle convention (user-facing):
+//   0° = arm pointing DOWN (bottom)  — this is the natural resting position
+//   +90° = arm pointing RIGHT (horizontal right)
+//   -90° = arm pointing LEFT (horizontal left)
+//   180°/-180° = arm pointing UP (top)
+//   Anticlockwise = positive direction
+//
+// Canvas mapping:
+//   canvas +Y is DOWN, so canvas_angle = -(user_angle) - PI/2
+//   i.e. user 0° (down) → canvas PI/2 (points down on canvas)
+//   user 90° (right, anticlockwise) → canvas 0 (points right)
+//   user -90° (left) → canvas PI (points left)
+
+function userToCanvas(userRad){
+  // user 0=bottom, positive=anticlockwise
+  // canvas: 0=right, positive=clockwise (Y inverted)
+  // bottom on canvas = PI/2
+  return Math.PI/2 - userRad;
+}
+
+// Graph history buffers
+const GRAPH_LEN=400;
+let graphAngle=new Float32Array(GRAPH_LEN);
+let graphMotorT=new Float32Array(GRAPH_LEN);
+let graphLoadT=new Float32Array(GRAPH_LEN);
+let graphNetT=new Float32Array(GRAPH_LEN);
+let graphTime=0;
+
+function pushGraph(angle_deg, mT, lT, nT){
+  for(let i=0;i<GRAPH_LEN-1;i++){
+    graphAngle[i]=graphAngle[i+1];
+    graphMotorT[i]=graphMotorT[i+1];
+    graphLoadT[i]=graphLoadT[i+1];
+    graphNetT[i]=graphNetT[i+1];
+  }
+  graphAngle[GRAPH_LEN-1]=angle_deg;
+  graphMotorT[GRAPH_LEN-1]=mT;
+  graphLoadT[GRAPH_LEN-1]=lT;
+  graphNetT[GRAPH_LEN-1]=nT;
+}
+
+function drawLiftGraph(){
+  const cv=document.getElementById('liftGraphCanvas');
+  if(!cv)return;
+  const W=cv.parentElement.clientWidth||600;
+  cv.width=W;
+  const ctx=cv.getContext('2d');
+  const H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#080c14';ctx.fillRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle='#151a2e';ctx.lineWidth=1;
+  for(let y=0;y<H;y+=H/4){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // zero line
+  ctx.strokeStyle='#232840';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+
+  function drawLine(buf, color, scale, offset){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.5;
+    for(let i=0;i<GRAPH_LEN;i++){
+      const x=i*(W/GRAPH_LEN);
+      const y=H/2-(buf[i]-offset)*scale;
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+
+  // Angle: scale ±180 to half-height
+  drawLine(graphAngle,'#60a5fa',H/2/Math.max(180,...graphAngle.map(Math.abs),1),0);
+  // Torques: find common scale
+  let maxT=0.001;
+  for(let i=0;i<GRAPH_LEN;i++) maxT=Math.max(maxT,Math.abs(graphMotorT[i]),Math.abs(graphLoadT[i]),Math.abs(graphNetT[i]));
+  const tScale=(H/2-6)/maxT;
+  drawLine(graphMotorT,'#fbbf24',tScale,0);
+  drawLine(graphLoadT,'#f87171',tScale,0);
+  drawLine(graphNetT,'#34d399',tScale,0);
+}
+
+function getLiftParams(){
+  return{
+    outRPM:parseFloat(document.getElementById('l_rpm').value)||150,
+    outTorque:parseFloat(document.getElementById('l_torque').value)||50,
+    armLen:parseFloat(document.getElementById('l_arm').value)||.5,
+    mass:parseFloat(document.getElementById('l_mass').value)||2,
+    armMass:parseFloat(document.getElementById('l_armMass').value)||.5,
+    friction:parseFloat(document.getElementById('l_friction').value)||.1,
+    // user angles: 0=bottom, +anticlockwise
+    startAngle:(parseFloat(document.getElementById('l_startAngle').value)||0)*Math.PI/180,
+    targetAngle:(parseFloat(document.getElementById('l_targetAngle').value)||90)*Math.PI/180
+  };
+}
+
+// liftAngle is stored in USER convention (0=bottom, + anticlockwise)
+function updateLift(){
+  const p=getLiftParams();
+  const outTorque=p.outTorque;
+  const outOmega=p.outRPM*2*Math.PI/60;
+  // Load torque at horizontal (worst case = arm horizontal, cos of user angle from horizontal = sin of user angle from bottom)
+  // When user angle = ±90° the arm is horizontal — gravity torque is maximum = m*g*L
+  // General: gravity torque = (mass*g*armLen + armMass*g*armLen/2) * cos(userAngle - PI/2)
+  //        = (mass*g*armLen + armMass*g*armLen/2) * sin(userAngle)
+  // Wait: user 0=bottom. At 0, arm points down, gravity helps (no lifting needed).
+  // Gravity torque OPPOSING lift (anticlockwise) = (m*g*L)*sin(userAngle) where 0=bottom
+  // At userAngle=0 (down): sin(0)=0, no torque needed — correct (arm resting at bottom)
+  // At userAngle=90 (horizontal right): sin(90)=1, max torque — correct
+  // Max load torque (horizontal position)
+  const maxLoadTorque=p.mass*G*p.armLen + p.armMass*G*(p.armLen/2);
+  // Load torque at start angle
+  const loadAtStart=(p.mass*G*p.armLen+p.armMass*G*(p.armLen/2))*Math.sin(p.startAngle);
+  const margin=outTorque-maxLoadTorque;
+  const canLiftFromStart=outTorque>loadAtStart+p.friction;
+  // Hold angle: where outTorque = gravity torque → sin(holdAngle) = outTorque / maxLoadTorque
+  const sinHold=Math.min(1,outTorque/maxLoadTorque);
+  const holdAngleDeg=(Math.asin(sinHold)*180/Math.PI).toFixed(1);
+  const I=p.armMass*(p.armLen*p.armLen)/3+p.mass*p.armLen*p.armLen+0.001;
+  const netT=outTorque-maxLoadTorque-p.friction;
+  const alpha=netT/I;
+
+  document.getElementById('lc_outTorque').textContent=outTorque.toFixed(3)+' Nm';
+  document.getElementById('lc_outRPM').textContent=p.outRPM.toFixed(2)+' RPM';
+  document.getElementById('lc_loadTorque').textContent=maxLoadTorque.toFixed(3)+' Nm';
+  document.getElementById('lc_margin').textContent=(margin>=0?'+':'')+margin.toFixed(3)+' Nm';
+  document.getElementById('lc_margin').style.color=margin>=0?'var(--green)':'var(--danger)';
+  document.getElementById('lc_possible').textContent=canLiftFromStart?'✅ Yes':'❌ No';
+  document.getElementById('lc_possible').style.color=canLiftFromStart?'var(--green)':'var(--danger)';
+  document.getElementById('lc_holdAngle').textContent=holdAngleDeg+'° from bottom';
+  document.getElementById('lc_alpha').textContent=alpha.toFixed(3)+' rad/s²';
+  document.getElementById('lc_time').textContent=liftRunning?liftElapsedTime.toFixed(2)+'s':'—';
+
+  const rPanel=document.getElementById('liftResultPanel');
+  if(canLiftFromStart) rPanel.innerHTML=`<div class="result-ok"><b style="color:var(--green)">✅ Can Lift from Start</b><br>Can hold up to ${holdAngleDeg}° from bottom.</div>`;
+  else rPanel.innerHTML=`<div class="result-fail"><b style="color:var(--danger)">❌ Cannot Lift from Start</b><br>Max hold angle: ${holdAngleDeg}°. Need ${(loadAtStart+p.friction-outTorque).toFixed(2)} Nm more.</div>`;
+
+  if(!liftRunning) drawLiftScene();
+}
+
+let liftElapsedTime=0;
+
+function liftStart(){
+  const p=getLiftParams();
+  liftAngle=p.startAngle;
+  liftStartAngleSaved=p.startAngle;
+  liftOmega=0;
+  liftWorkDone=0;
+  liftElapsedTime=0;
+  liftRunning=true;
+  // Clear graph
+  graphAngle.fill(0);graphMotorT.fill(0);graphLoadT.fill(0);graphNetT.fill(0);
+  document.getElementById('liftResult').style.display='none';
+  drawLiftScene();
+}
+function liftReset(){
+  liftRunning=false;
+  const p=getLiftParams();
+  liftAngle=p.startAngle;
+  liftStartAngleSaved=p.startAngle;
+  liftOmega=0;liftWorkDone=0;liftElapsedTime=0;
+  document.getElementById('liftResult').style.display='none';
+  document.getElementById('le_work').textContent='0.00';
+  document.getElementById('le_pe').textContent='0.00 J';
+  document.getElementById('le_loss').textContent='0.00 J';
+  graphAngle.fill(0);graphMotorT.fill(0);graphLoadT.fill(0);graphNetT.fill(0);
+  drawLiftScene();
+  updateLift();
+}
+
+let graphPushCounter=0;
+function stepLift(dt){
+  const p=getLiftParams();
+  const outTorque=p.outTorque;
+  const outOmega_max=p.outRPM*2*Math.PI/60;
+  // Moment of inertia: arm (uniform rod) + point mass at tip
+  const I=p.armMass*(p.armLen*p.armLen)/3+p.mass*p.armLen*p.armLen+0.001;
+
+  // Gravity torque OPPOSING anticlockwise (upward) motion
+  // User angle 0=bottom, gravity torque = (m*g*L) * sin(userAngle)
+  // When userAngle=0 (down), sin=0 → no gravity torque needed to stay
+  // When userAngle=90° (horizontal), sin=1 → full gravity torque
+  // When userAngle=180° (top), sin=0 → gravity balanced again (unstable equilibrium)
+  const gravityTorque=(p.mass*G*p.armLen+p.armMass*G*(p.armLen/2))*Math.sin(liftAngle);
+
+  // Friction opposes motion direction
+  const frictionTorque=p.friction*(liftOmega>0?1:liftOmega<0?-1:0);
+
+  // Motor drives anticlockwise (positive user angle direction)
+  // Net torque = motorTorque - gravityTorque - friction
+  const netTorque=outTorque-gravityTorque-frictionTorque;
+  const alpha=netTorque/I;
+
+  liftOmega+=alpha*dt;
+  // Speed cap
+  if(liftOmega>outOmega_max)liftOmega=outOmega_max;
+  if(liftOmega<-outOmega_max)liftOmega=-outOmega_max;
+  liftAngle+=liftOmega*dt;
+  // Don't let arm go below start angle while running (floor at start)
+  if(liftAngle<p.startAngle){liftAngle=p.startAngle;if(liftOmega<0)liftOmega=0;}
+  liftElapsedTime+=dt;
+
+  // Work done by motor
+  liftWorkDone+=outTorque*Math.max(0,liftOmega)*dt;
+  // PE change from start
+  const heightChange=p.armLen*(-Math.cos(liftAngle)+Math.cos(liftStartAngleSaved));
+  // height: user 0=bottom → -cos(0)=-1 (min), user 90°=horizontal → -cos(90)=0
+  // So heightChange = armLen*(cos(startAngle)-cos(currentAngle)) measured from bottom-hanging reference
+  const peChange=p.mass*G*p.armLen*(Math.cos(liftStartAngleSaved)-Math.cos(liftAngle))+p.armMass*G*(p.armLen/2)*(Math.cos(liftStartAngleSaved)-Math.cos(liftAngle));
+  const loss=Math.max(0,liftWorkDone-Math.max(0,peChange));
+  document.getElementById('le_work').textContent=liftWorkDone.toFixed(2);
+  document.getElementById('le_pe').textContent=peChange.toFixed(2)+' J';
+  document.getElementById('le_loss').textContent=loss.toFixed(2)+' J';
+
+  // Live overlay updates
+  const angleDeg=(liftAngle*180/Math.PI);
+  document.getElementById('lo_angle').textContent=angleDeg.toFixed(1)+'°';
+  document.getElementById('lo_aspeed').textContent=(liftOmega*180/Math.PI).toFixed(1)+' °/s';
+  // Height above bottom position: armLen*(1-cos(userAngle)) — 0 at bottom, armLen at top
+  const heightAboveBottom=p.armLen*(1-Math.cos(liftAngle));
+  document.getElementById('lo_height').textContent=heightAboveBottom.toFixed(3)+' m';
+  document.getElementById('lo_mtorque').textContent=outTorque.toFixed(2)+' Nm';
+  document.getElementById('lo_ltorque').textContent=gravityTorque.toFixed(2)+' Nm';
+  const netDisp=outTorque-gravityTorque;
+  document.getElementById('lo_ntorque').textContent=netDisp.toFixed(2)+' Nm';
+  document.getElementById('lo_ntorque').style.color=netDisp>=0?'#34d399':'#f87171';
+
+  // Status
+  let statusText='Running';
+  const tgt=p.targetAngle;
+  const atTarget=Math.abs(liftAngle-tgt)<0.01&&Math.abs(liftOmega)<0.02;
+  const movingToTarget=liftOmega>0;
+  if(atTarget){statusText='Target Reached';}
+  else if(Math.abs(liftOmega)<0.005&&Math.abs(alpha)<0.01){statusText='Equilibrium (holding)';}
+  else if(liftOmega<0){statusText='Falling back...';}
+  document.getElementById('lo_status').textContent=statusText;
+  document.getElementById('lc_time').textContent=liftElapsedTime.toFixed(2)+'s';
+
+  // Push to graph (every few frames to keep smooth)
+  graphPushCounter++;
+  if(graphPushCounter>=2){
+    graphPushCounter=0;
+    pushGraph(angleDeg, outTorque, gravityTorque, netDisp);
+    drawLiftGraph();
+    document.getElementById('graphTimeLabel').textContent='t='+liftElapsedTime.toFixed(1)+'s';
+  }
+
+  // Check target reached
+  if(liftAngle>=tgt&&liftOmega>=0){
+    liftAngle=tgt;liftOmega=0;liftRunning=false;
+    showLiftResult('🎯 Target Reached! t='+liftElapsedTime.toFixed(2)+'s','#34d399');
+  }
+  // Check if fallen back to start (motor can't hold)
+  if(liftOmega<-0.01&&liftAngle<=p.startAngle+0.001){
+    // Find equilibrium and hold there
+    liftAngle=p.startAngle;liftOmega=0;
+    const sinHold=Math.min(1,outTorque/((p.mass*G*p.armLen+p.armMass*G*(p.armLen/2))||1));
+    const holdAngle=Math.asin(sinHold);
+    if(holdAngle<p.startAngle+0.02){
+      // Can't even hold at start
+      liftRunning=false;
+      showLiftResult('❌ Cannot lift — motor torque too low','#f87171');
+    }
+  }
+
+  drawLiftScene();
+}
+
+function showLiftResult(msg,col){
+  const el=document.getElementById('liftResult');
+  el.textContent=msg;el.style.color=col;el.style.display='block';
+}
+
+function drawLiftScene(){
+  const cv=document.getElementById('liftCanvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+
+  const p=getLiftParams();
+  const cx=W/2,cy=H/2;
+  const scale=Math.min(W,H)*0.35/p.armLen;
+  const armPx=p.armLen*scale;
+
+  // Background
+  ctx.fillStyle='#0f1117';ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='#1a1d2e';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Gravity arrow (pointing down on canvas = actual gravity)
+  ctx.save();ctx.strokeStyle='#f87171';ctx.lineWidth=2;ctx.globalAlpha=.5;
+  ctx.beginPath();ctx.moveTo(cx+armPx*1.5,cy-30);ctx.lineTo(cx+armPx*1.5,cy+30);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx+armPx*1.5,cy+30);ctx.lineTo(cx+armPx*1.5-7,cy+18);ctx.lineTo(cx+armPx*1.5+7,cy+18);ctx.closePath();ctx.fillStyle='#f87171';ctx.fill();
+  ctx.font='11px Segoe UI,system-ui';ctx.fillStyle='#f87171';ctx.textAlign='center';ctx.fillText('g',cx+armPx*1.5,cy-38);
+  ctx.restore();
+
+  // Horizontal reference line
+  ctx.save();ctx.strokeStyle='#3a4060';ctx.lineWidth=1;ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(cx-armPx-20,cy);ctx.lineTo(cx+armPx+20,cy);ctx.stroke();
+  ctx.setLineDash([]);ctx.restore();
+
+  // Vertical reference line (up/down axis, showing 0° and 180°)
+  ctx.save();ctx.strokeStyle='#2a3050';ctx.lineWidth=1;ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(cx,cy-armPx-20);ctx.lineTo(cx,cy+armPx+20);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font='9px Segoe UI,system-ui';ctx.fillStyle='#445';ctx.textAlign='center';
+  ctx.fillText('0° (bottom)',cx+30,cy+armPx+14);
+  ctx.fillText('180° (top)',cx+30,cy-armPx-6);
+  ctx.restore();
+
+  // Canvas angle from user angle: canvas_angle = PI/2 - userAngle
+  // (user 0=down → canvas PI/2=down; user 90°=right → canvas 0=right)
+  const canvasAngle=userToCanvas(liftAngle);
+  const canvasTarget=userToCanvas(p.targetAngle);
+  const canvasStart=userToCanvas(p.startAngle);
+
+  // Start angle indicator (dim)
+  ctx.save();
+  ctx.strokeStyle='#4ade80';ctx.lineWidth=1;ctx.globalAlpha=.25;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+armPx*Math.cos(canvasStart),cy+armPx*Math.sin(canvasStart));ctx.stroke();
+  ctx.font='9px Segoe UI,system-ui';ctx.fillStyle='#4ade80';ctx.textAlign='center';ctx.globalAlpha=.5;
+  ctx.fillText('Start',cx+armPx*.65*Math.cos(canvasStart),cy+armPx*.65*Math.sin(canvasStart)-7);
+  ctx.restore();
+
+  // Target line
+  ctx.save();
+  ctx.strokeStyle='#4ade80';ctx.lineWidth=1.5;ctx.globalAlpha=.5;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+armPx*Math.cos(canvasTarget),cy+armPx*Math.sin(canvasTarget));ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font='10px Segoe UI,system-ui';ctx.fillStyle='#4ade80';ctx.textAlign='center';ctx.globalAlpha=.8;
+  ctx.fillText('Target '+Math.round(p.targetAngle*180/Math.PI)+'°',cx+armPx*.7*Math.cos(canvasTarget),cy+armPx*.7*Math.sin(canvasTarget)-9);
+  ctx.restore();
+
+  // Pivot circle (motor)
+  const pivotR=18;
+  ctx.save();
+  const grad=ctx.createRadialGradient(cx,cy,0,cx,cy,pivotR);
+  grad.addColorStop(0,'#3a3f5c');grad.addColorStop(1,'#1e2240');
+  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,cy,pivotR,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle='#7c3aed';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#a78bfa';ctx.font='bold 11px Segoe UI,system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',cx,cy);
+  ctx.textBaseline='alphabetic';
+  // Shaft indicator rotating
+  ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+pivotR*Math.cos(canvasAngle),cy+pivotR*Math.sin(canvasAngle));ctx.stroke();
+  ctx.restore();
+
+  // Arm — from pivot to weight end
+  const ex=cx+armPx*Math.cos(canvasAngle);
+  const ey=cy+armPx*Math.sin(canvasAngle);
+  ctx.save();
+  ctx.strokeStyle='rgba(99,102,241,0.2)';ctx.lineWidth=10;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.strokeStyle='#818cf8';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();
+  // Arm length label
+  const midX=(cx+ex)/2,midY=(cy+ey)/2;
+  const perpA=canvasAngle+Math.PI/2;
+  ctx.font='10px Segoe UI,system-ui';ctx.fillStyle='#a5b4fc';ctx.textAlign='center';ctx.globalAlpha=.8;
+  ctx.fillText(p.armLen.toFixed(2)+'m',midX+14*Math.cos(perpA),midY+14*Math.sin(perpA));
+  ctx.restore();
+
+  // Weight (circle at arm tip)
+  const wR=Math.max(12,Math.min(28,p.mass*5));
+  ctx.save();
+  const wGrad=ctx.createRadialGradient(ex,ey,0,ex,ey,wR);
+  wGrad.addColorStop(0,'#6ee7b7');wGrad.addColorStop(.6,'#0d9488');wGrad.addColorStop(1,'#065f46');
+  ctx.fillStyle=wGrad;ctx.beginPath();ctx.arc(ex,ey,wR,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle='#34d399';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#f0fdf4';ctx.font=`bold ${wR>18?12:10}px Segoe UI,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(p.mass+'kg',ex,ey);ctx.textBaseline='alphabetic';
+  ctx.restore();
+
+  // Height above bottom indicator (vertical dashed line from weight to bottom reference)
+  const heightAboveBottom=p.armLen*(1-Math.cos(liftAngle));
+  // reference point (bottom of arm reach)
+  const bottomRefY=cy+armPx; // canvas y when arm is pointing straight down
+  if(heightAboveBottom>0.01){
+    ctx.save();
+    ctx.strokeStyle='#fbbf24';ctx.lineWidth=1;ctx.globalAlpha=.6;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(ex+wR+4,ey);ctx.lineTo(ex+wR+4,bottomRefY);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#fbbf24';ctx.font='10px Segoe UI,system-ui';ctx.textAlign='left';
+    ctx.fillText('+'+heightAboveBottom.toFixed(2)+'m',ex+wR+7,(ey+bottomRefY)/2);
+    ctx.restore();
+  }
+
+  // Angle arc and label
+  ctx.save();
+  // Draw arc from bottom (canvas PI/2) to current canvas angle
+  const arcFrom=Math.PI/2; // canvas direction for user 0° (bottom)
+  const userAng=liftAngle;
+  const arcTo=canvasAngle;
+  // Draw arc anticlockwise on canvas (because user + = anticlockwise = canvas counterclockwise)
+  ctx.strokeStyle='#60a5fa';ctx.lineWidth=1.5;ctx.globalAlpha=.5;
+  ctx.beginPath();
+  if(userAng>=0){
+    ctx.arc(cx,cy,35,arcTo,arcFrom); // from current to bottom, clockwise on canvas
+  }else{
+    ctx.arc(cx,cy,35,arcFrom,arcTo,true);
+  }
+  ctx.stroke();
+  // Angle text midpoint
+  const midAng=(arcFrom+arcTo)/2;
+  ctx.font='11px Segoe UI,system-ui';ctx.fillStyle='#93c5fd';ctx.textAlign='center';ctx.globalAlpha=.9;
+  ctx.fillText((liftAngle*180/Math.PI).toFixed(1)+'°',cx+52*Math.cos(midAng),cy+52*Math.sin(midAng));
+  ctx.restore();
+
+  // Torque rotation arrow around pivot (when running)
+  if(liftRunning){
+    ctx.save();ctx.strokeStyle='#a78bfa';ctx.lineWidth=2.5;ctx.globalAlpha=.75;
+    const tR2=pivotR+10;
+    // Draw arc showing rotation direction (anticlockwise = positive = upward lift)
+    const a1=canvasAngle+0.3,a2=canvasAngle-0.3;
+    ctx.beginPath();ctx.arc(cx,cy,tR2,a2,a1,false);ctx.stroke();
+    ctx.fillStyle='#a78bfa';ctx.beginPath();
+    const arrowX=cx+tR2*Math.cos(a2),arrowY=cy+tR2*Math.sin(a2);
+    const perp2=a2-Math.PI/2;
+    ctx.moveTo(arrowX,arrowY);
+    ctx.lineTo(arrowX+7*Math.cos(perp2+0.4),arrowY+7*Math.sin(perp2+0.4));
+    ctx.lineTo(arrowX+7*Math.cos(perp2-0.4),arrowY+7*Math.sin(perp2-0.4));
+    ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+}
+
+function resizeLiftCanvas(){
+  const wrap=document.querySelector('.lift-canvas-wrap');
+  if(!wrap)return;
+  const cv=document.getElementById('liftCanvas');
+  const gcv=document.getElementById('liftGraphCanvas');
+  const graphStrip=gcv?gcv.parentElement:null;
+  const graphH=graphStrip?graphStrip.offsetHeight:120;
+  cv.width=wrap.clientWidth;
+  cv.height=Math.max(100,wrap.clientHeight-graphH);
+  if(gcv){gcv.width=wrap.clientWidth;}
+  drawLiftScene();
+  drawLiftGraph();
+}
+window.addEventListener('resize',resizeLiftCanvas);
+
+// ================================================================
+//  FORMATTERS
+// ================================================================
+function fr(r){return r<10?r.toFixed(2):r<100?r.toFixed(1):Math.round(r);}
+function fRPM(r){if(r<.01)return r.toFixed(4);if(r<1)return r.toFixed(3);if(r<10)return r.toFixed(2);return Math.round(r);}
+function fW(w){return w>=1000?(w/1000).toFixed(2)+' kW':Math.round(w)+' W';}
+function fNm(n){if(n>=1000)return(n/1000).toFixed(2)+' kNm';if(n<.01)return(n*1000).toFixed(2)+' mNm';return n.toFixed(2)+' Nm';}
+
+// ================================================================
+//  INIT
+// ================================================================
+renderGearAddPanel();
+renderGearChain();
+drawKnob(.5);
+recalc();
+updateLift();
+requestAnimationFrame(animLoop);
+</script>
+<a href="../../index.html#projects" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:600 11px Segoe UI,system-ui,sans-serif;padding:6px 10px;border-radius:99px;background:rgba(15,23,42,.85);color:#e2e8f0;text-decoration:none;border:1px solid rgba(148,163,184,.35)">Naveen Himasara · portfolio</a>
+</body>
+</html>

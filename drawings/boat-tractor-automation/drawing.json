@@ -1,0 +1,31 @@
+{
+  "order": 4,
+  "title": "Boat Tractor Automation",
+  "tag": "NSBM Green University",
+  "tagline": "A floating paddy-field tractor: tube frame hull, engine and gearbox mounts and paddle wheels.",
+  "org": "NSBM Green University",
+  "date": "May 2024",
+  "summary": "A drawing set for an automated boat tractor that floats and drives through wet paddy fields. An engine drives the paddle wheels through belts and a gearbox. The set covers the full assembly and every main frame part, ready for welding and cutting.",
+  "contents": [
+    "Isometric overview and full assembly with front, back, top and right views",
+    "Upper frame (boat-shaped tube hull) with bend angles",
+    "Lower frame and skid rails",
+    "Engine holder and gearbox holder brackets",
+    "Six-blade paddle wheel with helical blades"
+  ],
+  "stats": [
+    {
+      "value": "7",
+      "label": "sheets"
+    },
+    {
+      "value": "1:9",
+      "label": "assembly scale"
+    },
+    {
+      "value": "cm",
+      "label": "units"
+    }
+  ],
+  "slug": "boat-tractor-automation"
+}

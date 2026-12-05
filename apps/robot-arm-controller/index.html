@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus 6-DOF | Queued IoT Engine</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+    <style>
+        :root { --bg: #020617; --panel: #0f172a; --accent: #38bdf8; --ik: #f43f5e; --text: #f8fafc; --hw: #4ade80; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; display: flex; height: 100vh; overflow: hidden; }
+        #ui-layer { width: 380px; min-width:380px; background: var(--panel); border-right: 1px solid #1e293b; display: flex; flex-direction: column; z-index: 10; box-shadow: 10px 0 30px rgba(0,0,0,0.5); }
+        #canvas-wrap { flex-grow: 1; position: relative; }
+
+        /* ── SEQUENCE PANEL ─────────────────────────────────── */
+        #seq-panel { width: 380px; min-width:380px; background: #070d1a; border-left: 2px solid #1e3a5f; display: flex; flex-direction: column; z-index: 10; }
+        #seq-panel .seq-header { padding: 16px 18px; border-bottom: 1px solid #1e3a5f; background: #0a1628; flex-shrink:0; }
+        #seq-panel .seq-header h2 { margin:0; font-weight:200; font-size:16px; letter-spacing:2px; }
+        #seq-panel .seq-header h2 span { font-weight:800; color:#38bdf8; }
+        #seq-panel .seq-header small { font-size:10px; opacity:.5; letter-spacing:1px; }
+
+        /* Transport buttons */
+        .seq-transport { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; padding:12px 14px; border-bottom:1px solid #1e3a5f; flex-shrink:0; background:#0a1628; }
+        .tr-btn { padding:9px 4px; border:none; border-radius:7px; font-weight:700; font-size:11px; cursor:pointer; letter-spacing:.5px; transition:.15s; }
+        .tr-run  { background:#22c55e; color:#000; }
+        .tr-run:hover { background:#16a34a; }
+        .tr-stop { background:#ef4444; color:#fff; }
+        .tr-stop:hover { background:#dc2626; }
+        .tr-restart { background:#f59e0b; color:#000; }
+        .tr-restart:hover { background:#d97706; }
+        .tr-resume { background:#38bdf8; color:#000; }
+        .tr-resume:hover { background:#0284c7; }
+        .tr-btn:disabled { opacity:.35; cursor:not-allowed; }
+
+        /* Status bar */
+        .seq-status { padding:6px 14px; font-size:11px; font-family:monospace; border-bottom:1px solid #1e3a5f; flex-shrink:0; display:flex; align-items:center; gap:8px; background:#060e1c; }
+        .seq-dot { width:8px; height:8px; border-radius:50%; background:#334155; flex-shrink:0; }
+        .seq-dot.running { background:#22c55e; animation: pulse 1s infinite; }
+        .seq-dot.paused  { background:#f59e0b; }
+        .seq-dot.done    { background:#38bdf8; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+        /* Add step toolbar */
+        .seq-toolbar { padding:10px 14px; border-bottom:1px solid #1e3a5f; flex-shrink:0; display:flex; gap:8px; background:#0a1628; }
+        .cap-btn { flex:1; padding:8px; border:1px solid #38bdf8; background:transparent; color:#38bdf8; border-radius:7px; font-weight:700; font-size:11px; cursor:pointer; letter-spacing:.5px; transition:.15s; }
+        .cap-btn:hover { background:#38bdf8; color:#000; }
+        .add-wait-btn { padding:8px 10px; border:1px solid #f59e0b; background:transparent; color:#f59e0b; border-radius:7px; font-weight:700; font-size:10px; cursor:pointer; transition:.15s; }
+        .add-wait-btn:hover { background:#f59e0b; color:#000; }
+        .clr-btn { padding:8px 10px; border:1px solid #ef4444; background:transparent; color:#ef4444; border-radius:7px; font-weight:700; font-size:10px; cursor:pointer; transition:.15s; }
+        .clr-btn:hover { background:#ef4444; color:#fff; }
+
+        /* Steps list */
+        #seq-steps-wrap { flex:1; overflow-y:auto; padding:10px 10px; }
+        .seq-empty { text-align:center; padding:40px 20px; color:#334155; font-size:12px; }
+
+        /* Step card */
+        .step-card { background:#0f1e33; border:1px solid #1e3a5f; border-radius:9px; margin-bottom:8px; overflow:hidden; transition:.15s; }
+        .step-card.active-step { border-color:#22c55e; background:#091a0f; box-shadow:0 0 12px rgba(34,197,94,.25); }
+        .step-card.done-step   { border-color:#1e3a5f; opacity:.55; }
+        .step-card.wait-card   { border-color:#f59e0b55; background:#100e03; }
+        .step-card.wait-card.active-step { border-color:#f59e0b; background:#130f03; box-shadow:0 0 12px rgba(245,158,11,.25); }
+
+        .step-head { display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid #1e3a5f22; }
+        .step-num { width:22px; height:22px; border-radius:50%; background:#1e3a5f; color:#38bdf8; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .step-title { flex:1; font-size:11px; font-weight:700; letter-spacing:.5px; }
+        .step-del { background:none; border:none; color:#ef444466; cursor:pointer; font-size:14px; padding:0 4px; transition:.15s; }
+        .step-del:hover { color:#ef4444; }
+        .step-up, .step-dn { background:none; border:none; color:#33415566; cursor:pointer; font-size:11px; padding:0 3px; transition:.15s; }
+        .step-up:hover, .step-dn:hover { color:#38bdf8; }
+
+        .step-body { padding:8px 10px; }
+        .step-angles { display:grid; grid-template-columns:repeat(3,1fr); gap:4px 8px; margin-bottom:8px; }
+        .step-angle { font-size:10px; color:#64748b; }
+        .step-angle span { color:#e2e8f0; font-weight:700; font-family:monospace; }
+
+        .step-params { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+        .step-param-group label { display:block; font-size:9px; color:#64748b; text-transform:uppercase; margin-bottom:3px; letter-spacing:.5px; }
+        .step-param-group input { width:100%; background:#0a1628; border:1px solid #1e3a5f; color:#e2e8f0; border-radius:5px; padding:5px 7px; font-size:12px; font-family:monospace; box-sizing:border-box; }
+        .step-param-group input:focus { outline:none; border-color:#38bdf8; }
+
+        /* Loop control */
+        .seq-loop { padding:8px 14px; border-top:1px solid #1e3a5f; flex-shrink:0; background:#060e1c; display:flex; align-items:center; gap:10px; font-size:11px; }
+        .seq-loop label { display:flex; align-items:center; gap:6px; cursor:pointer; color:#94a3b8; }
+        .seq-loop input[type=number] { width:55px; background:#0f1e33; border:1px solid #1e3a5f; color:#e2e8f0; border-radius:5px; padding:4px 6px; font-size:11px; font-family:monospace; }
+        .scroll-area { flex-grow: 1; overflow-y: auto; padding: 20px; }
+        
+        .mode-toggle { display: flex; gap: 10px; margin-bottom: 20px; }
+        .mode-btn { flex: 1; padding: 10px; background: #1e293b; color: white; border: 1px solid #334155; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .mode-btn.active-fk { background: var(--accent); color: #000; }
+        .mode-btn.active-ik { background: var(--ik); color: #fff; border-color: var(--ik); }
+        
+        .ctrl-card { background: #1e293b; border-radius: 12px; padding: 15px; margin-bottom: 12px; border: 1px solid #334155; }
+        .hw-card { border-color: var(--hw); background: rgba(74, 222, 128, 0.05); }
+        .ik-card { border-color: var(--ik); background: rgba(244, 63, 94, 0.05); }
+        .label-box { display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; align-items: center; }
+        
+        input[type=range] { width: 100%; cursor: pointer; }
+        .ik-slider { accent-color: var(--ik); }
+        .hw-slider { accent-color: var(--hw); }
+        
+        .stepper-input { width: 100%; background: #0f172a; color: var(--accent); border: 1px solid #334155; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 14px; box-sizing: border-box; text-align: center; }
+        button.action-btn { background: #334155; color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s;}
+        button.action-btn:hover { background: var(--accent); color: #000; }
+        .btn-stop { background: #ef4444; color: white; }
+        .btn-stop:hover { background: #dc2626; color: white; }
+        .hw-btn { background: #1e293b; border: 1px solid var(--hw); color: var(--hw); }
+        .hw-btn:hover { background: var(--hw); color: #000; }
+        
+        .manual-tag { font-size: 9px; color: #f43f5e; font-weight: bold; background: rgba(244,63,94,0.1); padding: 3px 6px; border-radius: 4px; }
+        
+        /* NEW TERMINAL STYLES */
+        #terminal { background: #000; border: 1px solid #334155; border-radius: 6px; height: 100px; overflow-y: auto; padding: 8px; font-family: monospace; font-size: 10px; margin-bottom: 15px; }
+        .log-msg { margin-bottom: 4px; border-bottom: 1px solid #1e293b; padding-bottom: 2px; }
+        .log-ok { color: var(--hw); }
+        .log-err { color: #f43f5e; }
+        .log-info { color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<div id="ui-layer">
+    <div style="padding: 20px; border-bottom: 1px solid #1e293b;">
+        <h2 style="margin:0; font-weight: 200;">NEXUS <span style="font-weight: 800;">ENGINE</span></h2>
+        <div style="font-size: 10px; opacity: 0.6;">IOT QUEUE CONTROL ACTIVE</div>
+    </div>
+    
+    <div class="scroll-area">
+        
+        <div class="ctrl-card hw-card">
+            <h4 style="margin:0 0 10px 0; color:var(--hw)">Hardware Link (ESP32)</h4>
+            
+            <input id="esp-ip" class="stepper-input" style="margin-bottom:8px;text-align:left;font-size:12px;" placeholder="Your ESP32 address, e.g. 192.168.1.50" onchange="setEspIp(this.value)">
+            <div style="font-size:10px;color:#64748b;margin-bottom:10px;line-height:1.4;">No robot? Everything else works: move the 3D arm, drag the tool tip (IK) and build sequences. Browsers may block an http ESP32 from this https page; then save the page and open it locally.</div>
+            <div style="display:flex; gap:10px; margin-bottom: 10px;">
+                <button class="action-btn hw-btn" style="margin:0;" onclick="connectESP()">Connect</button>
+                <button class="action-btn hw-btn" style="margin:0;" onclick="updateFromESP()">Update UI</button>
+            </div>
+            
+            <div id="conn-status" style="text-align:center; font-size:12px; margin-bottom:10px; font-weight:bold; color:#64748b;">
+                STATUS: NOT CONNECTED
+            </div>
+
+            <!-- NEW TERMINAL SCREEN -->
+            <div id="terminal">
+                <div class="log-msg log-info">System Boot... Ready.</div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <div class="label-box"><span style="color:var(--hw)">Servo Speed (Delay ms)</span><b id="vSpeed" style="color:var(--hw)">20ms</b></div>
+                <input type="range" class="hw-slider" id="hw-speed" min="1" max="100" value="20" oninput="document.getElementById('vSpeed').innerText = this.value + 'ms'">
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:10px; border-radius:8px; margin-bottom:10px;">
+                <label style="font-size:13px; font-weight:bold; color:var(--hw); cursor:pointer;">
+                    <input type="checkbox" id="realtime-cb" style="width:auto; transform:scale(1.2); margin-right:8px;"> Realtime Sync
+                </label>
+                <button class="action-btn" style="width:45%; margin:0; padding:8px; background:var(--hw); color:#000;" onclick="sendAnglesToESP()">Send</button>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <button class="action-btn" style="margin:0; background:#eab308; color:#000;" onclick="goHardwareHome()">HW HOME</button>
+                <button class="action-btn btn-stop" style="margin:0; flex-grow:1;" onclick="stopESP()">EMERGENCY STOP</button>
+            </div>
+        </div>
+
+        <div class="mode-toggle">
+            <button id="btn-fk" class="mode-btn active-fk" onclick="setMode('FK')">Manual (FK)</button>
+            <button id="btn-ik" class="mode-btn" onclick="setMode('IK')">Drag Tool (IK)</button>
+        </div>
+
+        <div id="ik-controls" style="display: none;">
+            <div class="ctrl-card ik-card">
+                <h4 style="margin:0 0 10px 0; color:var(--ik)">Tool Tip Coordinates (cm)</h4>
+                <div class="label-box"><span style="color:var(--ik)">X (Forward)</span><b id="vtX">0.0</b></div>
+                <input type="range" class="ik-slider" id="tX" min="-40" max="40" step="0.5" value="0" oninput="updateTargetFromSliders()">
+                <div class="label-box" style="margin-top:10px;"><span style="color:var(--ik)">Y (Height)</span><b id="vtY">0.0</b></div>
+                <input type="range" class="ik-slider" id="tY" min="-10" max="50" step="0.5" value="0" oninput="updateTargetFromSliders()">
+                <div class="label-box" style="margin-top:10px;"><span style="color:var(--ik)">Z (Side)</span><b id="vtZ">0.0</b></div>
+                <input type="range" class="ik-slider" id="tZ" min="-40" max="40" step="0.5" value="0" oninput="updateTargetFromSliders()">
+            </div>
+            <hr style="border-color:#334155; margin: 20px 0;">
+        </div>
+
+        <div id="fk-controls"></div>
+    </div>
+</div>
+
+<div id="canvas-wrap"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SEQUENCE PROGRAMMER PANEL
+════════════════════════════════════════════════════════════ -->
+<div id="seq-panel">
+
+  <div class="seq-header">
+    <h2>SEQUENCE <span>PROGRAMMER</span></h2>
+    <small>BUILD · SAVE · EXECUTE ARM PROGRAMS</small>
+  </div>
+
+  <!-- Transport controls -->
+  <div class="seq-transport">
+    <button class="tr-btn tr-run"     id="btn-run"     onclick="seqRun()"    >▶ RUN</button>
+    <button class="tr-btn tr-stop"    id="btn-stop"    onclick="seqStop()"   >■ STOP</button>
+    <button class="tr-btn tr-restart" id="btn-restart" onclick="seqRestart()">↺ RESTART</button>
+    <button class="tr-btn tr-resume"  id="btn-resume"  onclick="seqResume()" >⏯ RESUME</button>
+  </div>
+
+  <!-- Status bar -->
+  <div class="seq-status">
+    <div class="seq-dot" id="seq-dot"></div>
+    <span id="seq-status-txt">IDLE — 0 steps</span>
+    <span style="margin-left:auto; color:#38bdf8; font-size:10px;" id="seq-step-counter"></span>
+  </div>
+
+  <!-- Add step toolbar -->
+  <div class="seq-toolbar">
+    <button class="cap-btn" onclick="captureStep()">⊕ CAPTURE POSE</button>
+    <button class="add-wait-btn" onclick="addWaitStep()">⏱ WAIT</button>
+    <button class="clr-btn" onclick="clearAllSteps()">✕ CLEAR</button>
+  </div>
+
+  <!-- Steps list -->
+  <div id="seq-steps-wrap">
+    <div class="seq-empty" id="seq-empty-msg">
+      ⬆ Press <b>CAPTURE POSE</b> to add the<br>current arm position as Step 1.<br><br>
+      <span style="font-size:10px; opacity:.5;">You can adjust angles, speed &amp;<br>wait time on each step card.</span>
+    </div>
+  </div>
+
+  <!-- Loop control -->
+  <div class="seq-loop">
+    <label>
+      <input type="checkbox" id="seq-loop-cb"> Loop
+    </label>
+    <input type="number" id="seq-loop-count" value="1" min="1" max="999" style="width:50px;" title="Number of loops">
+    <span style="color:#64748b;">× repeats</span>
+    <label style="margin-left:auto;">
+      <input type="checkbox" id="seq-home-after"> Home after
+    </label>
+  </div>
+</div>
+
+<script>
+    // --- TERMINAL LOGGING LOGIC ---
+    function termLog(msg, type) {
+        const term = document.getElementById('terminal');
+        const entry = document.createElement('div');
+        entry.className = `log-msg ${type}`;
+        
+        // Add timestamp
+        const time = new Date().toTimeString().split(' ')[0];
+        entry.innerText = `[${time}] ${msg}`;
+        
+        term.appendChild(entry);
+        term.scrollTop = term.scrollHeight; // Auto-scroll to bottom
+        
+        // Keep log size manageable
+        if(term.childElementCount > 50) term.removeChild(term.firstChild);
+    }
+
+    // --- ESP32 QUEUED COMMUNICATION LOGIC ---
+    let ESP_IP = (localStorage.getItem("nexus_esp_ip") || "").trim();
+    function setEspIp(v) {
+        v = (v || "").trim().replace(/\/+$/, "");
+        if (v && !/^https?:\/\//i.test(v)) v = "http://" + v;
+        ESP_IP = v; localStorage.setItem("nexus_esp_ip", v);
+        termLog(v ? `ESP32 address set: ${v}` : "ESP32 address cleared (simulation only).", "log-info");
+    }
+    let isConnected = false;
+    let sendTimeout = null;
+    let realtimeInFlight = false;
+
+    function updateStatus(text, color) {
+        const el = document.getElementById('conn-status');
+        el.innerText = `STATUS: ${text}`;
+        el.style.color = color;
+    }
+
+    async function fetchESPStatus() {
+        const res = await fetch(`${ESP_IP}/status`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+    }
+
+    async function queueMoveToESP(joints, speed) {
+        const a = joints.map(v => Math.round(parseFloat(v) || 0));
+        const spd = Math.max(1, Math.min(200, parseInt(speed, 10) || 20));
+        const url = `${ESP_IP}/move?j1=${a[0]}&j2=${a[1]}&j3=${a[2]}&j4=${a[3]}&j5=${a[4]}&j6=${a[5]}&speed=${spd}`;
+        const res = await fetch(url);
+
+        if (!res.ok) {
+            const txt = await res.text().catch(() => '');
+            throw new Error(`MOVE HTTP ${res.status}${txt ? `: ${txt}` : ''}`);
+        }
+
+        const data = await res.json().catch(() => null);
+        return {
+            cmdId: data && typeof data.cmdId === 'number' ? data.cmdId : null,
+            queueDepth: data && typeof data.queueDepth === 'number' ? data.queueDepth : null
+        };
+    }
+
+    async function waitForCommandCompletion(cmdId, timeoutMs = 120000) {
+        if (cmdId == null) return null;
+        const t0 = Date.now();
+
+        while ((Date.now() - t0) < timeoutMs) {
+            const st = await fetchESPStatus();
+            if (typeof st.lastAbortedCmdId === 'number' && st.lastAbortedCmdId >= cmdId) {
+                throw new Error(`Command #${cmdId} aborted`);
+            }
+            if (typeof st.lastCompletedCmdId === 'number' && st.lastCompletedCmdId >= cmdId) {
+                return st;
+            }
+            await new Promise(r => setTimeout(r, 90));
+        }
+
+        throw new Error(`Timeout waiting for cmd #${cmdId}`);
+    }
+
+    async function connectESP() {
+        if (!ESP_IP) { termLog("Type your ESP32 address first (e.g. 192.168.1.50). Without hardware, the 3D arm and sequences still work.", "log-err"); return; }
+        updateStatus("CONNECTING...", "#eab308");
+        termLog("Attempting connection to ESP32...", "log-info");
+        try {
+            const res = await fetch(`${ESP_IP}/connect`);
+            if(res.ok) {
+                isConnected = true;
+                updateStatus("CONNECTED", "var(--hw)");
+                termLog("Connection Established.", "log-ok");
+            }
+        } catch(e) {
+            isConnected = false;
+            updateStatus("NOT CONNECTED", "#ef4444");
+            termLog("Connection Failed. Check IP/WiFi.", "log-err");
+        }
+    }
+
+    async function stopESP() {
+        termLog("SENDING EMERGENCY STOP...", "log-err");
+        try { 
+            await fetch(`${ESP_IP}/stop`); 
+            termLog("ESP32 CONFIRMED STOP & QUEUE CLEARED", "log-ok");
+        } catch(e) { termLog("FAILED TO REACH ESP32!", "log-err"); }
+    }
+
+    async function goHardwareHome() {
+        if(!isConnected) { termLog("Cannot Home: Not connected.", "log-err"); return; }
+        try {
+            termLog("Requesting Hardware Home (Speed 70)...", "log-info");
+            const res = await fetch(`${ESP_IP}/home`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json().catch(() => null);
+
+            if (data && typeof data.cmdId === 'number') {
+                termLog(`Home queued as cmd #${data.cmdId}. Waiting...`, "log-info");
+                await waitForCommandCompletion(data.cmdId, 120000);
+            } else {
+                // Backward compatibility path for older firmware
+                await new Promise(r => setTimeout(r, 1500));
+            }
+
+            const rtCheckbox = document.getElementById('realtime-cb');
+            const wasRealtime = rtCheckbox.checked;
+            rtCheckbox.checked = false; 
+            await updateFromESP();
+            if(wasRealtime) rtCheckbox.checked = true; 
+            termLog("Home position reached.", "log-ok");
+        } catch(e) { termLog(`Home request failed: ${e.message}`, "log-err"); }
+    }
+
+    async function sendAnglesToESP() {
+        if(!isConnected) return;
+        const joints = [0,1,2,3,4,5].map(i => document.getElementById('sl' + i).value);
+        const speed = document.getElementById('hw-speed').value;
+
+        try {
+            const queued = await queueMoveToESP(joints, speed);
+            const plain = joints.map(v => Math.round(parseFloat(v) || 0)).join(', ');
+            if (queued.cmdId != null) {
+                termLog(`QUEUED #${queued.cmdId}: [${plain}] Spd:${speed}`, "log-ok");
+            } else {
+                termLog(`SENT: [${plain}] Spd:${speed}`, "log-ok");
+            }
+            return queued;
+        } catch(e) {
+            termLog(`Network dropped during send (${e.message}).`, "log-err");
+            isConnected = false;
+            updateStatus("CONNECTION LOST", "#ef4444");
+            return { cmdId: null, queueDepth: null };
+        }
+    }
+
+    function triggerRealtimeSync() {
+        if (!document.getElementById('realtime-cb').checked) return;
+        if (seqRunning) return; // prevent double-queue while sequence engine is running
+        if (sendTimeout || realtimeInFlight) return;
+
+        sendTimeout = setTimeout(async () => {
+            sendTimeout = null;
+            if (realtimeInFlight) return;
+            realtimeInFlight = true;
+            try { await sendAnglesToESP(); }
+            catch (_) {}
+            finally { realtimeInFlight = false; }
+        }, 100);
+    }
+
+    async function updateFromESP() {
+        if(!isConnected) { termLog("Cannot sync: Not connected.", "log-err"); return; }
+        try {
+            termLog("Fetching current physical state...", "log-info");
+            const data = await fetchESPStatus();
+            
+            ['j1','j2','j3','j4','j5','j6'].forEach((k, i) => {
+                if (typeof data[k] === 'number') document.getElementById('sl' + i).value = data[k];
+            });
+            
+            applyAnglesFromUI();
+            if(mode === 'IK') setMode('IK'); 
+            termLog(
+                `UI synced. Queue:${data.queueDepth || 0} Active:${data.activeCmdId || 0} Done:${data.lastCompletedCmdId || 0}`,
+                "log-ok"
+            );
+        } catch(e) { termLog(`Failed to fetch state (${e.message}).`, "log-err"); }
+    }
+
+    // --- 3D KINEMATICS ENGINE (UNCHANGED FOUNDATION) ---
+    let mode = 'FK'; 
+
+    const robotJSON = [
+        { id: 1, name: "Base", x: 0, y: 0, z: 0, axis: "Y", startAngle: 90, bend: false },
+        { id: 2, name: "Shoulder", x: 8.71, y: 3.52, z: 0, axis: "Z", startAngle: 0, bend: false },
+        { id: 3, name: "Elbow", x: -13.85, y: 8.0, z: 0, axis: "Z", startAngle: 0, bend: false },
+        { id: 4, name: "Wrist", x: 8.94, y: 3.6, z: 0, axis: "X", startAngle: 90, bend: true },
+        { id: 5, name: "Wrist Pitch", x: 9.23, y: 0, z: -4.73, axis: "Z", startAngle: 90, bend: false },
+        { id: 6, name: "Holder (Stepper)", x: 0, y: 0, z: 4.7, axis: "X", startAngle: 0, bend: false }
+    ];
+
+    function getCanvasW() { return window.innerWidth - 760; }
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, getCanvasW() / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(getCanvasW(), window.innerHeight);
+    document.getElementById('canvas-wrap').appendChild(renderer.domElement);
+    window.addEventListener('resize', () => {
+        camera.aspect = getCanvasW() / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(getCanvasW(), window.innerHeight);
+    });
+    
+    const orbit = new THREE.OrbitControls(camera, renderer.domElement);
+    scene.add(new THREE.GridHelper(60, 60, 0x334155, 0x0f172a));
+    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+    camera.position.set(35, 25, 35);
+
+    const tControls = new THREE.TransformControls(camera, renderer.domElement);
+    tControls.addEventListener('dragging-changed', function (event) { orbit.enabled = !event.value; });
+    scene.add(tControls);
+
+    const ikTarget = new THREE.Object3D(); 
+    scene.add(ikTarget);
+    tControls.attach(ikTarget);
+    tControls.visible = false;
+    tControls.enabled = false;
+    tControls.setSize(0.8);
+
+    tControls.addEventListener('change', () => {
+        if (mode === 'IK') {
+            document.getElementById('tX').value = ikTarget.position.x;
+            document.getElementById('tY').value = ikTarget.position.y;
+            document.getElementById('tZ').value = ikTarget.position.z;
+            document.getElementById('vtX').innerText = ikTarget.position.x.toFixed(1);
+            document.getElementById('vtY').innerText = ikTarget.position.y.toFixed(1);
+            document.getElementById('vtZ').innerText = ikTarget.position.z.toFixed(1);
+            runIK();
+        }
+    });
+
+    const jointMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.2 });
+    const linkMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.2, roughness: 0.8 });
+    const arrowMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide });
+    const toolMat = new THREE.MeshStandardMaterial({ color: 0xff0000, metalness: 0.3, roughness: 0.4 });
+
+    function createCylinderLink(v1, v2, radius = 0.4) {
+        const dist = v1.distanceTo(v2);
+        if (dist < 0.1) return new THREE.Group();
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, dist, 8), linkMat);
+        const orientation = new THREE.Matrix4();
+        orientation.lookAt(v1, v2, new THREE.Object3D().up);
+        orientation.multiply(new THREE.Matrix4().set(1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1));
+        mesh.applyMatrix4(orientation);
+        mesh.position.set((v1.x + v2.x)/2, (v1.y + v2.y)/2, (v1.z + v2.z)/2);
+        return mesh;
+    }
+
+    const pivots = [];
+    let currentParent = scene;
+    let eeTipObject = null; 
+
+    robotJSON.forEach((j, i) => {
+        const origin = new THREE.Vector3(0,0,0);
+        if (j.bend) {
+            const pX = new THREE.Vector3(j.x, 0, 0);
+            const pZ = new THREE.Vector3(j.x, 0, j.z);
+            const pY = new THREE.Vector3(j.x, j.y, j.z);
+            currentParent.add(createCylinderLink(origin, pX));
+            currentParent.add(createCylinderLink(pX, pZ));
+            currentParent.add(createCylinderLink(pZ, pY));
+        } else {
+            currentParent.add(createCylinderLink(origin, new THREE.Vector3(j.x, j.y, j.z)));
+        }
+
+        const pivot = new THREE.Group();
+        pivot.position.set(j.x, j.y, j.z);
+        pivot.add(new THREE.Mesh(new THREE.SphereGeometry(1.2, 32, 32), jointMat));
+
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.05, 8, 30, Math.PI), arrowMat);
+        if(j.axis === 'X') ring.rotation.y = Math.PI/2;
+        if(j.axis === 'Y') ring.rotation.x = Math.PI/2;
+        pivot.add(ring);
+
+        if (i === 5) { 
+            const toolCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 2, 16), toolMat);
+            toolCyl.rotation.z = Math.PI / 2;
+            toolCyl.position.set(2.2, 0, 0);
+            pivot.add(toolCyl);
+
+            const toolPyramid = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), toolMat);
+            toolPyramid.rotation.z = -Math.PI / 2; 
+            toolPyramid.rotation.x = Math.PI / 4; 
+            toolPyramid.position.set(3.8, 0, 0); 
+            pivot.add(toolPyramid);
+
+            eeTipObject = new THREE.Object3D();
+            eeTipObject.position.set(4.4, 0, 0); 
+            pivot.add(eeTipObject);
+        }
+
+        currentParent.add(pivot);
+        pivots.push(pivot);
+
+        const card = document.createElement('div');
+        card.className = 'ctrl-card';
+        
+        let inputUI = `<input type="range" class="fk-input" id="sl${i}" min="0" max="180" value="${j.startAngle}">`;
+        let tagUI = '';
+        
+        if (i === 4) tagUI = `<span class="manual-tag">MANUAL IN IK</span>`;
+        if (i === 5) { 
+            tagUI = `<span class="manual-tag" style="background:rgba(56,189,248,0.2); color:#38bdf8;">UNRESTRICTED</span>`;
+            inputUI = `<input type="number" class="fk-input stepper-input" id="sl${i}" value="${j.startAngle}">`;
+        }
+
+        card.innerHTML = `
+            <div class="label-box">
+                <span id="lbl${i}">${j.name} (${j.axis})</span>
+                <div>${tagUI} <b id="v${i}" style="margin-left:5px;">${j.startAngle}°</b></div>
+            </div>
+            ${inputUI}
+        `;
+        document.getElementById('fk-controls').appendChild(card);
+        currentParent = pivot;
+    });
+
+    function setMode(newMode) {
+        mode = newMode;
+        document.getElementById('btn-fk').className = mode === 'FK' ? 'mode-btn active-fk' : 'mode-btn';
+        document.getElementById('btn-ik').className = mode === 'IK' ? 'mode-btn active-ik' : 'mode-btn';
+        document.getElementById('ik-controls').style.display = mode === 'IK' ? 'block' : 'none';
+        
+        tControls.visible = (mode === 'IK');
+        tControls.enabled = (mode === 'IK');
+
+        if (mode === 'IK') {
+            scene.updateMatrixWorld(true);
+            let eePos = new THREE.Vector3();
+            eeTipObject.getWorldPosition(eePos);
+            ikTarget.position.copy(eePos);
+            
+            document.getElementById('tX').value = eePos.x;
+            document.getElementById('tY').value = eePos.y;
+            document.getElementById('tZ').value = eePos.z;
+            document.getElementById('vtX').innerText = eePos.x.toFixed(1);
+            document.getElementById('vtY').innerText = eePos.y.toFixed(1);
+            document.getElementById('vtZ').innerText = eePos.z.toFixed(1);
+        }
+        
+        for(let i=0; i<6; i++) {
+            const isManual = (i === 4 || i === 5); 
+            document.getElementById(`sl${i}`).disabled = (mode === 'IK' && !isManual);
+            document.getElementById(`lbl${i}`).style.color = (mode === 'IK' && !isManual) ? '#64748b' : '#38bdf8';
+        }
+    }
+
+    function applyAnglesFromUI() {
+        pivots.forEach((p, i) => {
+            const val = parseFloat(document.getElementById(`sl${i}`).value) || 0; 
+            let rad = (val - robotJSON[i].startAngle) * (Math.PI / 180);
+            if (i === 1) rad = -rad; 
+            if (i === 5) rad = -rad; 
+
+            document.getElementById(`v${i}`).innerText = Math.round(val) + "°";
+
+            if (robotJSON[i].axis === "X") p.rotation.x = rad;
+            if (robotJSON[i].axis === "Y") p.rotation.y = rad;
+            if (robotJSON[i].axis === "Z") p.rotation.z = rad;
+        });
+        
+        triggerRealtimeSync(); 
+    }
+
+    function updateTargetFromSliders() {
+        ikTarget.position.set(
+            parseFloat(document.getElementById('tX').value),
+            parseFloat(document.getElementById('tY').value),
+            parseFloat(document.getElementById('tZ').value)
+        );
+        document.getElementById('vtX').innerText = ikTarget.position.x.toFixed(1);
+        document.getElementById('vtY').innerText = ikTarget.position.y.toFixed(1);
+        document.getElementById('vtZ').innerText = ikTarget.position.z.toFixed(1);
+        runIK();
+    }
+
+    function runIK() {
+        if (mode !== 'IK') return;
+
+        for (let iter = 0; iter < 15; iter++) {
+            for (let i = 3; i >= 0; i--) { 
+                scene.updateMatrixWorld(true);
+
+                let eePos = new THREE.Vector3();
+                eeTipObject.getWorldPosition(eePos);
+                if (eePos.distanceTo(ikTarget.position) < 0.1) return; 
+
+                let pivotPos = new THREE.Vector3();
+                pivots[i].getWorldPosition(pivotPos);
+
+                let localAxis = new THREE.Vector3(
+                    robotJSON[i].axis === 'X' ? 1 : 0,
+                    robotJSON[i].axis === 'Y' ? 1 : 0,
+                    robotJSON[i].axis === 'Z' ? 1 : 0
+                );
+                
+                let parentQuat = new THREE.Quaternion();
+                if (pivots[i].parent) pivots[i].parent.getWorldQuaternion(parentQuat);
+                let worldAxis = localAxis.applyQuaternion(parentQuat).normalize();
+
+                let vEE = eePos.clone().sub(pivotPos).normalize();
+                let vTarget = ikTarget.position.clone().sub(pivotPos).normalize();
+
+                let projEE = vEE.projectOnPlane(worldAxis).normalize();
+                let projTarget = vTarget.projectOnPlane(worldAxis).normalize();
+
+                let dot = Math.max(-1, Math.min(1, projEE.dot(projTarget)));
+                let angle = Math.acos(dot);
+                
+                let cross = new THREE.Vector3().crossVectors(projEE, projTarget);
+                if (cross.dot(worldAxis) < 0) angle = -angle;
+
+                let currentRad = pivots[i].rotation[robotJSON[i].axis.toLowerCase()];
+                let newRad = currentRad + (angle * 0.5); 
+
+                let valRad = newRad;
+                if (i === 1) valRad = -valRad; 
+                let valDeg = (valRad * 180 / Math.PI) + robotJSON[i].startAngle;
+                valDeg = Math.max(0, Math.min(180, valDeg));
+
+                let finalRad = (valDeg - robotJSON[i].startAngle) * (Math.PI / 180);
+                if (i === 1) finalRad = -finalRad;
+
+                pivots[i].rotation[robotJSON[i].axis.toLowerCase()] = finalRad;
+                
+                document.getElementById(`sl${i}`).value = valDeg;
+                document.getElementById(`v${i}`).innerText = Math.round(valDeg) + "°";
+            }
+        }
+        triggerRealtimeSync(); 
+    }
+
+    document.querySelectorAll('.fk-input').forEach(input => {
+        input.addEventListener('input', () => {
+            applyAnglesFromUI(); 
+            if (mode === 'IK') runIK(); 
+        });
+    });
+
+    function resetToHome() {
+        robotJSON.forEach((c, i) => { document.getElementById(`sl${i}`).value = c.startAngle; });
+        applyAnglesFromUI();
+        if (mode === 'IK') setMode('IK'); 
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        orbit.update();
+        renderer.render(scene, camera);
+    }
+    
+
+    // ══════════════════════════════════════════════════════════════
+    //  SEQUENCE PROGRAMMER ENGINE
+    // ══════════════════════════════════════════════════════════════
+    let seqSteps     = [];      // array of step objects
+    let seqRunning   = false;
+    let seqPaused    = false;
+    let seqCurIdx    = -1;      // current executing step index
+    let seqAbort     = false;   // abort flag for current run
+    let loopsDone    = 0;
+
+    // ── Step data model ──────────────────────────────────────────
+    // Pose step:  { type:'pose', angles:[j1..j6], speed:Number, waitMs:Number, label:String }
+    // Wait step:  { type:'wait', waitMs:Number,   label:String }
+
+    function getCurrentAngles() {
+        return [0,1,2,3,4,5].map(i => {
+            const el = document.getElementById('sl' + i);
+            return parseFloat(el ? el.value : 0) || 0;
+        });
+    }
+
+    function captureStep() {
+        const angles = getCurrentAngles();
+        const step = {
+            type:   'pose',
+            angles: angles,
+            speed:  parseInt(document.getElementById('hw-speed').value) || 20,
+            waitMs: 0,
+            label:  'Step ' + (seqSteps.length + 1)
+        };
+        seqSteps.push(step);
+        renderSteps();
+        termLog(`Captured Step ${seqSteps.length}: [${angles.map(a=>Math.round(a)).join(', ')}]`, 'log-ok');
+    }
+
+    function addWaitStep() {
+        const step = { type:'wait', waitMs:1000, label:'Wait' };
+        seqSteps.push(step);
+        renderSteps();
+        termLog(`Added Wait step (${seqSteps.length} total)`, 'log-info');
+    }
+
+    function deleteStep(idx) {
+        seqSteps.splice(idx, 1);
+        renderSteps();
+    }
+
+    function moveStepUp(idx) {
+        if (idx === 0) return;
+        [seqSteps[idx-1], seqSteps[idx]] = [seqSteps[idx], seqSteps[idx-1]];
+        renderSteps();
+    }
+
+    function moveStepDown(idx) {
+        if (idx >= seqSteps.length - 1) return;
+        [seqSteps[idx], seqSteps[idx+1]] = [seqSteps[idx+1], seqSteps[idx]];
+        renderSteps();
+    }
+
+    function clearAllSteps() {
+        if (seqRunning) { termLog('Stop sequence before clearing.','log-err'); return; }
+        seqSteps = [];
+        renderSteps();
+        termLog('Sequence cleared.','log-info');
+    }
+
+    // ── Render step cards ─────────────────────────────────────────
+    function renderSteps() {
+        const wrap = document.getElementById('seq-steps-wrap');
+        const emptyMsg = document.getElementById('seq-empty-msg');
+        if (emptyMsg) emptyMsg.style.display = seqSteps.length ? 'none' : 'block';
+
+        // Remove old cards (keep empty msg)
+        wrap.querySelectorAll('.step-card').forEach(c => c.remove());
+
+        seqSteps.forEach((step, idx) => {
+            const card = document.createElement('div');
+            card.className = 'step-card' + (step.type === 'wait' ? ' wait-card' : '');
+            card.id = 'step-card-' + idx;
+
+            const isWait = step.type === 'wait';
+            const icon   = isWait ? '⏱' : '📍';
+            const color  = isWait ? '#f59e0b' : '#38bdf8';
+
+            // Angle display for pose steps
+            let anglesHTML = '';
+            if (!isWait) {
+                const names = ['J1','J2','J3','J4','J5','J6'];
+                anglesHTML = `<div class="step-angles">` +
+                    step.angles.map((a,i) =>
+                        `<div class="step-angle">${names[i]} <span>${Math.round(a)}°</span></div>`
+                    ).join('') +
+                `</div>`;
+            }
+
+            // Params row
+            let paramsHTML = '';
+            if (!isWait) {
+                paramsHTML = `
+                <div class="step-params">
+                    <div class="step-param-group">
+                        <label>Speed (delay ms)</label>
+                        <input type="number" min="1" max="200" value="${step.speed}"
+                            onchange="seqSteps[${idx}].speed = parseInt(this.value)||20">
+                    </div>
+                    <div class="step-param-group">
+                        <label>Wait after (ms)</label>
+                        <input type="number" min="0" max="30000" value="${step.waitMs}"
+                            onchange="seqSteps[${idx}].waitMs = parseInt(this.value)||0">
+                    </div>
+                </div>`;
+            } else {
+                paramsHTML = `
+                <div class="step-params">
+                    <div class="step-param-group" style="grid-column:1/-1">
+                        <label>Wait duration (ms)</label>
+                        <input type="number" min="100" max="60000" value="${step.waitMs}"
+                            onchange="seqSteps[${idx}].waitMs = parseInt(this.value)||1000">
+                    </div>
+                </div>`;
+            }
+
+            // Inline label edit
+            card.innerHTML = `
+            <div class="step-head">
+                <div class="step-num" style="background:${color}22; color:${color}">${idx+1}</div>
+                <div class="step-title" style="color:${color}">${icon}
+                    <input value="${step.label}" style="background:none;border:none;color:${color};font-weight:700;font-size:11px;letter-spacing:.5px;width:140px;outline:none;"
+                        onchange="seqSteps[${idx}].label=this.value">
+                </div>
+                <button class="step-up"  onclick="moveStepUp(${idx})">▲</button>
+                <button class="step-dn"  onclick="moveStepDown(${idx})">▼</button>
+                <button class="step-del" onclick="deleteStep(${idx})">✕</button>
+            </div>
+            <div class="step-body">
+                ${anglesHTML}
+                ${paramsHTML}
+                ${!isWait ? `<button style="margin-top:6px;font-size:10px;padding:4px 8px;background:#0f1e33;border:1px solid #38bdf822;color:#38bdf8;border-radius:5px;cursor:pointer;width:100%;" onclick="previewStep(${idx})">👁 Preview on 3D Arm</button>` : ''}
+            </div>`;
+
+            wrap.appendChild(card);
+        });
+
+        updateSeqStatus();
+    }
+
+    // ── Highlight active step ─────────────────────────────────────
+    function highlightStep(idx) {
+        document.querySelectorAll('.step-card').forEach((c,i) => {
+            c.classList.remove('active-step','done-step');
+            if (i < idx)  c.classList.add('done-step');
+            if (i === idx) c.classList.add('active-step');
+        });
+        // Scroll into view
+        const card = document.getElementById('step-card-' + idx);
+        if (card) card.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }
+
+    function clearHighlights() {
+        document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active-step','done-step'));
+    }
+
+    // ── Status bar ────────────────────────────────────────────────
+    function updateSeqStatus(msg, state) {
+        const dot = document.getElementById('seq-dot');
+        const txt = document.getElementById('seq-status-txt');
+        dot.className = 'seq-dot' + (state ? ' ' + state : '');
+        if (msg) {
+            txt.textContent = msg;
+        } else {
+            txt.textContent = `IDLE — ${seqSteps.length} step${seqSteps.length !== 1 ? 's' : ''}`;
+        }
+    }
+
+    // ── Preview a single step on 3D arm ──────────────────────────
+    function previewStep(idx) {
+        const step = seqSteps[idx];
+        if (step.type !== 'pose') return;
+        step.angles.forEach((val, i) => {
+            const el = document.getElementById('sl' + i);
+            if (el) el.value = val;
+        });
+        applyAnglesFromUI();
+        termLog(`Preview: Step ${idx+1} applied to 3D arm`, 'log-info');
+    }
+
+    // ── Apply a pose step to 3D arm and sliders ───────────────────
+    function applyStepTo3D(step) {
+        if (step.type !== 'pose') return;
+        step.angles.forEach((val, i) => {
+            const el = document.getElementById('sl' + i);
+            if (el) el.value = val;
+        });
+        applyAnglesFromUI();
+    }
+
+    // ── Send a pose step to ESP32 ─────────────────────────────────
+    async function sendStepToESP(step) {
+        if (step.type !== 'pose') return { cmdId: null };
+        if (!isConnected) return { cmdId: null };
+        return await queueMoveToESP(step.angles, step.speed);
+    }
+
+    // ── Delay helper ─────────────────────────────────────────────
+    function seqDelay(ms) {
+        return new Promise(resolve => {
+            let elapsed = 0;
+            const tick = 50; // check abort every 50ms
+            const iv = setInterval(() => {
+                elapsed += tick;
+                if (seqAbort || elapsed >= ms) {
+                    clearInterval(iv);
+                    resolve();
+                }
+            }, tick);
+        });
+    }
+
+    // ── Main sequence runner ──────────────────────────────────────
+    async function runSequenceOnce() {
+        const totalSteps = seqSteps.length;
+        document.getElementById('seq-step-counter').textContent = '';
+
+        for (let i = seqCurIdx; i < totalSteps; i++) {
+            if (seqAbort) break;
+
+            // Check for pause
+            while (seqPaused && !seqAbort) {
+                await seqDelay(100);
+            }
+            if (seqAbort) break;
+
+            seqCurIdx = i;
+            const step = seqSteps[i];
+            document.getElementById('seq-step-counter').textContent = `Step ${i+1}/${totalSteps}`;
+            highlightStep(i);
+
+            if (step.type === 'pose') {
+                updateSeqStatus(`Running Step ${i+1}: ${step.label}`, 'running');
+                termLog(`▶ Step ${i+1}/${totalSteps}: ${step.label} — Spd:${step.speed}ms`, 'log-info');
+
+                // Apply to 3D arm immediately
+                applyStepTo3D(step);
+
+                // Send to ESP32
+                try {
+                    const queued = await sendStepToESP(step);
+
+                    if (isConnected && queued.cmdId != null) {
+                        updateSeqStatus(`Waiting hardware ACK for Step ${i+1} (#${queued.cmdId})`, 'running');
+                        await waitForCommandCompletion(queued.cmdId, 120000);
+                        termLog(`✓ Step ${i+1} complete (cmd #${queued.cmdId})`, 'log-ok');
+                    } else {
+                        // Backward compatibility path for older firmware without cmdId ack
+                        const prevAngles = i > 0 && seqSteps[i-1].type === 'pose' ? seqSteps[i-1].angles : step.angles;
+                        const maxDiff = step.angles.reduce((mx, a, j) => Math.max(mx, Math.abs(a - prevAngles[j])), 0);
+                        const travelMs = Math.min(maxDiff * step.speed + 200, 8000);
+                        await seqDelay(travelMs);
+                    }
+                } catch (e) {
+                    seqAbort = true;
+                    updateSeqStatus(`ERROR at Step ${i+1}`, null);
+                    termLog(`Sequence aborted at Step ${i+1}: ${e.message}`, 'log-err');
+                    break;
+                }
+
+                // Wait after step (user-defined pause)
+                if (step.waitMs > 0 && !seqAbort) {
+                    updateSeqStatus(`⏱ Waiting ${step.waitMs}ms after Step ${i+1}...`, 'running');
+                    await seqDelay(step.waitMs);
+                }
+
+            } else if (step.type === 'wait') {
+                updateSeqStatus(`⏱ Wait Step ${i+1}: ${step.waitMs}ms`, 'running');
+                termLog(`⏱ Wait ${step.waitMs}ms`, 'log-info');
+                await seqDelay(step.waitMs);
+            }
+        }
+    }
+
+    // ── Transport: RUN ────────────────────────────────────────────
+    async function seqRun() {
+        if (seqSteps.length === 0) { termLog('No steps to run!','log-err'); return; }
+        if (seqRunning && !seqPaused) return;
+
+        seqAbort   = false;
+        seqPaused  = false;
+        seqRunning = true;
+        seqCurIdx  = 0;
+        loopsDone  = 0;
+
+        setTransportState('running');
+
+        const doLoop  = document.getElementById('seq-loop-cb').checked;
+        const loopMax = parseInt(document.getElementById('seq-loop-count').value) || 1;
+        const homeAfter = document.getElementById('seq-home-after').checked;
+
+        termLog(`▶ Sequence START — ${seqSteps.length} steps${doLoop ? `, ${loopMax}× loops` : ''}`, 'log-ok');
+
+        do {
+            seqCurIdx = 0;
+            await runSequenceOnce();
+            if (!seqAbort) loopsDone++;
+            if (doLoop && !seqAbort) {
+                termLog(`↺ Loop ${loopsDone}/${loopMax} complete`, 'log-info');
+            }
+        } while (doLoop && loopsDone < loopMax && !seqAbort);
+
+        if (!seqAbort) {
+            if (homeAfter) {
+                termLog('Returning to Home after sequence...','log-info');
+                try {
+                    const res = await fetch(`${ESP_IP}/home`);
+                    if (res.ok) {
+                        const data = await res.json().catch(() => null);
+                        if (data && typeof data.cmdId === 'number') {
+                            termLog(`Home queued as cmd #${data.cmdId}. Waiting...`, 'log-info');
+                            await waitForCommandCompletion(data.cmdId, 120000);
+                        }
+                        await updateFromESP();
+                    }
+                } catch(e) {
+                    termLog(`Home-after failed: ${e.message}`, 'log-err');
+                }
+            }
+            updateSeqStatus(`DONE — ${seqSteps.length} steps complete`, 'done');
+            document.getElementById('seq-step-counter').textContent = '✓';
+            termLog('■ Sequence COMPLETE', 'log-ok');
+        }
+
+        seqRunning = false;
+        seqPaused  = false;
+        clearHighlights();
+        setTransportState('idle');
+    }
+
+    // ── Transport: STOP ───────────────────────────────────────────
+    async function seqStop() {
+        seqAbort   = true;
+        seqPaused  = false;
+        seqRunning = false;
+        clearHighlights();
+        updateSeqStatus('STOPPED', null);
+        document.getElementById('seq-step-counter').textContent = '';
+        setTransportState('idle');
+        termLog('■ Sequence STOPPED', 'log-err');
+        // Also stop ESP32
+        try { await fetch(`${ESP_IP}/stop`); } catch(e) {}
+    }
+
+    // ── Transport: RESTART ────────────────────────────────────────
+    async function seqRestart() {
+        await seqStop();
+        setTimeout(() => seqRun(), 200);
+    }
+
+    // ── Transport: RESUME ─────────────────────────────────────────
+    function seqResume() {
+        if (!seqRunning) {
+            // Resume from where we left off
+            if (seqCurIdx >= 0 && seqCurIdx < seqSteps.length) {
+                seqAbort   = false;
+                seqPaused  = false;
+                seqRunning = true;
+                setTransportState('running');
+                termLog(`⏯ Resuming from Step ${seqCurIdx + 1}`, 'log-info');
+                runSequenceOnce().then(() => {
+                    seqRunning = false;
+                    clearHighlights();
+                    setTransportState('idle');
+                    updateSeqStatus('DONE', 'done');
+                    termLog('■ Sequence COMPLETE', 'log-ok');
+                });
+            } else {
+                termLog('Nothing to resume — press RUN', 'log-err');
+            }
+            return;
+        }
+        // Toggle pause
+        seqPaused = !seqPaused;
+        if (seqPaused) {
+            updateSeqStatus(`PAUSED at Step ${seqCurIdx+1}`, 'paused');
+            setTransportState('paused');
+            termLog(`⏸ Paused at Step ${seqCurIdx + 1}`, 'log-info');
+        } else {
+            updateSeqStatus(`Running Step ${seqCurIdx+1}...`, 'running');
+            setTransportState('running');
+            termLog(`⏯ Resumed`, 'log-info');
+        }
+    }
+
+    // ── Transport button states ───────────────────────────────────
+    function setTransportState(state) {
+        const run     = document.getElementById('btn-run');
+        const stop    = document.getElementById('btn-stop');
+        const restart = document.getElementById('btn-restart');
+        const resume  = document.getElementById('btn-resume');
+        if (state === 'running') {
+            run.disabled     = true;
+            stop.disabled    = false;
+            restart.disabled = false;
+            resume.disabled  = false;
+            resume.textContent = '⏸ PAUSE';
+        } else if (state === 'paused') {
+            run.disabled     = true;
+            stop.disabled    = false;
+            restart.disabled = false;
+            resume.disabled  = false;
+            resume.textContent = '⏯ RESUME';
+        } else { // idle
+            run.disabled     = false;
+            stop.disabled    = true;
+            restart.disabled = true;
+            resume.disabled  = false;
+            resume.textContent = '⏯ RESUME';
+        }
+    }
+
+    // Init
+    document.getElementById('esp-ip').value = ESP_IP.replace(/^http:\/\//, "");
+    setTransportState('idle');
+    renderSteps();
+
+    // Restore original animate + initial apply
+    robotJSON.forEach((c, i) => { document.getElementById(`sl${i}`).value = c.startAngle; });
+    applyAnglesFromUI();
+    animate();
+
+</script>
+<a href="../../index.html#projects" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:600 11px Segoe UI,system-ui,sans-serif;padding:6px 10px;border-radius:99px;background:rgba(15,23,42,.85);color:#e2e8f0;text-decoration:none;border:1px solid rgba(148,163,184,.35)">Naveen Himasara · portfolio</a>
+</body>
+</html>

@@ -29,6 +29,7 @@ CATS = {
     "vision": ("AI Vision", "#60a5fa"),
     "agents": ("AI Agents & Bots", "#a78bfa"),
     "embedded": ("Embedded & PCB", "#fbbf24"),
+    "iot": ("IoT Systems", "#2dd4bf"),
     "tools": ("Tools & Systems", "#f472b6"),
 }
 QUESTIONS = [
@@ -53,6 +54,7 @@ ICONS = {
     "github": '<path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 00-6 0C6.8 2.3 5.7 2.6 5.7 2.6a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 004.3 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
     "linkedin": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 014 0v4M12 10v7"/>',
     "phone": '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>',
+    "wifi": '<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19.5" r="1"/>',
     "play": '<path d="M7 4l13 8-13 8z"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "robot": '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13v.01M15 13v.01M9 16.5h6M2 12v3M22 12v3"/>',
@@ -63,7 +65,7 @@ ICONS = {
     "lock": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
     "tool": '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
 }
-CAT_ICON = {"robotics": "robot", "vision": "eye", "agents": "chat", "embedded": "board", "tools": "tool"}
+CAT_ICON = {"robotics": "robot", "vision": "eye", "agents": "chat", "embedded": "board", "iot": "wifi", "tools": "tool", "drawings": "ruler"}
 
 
 def esc(s):
@@ -220,6 +222,13 @@ def chat_html(chat):
 <div class="pbody">{msgs}</div></div><p class="muted small center">{esc(chat.get("note", "Illustration of a typical conversation (not a real customer)."))}</p></div>'''
 
 
+def live_btn(p, rel):
+    if not p.get("live"):
+        return ""
+    return (f'<div class="live-box"><a class="btn primary" href="{rel}apps/{esc(p["live"])}/index.html" target="_blank" rel="noopener">'
+            f'{icon("play", 18)}Try it live in your browser</a><span class="muted small">{esc(p.get("live_note", "Opens the real tool in a new tab. Nothing to install."))}</span></div>')
+
+
 def build_project(p, projects, site):
     rel = "../../"
     label, col = CATS[p["category"]]
@@ -239,6 +248,7 @@ def build_project(p, projects, site):
     <p class="lead">{esc(p["tagline"])}</p>
     <div class="meta">{meta}</div>
     {stats_html(p.get("stats"))}
+    {live_btn(p, rel)}
   </div>
   <div class="phero-media reveal">{hero_media}</div>
 </section>
@@ -255,19 +265,22 @@ def build_project(p, projects, site):
     if rel_cards:
         out.append('<section class="related-wrap">' + "".join(rel_cards) + '</section>')
     out.append('<section class="media-top">')
+    parts = []
     # gallery
     if p["_images"]:
         figs = "".join(
             f'<button class="g-item zoom reveal" data-src="images/{esc(f)}" data-cap="{esc(caps.get(f, nice_name(f)))}">'
             f'<img src="images/{esc(f)}" alt="{esc(caps.get(f, nice_name(f)))}" loading="lazy"><span>{esc(caps.get(f, nice_name(f)))}</span></button>'
             for f in p["_images"])
-        out.append(f'<section class="gallery-sec" id="gallery"><h2 class="sec-title reveal">Pictures</h2><div class="gallery">{figs}</div></section>')
+        parts.append(f'<section class="gallery-sec" id="gallery"><h2 class="sec-title reveal">Pictures</h2><div class="gallery">{figs}</div></section>')
     if p["_videos"]:
         vids = "".join(
             f'<figure class="vid reveal"><video controls preload="none" playsinline {"poster=" + chr(34) + "videos/" + esc(po) + chr(34) if po else ""}>'
             f'<source src="videos/{esc(v)}"></video><figcaption>{esc(caps.get(v, nice_name(v)))}</figcaption></figure>'
             for v, po in p["_videos"])
-        out.append(f'<section class="gallery-sec" id="videos"><h2 class="sec-title reveal">Videos</h2><div class="videos">{vids}</div></section>')
+        vsec = f'<section class="gallery-sec" id="videos"><h2 class="sec-title reveal">Videos</h2><div class="videos">{vids}</div></section>'
+        parts.insert(0, vsec) if p.get("videos_first") else parts.append(vsec)
+    out.extend(parts)
     out.append('</section>')
     out.append('<div class="details-head reveal"><h2>Project details</h2><p class="muted">The problem, why I built it, the challenges, my contribution, the technology, the value and the result.</p></div>')
     short = ["The problem", "Why I built it", "Technical challenges", "My contribution", "Technology & skills", "Why it is valuable", "Final result"]
@@ -355,21 +368,15 @@ def build_drawing(d, drawings, site):
     (DRAWINGS / d["slug"] / "index.html").write_text("".join(out), encoding="utf-8")
 
 
-def drawings_section(drawings, rel=""):
-    if not drawings:
-        return ""
+def drawing_cards(drawings, rel=""):
     cards = []
     for d in drawings:
         st = "".join(f'<span><b>{esc(s["value"])}</b> {esc(s["label"])}</span>' for s in (d.get("stats") or [])[:2])
-        cards.append(f'''<a class="card reveal" href="{rel}drawings/{d["slug"]}/index.html" style="--cat:{DRAW_COL}">
+        cards.append(f'''<a class="card reveal" href="{rel}drawings/{d["slug"]}/index.html" data-cat="drawings" style="--cat:{DRAW_COL}" data-text="{esc((d["title"] + " " + d["tagline"] + " solidworks drawing " + d.get("org", "")).lower())}">
   <div class="card-media"><img src="{rel}drawings/{d["slug"]}/cover.webp" alt="{esc(d["title"])}" loading="lazy" draggable="false"><span class="badge">{len(d["_sheets"])} sheets</span></div>
   <div class="card-body"><span class="cat">{icon("ruler", 15)}SolidWorks drawing</span><h3>{esc(d["title"])}</h3><p>{esc(d["tagline"])}</p>
   <div class="cstats">{st}</div><div class="tags"><i>{esc(d.get("tag") or d.get("org", ""))}</i></div></div></a>''')
-    return f'''<section class="projects drawings" id="drawings">
-  <div class="sec-head reveal"><h2>Drawings</h2><p class="muted">Mechanical design drawing sets I made in SolidWorks: assemblies, exploded views and dimensioned part drawings. Open one to page through the sheets (view only).</p></div>
-  <div class="grid">{"".join(cards)}</div>
-</section>
-'''
+    return cards
 
 
 def build_home(projects, site, drawings=()):
@@ -387,18 +394,43 @@ def build_home(projects, site, drawings=()):
     <h1><span class="grad">{esc(site["name"])}</span></h1>
     <p class="role">{esc(site["title"])} · {esc(site["subtitle"])}</p>
     <p class="lead">{esc(site["intro"])}</p>
-    <div class="hero-btns"><a class="btn primary" href="#projects">See my projects {icon("arrow", 18)}</a><a class="btn" href="#contact">Contact me</a></div>
-    {stats_html(site.get("stats"), "stats big", len(projects))}
+    <div class="hero-btns"><a class="btn primary" href="#projects">See my projects {icon("arrow", 18)}</a><a class="btn" href="#drawings" data-goto="drawings">{icon("ruler", 17)}Drawings</a><a class="btn" href="#try-live">{icon("play", 17)}Try my tools</a></div>
+    {stats_html([dict(x, value=str(len(drawings))) if x.get("value") == "auto-drawings" else x for x in site.get("stats", [])], "stats big", len(projects))}
   </div>
   <div class="showcase reveal" aria-label="Featured projects">{slides}<div class="dots">{"".join(f"<i{' class=on' if i == 0 else ''}></i>" for i in range(len(shows)))}</div></div>
 </section>
 ''')
     skills = "".join(f'<div class="skill reveal" style="--cat:{CATS[k][1]}">{icon(CAT_ICON[k], 28)}<h3>{esc(CATS[k][0])}</h3><p>{esc(site["skills"][k])}</p></div>'
                      for k in CATS if k in site.get("skills", {}))
+    if drawings and site.get("skills", {}).get("drawings"):
+        skills += (f'<a class="skill reveal" href="#drawings" data-goto="drawings" style="--cat:{DRAW_COL};text-decoration:none;color:inherit">{icon("ruler", 28)}'
+                   f'<h3>Mechanical Design</h3><p>{esc(site["skills"]["drawings"])}</p></a>')
     out.append(f'<section class="skills">{skills}</section>')
-    chips = '<button class="chip on" data-f="all">All <b>' + str(len(projects)) + '</b></button>' + "".join(
+    live = [p for p in projects if p.get("live")]
+    nmedia = sum(1 for p in projects if p["_images"] or p["_videos"])
+    out.append(f"""<section class="explore" aria-label="What you can explore">
+  <div class="sec-head reveal"><h2>What you can explore here</h2><p class="muted">Three ways to see my work. Pick one.</p></div>
+  <div class="ex-grid">
+    <a class="ex-card reveal" href="#projects" style="--cat:#34d399">{icon("eye", 30)}<b>{len(projects)} projects</b><span>Real photos and videos first, then the problem, my part and the result. {nmedia} have real pictures.</span><em>Browse projects {icon("arrow", 16)}</em></a>
+    <a class="ex-card reveal" href="#drawings" data-goto="drawings" style="--cat:{DRAW_COL}">{icon("ruler", 30)}<b>{len(drawings)} SolidWorks drawing sets</b><span>Full mechanical drawings: assemblies, exploded views and dimensioned parts, in a view-only sheet viewer.</span><em>Open the drawings {icon("arrow", 16)}</em></a>
+    <a class="ex-card reveal" href="#try-live" style="--cat:#f472b6">{icon("play", 30)}<b>{len(live)} tools you can use now</b><span>Run my engineering tools yourself in the browser: robot arm control, arm design, motor sizing and more. Nothing to install.</span><em>Try them live {icon("arrow", 16)}</em></a>
+  </div>
+</section>
+""")
+    if live:
+        tl = "".join(f"""<div class="tl-card reveal"><a class="tl-media" href="projects/{p['slug']}/index.html">{card_media(p, rel)}</a>
+  <div class="tl-body"><h3>{esc(p['title'])}</h3><p>{esc(p['tagline'])}</p>
+  <div class="tl-btns"><a class="btn primary sm" href="apps/{esc(p['live'])}/index.html" target="_blank" rel="noopener">{icon("play", 15)}Try it live</a><a class="btn sm" href="projects/{p['slug']}/index.html">How I built it</a></div></div></div>""" for p in live)
+        out.append(f"""<section class="trylive" id="try-live">
+  <div class="sec-head reveal"><h2>Try it yourself</h2><p class="muted">These are my real tools, running in your browser. Open one in a new tab and use it. Your data stays on your own device.</p></div>
+  <div class="tl-grid">{tl}</div>
+</section>
+""")
+
+    chips = '<button class="chip on" data-f="all">All <b>' + str(len(projects) + len(drawings)) + '</b></button>' + "".join(
         f'<button class="chip" data-f="{k}" style="--cat:{c}">{esc(l)} <b>{sum(1 for p in projects if p["category"] == k)}</b></button>'
-        for k, (l, c) in CATS.items() if any(p["category"] == k for p in projects))
+        for k, (l, c) in CATS.items() if any(p["category"] == k for p in projects)) + (
+        f'<button class="chip" data-f="drawings" id="drawings" style="--cat:{DRAW_COL}">SolidWorks Drawings <b>{len(drawings)}</b></button>' if drawings else "")
     cards = []
     for p in projects:
         label, col = CATS[p["category"]]
@@ -406,17 +438,16 @@ def build_home(projects, site, drawings=()):
         tags = "".join(f"<i>{esc(t)}</i>" for t in (p.get("tech_tags") or [])[:4])
         badge = f'<span class="badge">{esc(p["badge"])}</span>' if p.get("badge") else ""
         cards.append(f'''<a class="card reveal" href="projects/{p["slug"]}/index.html" data-cat="{p["category"]}" style="--cat:{col}" data-text="{esc((p["title"] + " " + p["tagline"] + " " + " ".join(p.get("tech_tags", []))).lower())}">
-  <div class="card-media">{card_media(p, rel)}{badge}{('<span class="vbadge">' + icon("play", 12) + " video</span>") if p["_videos"] else ""}</div>
+  <div class="card-media">{card_media(p, rel)}{badge}{('<span class="vbadge">' + icon("play", 12) + " video</span>") if p["_videos"] else ""}{('<span class="vbadge live">' + icon("play", 12) + " try it live</span>") if p.get("live") else ""}</div>
   <div class="card-body"><span class="cat">{icon(CAT_ICON[p["category"]], 15)}{esc(label)}</span><h3>{esc(p["title"])}</h3><p>{esc(p["tagline"])}</p>
   <div class="cstats">{st}</div><div class="tags">{tags}</div></div></a>''')
     out.append(f'''<section class="projects" id="projects">
-  <div class="sec-head reveal"><h2>Projects</h2><p class="muted">Each project page answers seven questions: the problem, why I built it, what was hard, what I did, the technology, why it matters, and the result.</p></div>
-  <div class="filters reveal"><div class="chips-row">{chips}</div><input class="search" type="search" placeholder="Search projects, e.g. ESP32, YOLO, WhatsApp" aria-label="Search projects"></div>
-  <div class="grid">{"".join(cards)}</div>
+  <div class="sec-head reveal"><h2>Projects &amp; Drawings</h2><p class="muted">Each project page answers seven questions: the problem, why I built it, what was hard, what I did, the technology, why it matters, and the result. SolidWorks drawing sets open in a view-only sheet viewer.</p></div>
+  <div class="filters reveal"><div class="chips-row">{chips}</div><input class="search" type="search" placeholder="Search projects and drawings, e.g. ESP32, YOLO, SolidWorks" aria-label="Search projects"></div>
+  <div class="grid">{"".join(cards + drawing_cards(drawings))}</div>
   <p class="empty muted center" hidden>No project matches that search.</p>
 </section>
 ''')
-    out.append(drawings_section(drawings))
     steps = "".join(f'<li class="reveal" style="--i:{i}"><b>{esc(a)}</b><span>{esc(b)}</span></li>' for i, (a, b) in enumerate(site["process"]))
     out.append(f'''<section class="about" id="about">
   <div class="about-text reveal"><h2>About me</h2>{rich(site["about"])}</div>

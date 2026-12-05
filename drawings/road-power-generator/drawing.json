@@ -1,0 +1,31 @@
+{
+  "order": 8,
+  "title": "Speed-Bump Power Generator",
+  "tag": "Research project",
+  "tagline": "A speed bump that turns passing cars into DC power through a crank shaft and planetary gears.",
+  "org": "Dimension Editors",
+  "date": "October 2024",
+  "summary": "Drawings for 'Design, Develop and Control of Parametric Properties of an Urban Sector Road to Generate DC Power'. Cars pressing the spring-loaded bump turn a crank shaft. A planetary gear stage speeds this up to drive a DC generator.",
+  "contents": [
+    "Assembly views: bump, springs, crank shaft and generator",
+    "Base frame and bump cover with sections",
+    "Crank shaft and crank links",
+    "Generator housing with the planetary stage",
+    "Ring gear (60 teeth), sun and planet gears, carrier and flange"
+  ],
+  "stats": [
+    {
+      "value": "11",
+      "label": "sheets"
+    },
+    {
+      "value": "60T",
+      "label": "ring gear"
+    },
+    {
+      "value": "cm",
+      "label": "units"
+    }
+  ],
+  "slug": "road-power-generator"
+}

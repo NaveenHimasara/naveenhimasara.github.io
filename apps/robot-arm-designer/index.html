@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Precision Architect | 0.1cm Fixed Nudge</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        :root { --bg: #0f172a; --panel: #1e293b; --accent: #38bdf8; --text: #f1f5f9; }
+        body { margin: 0; display: flex; height: 100vh; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow: hidden; }
+        #viewport { flex-grow: 1; position: relative; }
+        #sidebar { width: 560px; background: var(--panel); display: flex; flex-direction: column; border-left: 2px solid #334155; }
+        .header { padding: 15px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+        #joint-list { flex-grow: 1; overflow-y: auto; padding: 15px; }
+        .joint-card { background: #0f172a; border-radius: 10px; padding: 12px; margin-bottom: 15px; border: 1px solid #334155; }
+        .control-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; margin-top: 10px; }
+        .sub-sec { background: #1e293b; padding: 10px; border-radius: 8px; }
+        .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .btn-n { background: #334155; color: white; border: none; width: 28px; height: 28px; cursor: pointer; border-radius: 4px; font-size: 16px; font-weight: bold; line-height: 1; }
+        .btn-n:hover { background: var(--accent); color: #000; }
+        input, select { background: #0f172a; color: var(--accent); border: 1px solid #334155; padding: 4px; border-radius: 4px; width: 65px; font-family: monospace; font-size: 13px; text-align: center; }
+        .label { font-size: 10px; text-transform: uppercase; opacity: 0.6; display: block; margin-bottom: 4px; }
+        .btn-main { background: var(--accent); color: #000; padding: 12px; width: 100%; border: none; font-weight: bold; cursor: pointer; }
+        #json-box { background: #000; height: 80px; font-family: monospace; font-size: 10px; color: #4ade80; padding: 10px; overflow: auto; }
+    </style>
+</head>
+<body>
+
+<div id="viewport"></div>
+
+<div id="sidebar">
+    <div class="header">
+        <h3 style="margin:0">Precision Architect (0.1cm Step)</h3>
+        <button onclick="addJoint()" style="background:var(--accent); border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">+ Add Joint</button>
+    </div>
+    <div id="joint-list"></div>
+    <div id="json-box">[]</div>
+    <button class="btn-main" onclick="copyJSON()">Copy Design JSON</button>
+</div>
+
+<script>
+    let joints = [
+        { id: 1, name: "Base", x: 0, y: 5.0, z: 0, len: 5.0, lPitch: 0, lYaw: 0, axis: 'Y', startAngle: 90, bend: false }
+    ];
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, (window.innerWidth - 560) / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth - 560, window.innerHeight);
+    document.getElementById('viewport').appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    scene.add(new THREE.GridHelper(50, 50, 0x444, 0x222));
+    scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+    camera.position.set(20, 20, 20);
+
+    function addJoint() {
+        joints.push({ 
+            id: joints.length + 1, name: `Joint ${joints.length + 1}`, 
+            x: 0, y: 10.0, z: 0, len: 10.0, lPitch: 0, lYaw: 0, axis: 'X', startAngle: 0, bend: false 
+        });
+        render();
+    }
+
+    function updateXYZ(idx, axis, val) {
+        joints[idx][axis] = parseFloat(parseFloat(val).toFixed(2));
+        let j = joints[idx];
+        j.len = Math.sqrt(j.x*j.x + j.y*j.y + j.z*j.z);
+        j.lPitch = Math.atan2(Math.sqrt(j.x*j.x + j.z*j.z), j.y) * (180/Math.PI);
+        j.lYaw = Math.atan2(j.z, j.x) * (180/Math.PI);
+        render();
+    }
+
+    function updatePolar(idx, prop, val) {
+        joints[idx][prop] = parseFloat(val);
+        let j = joints[idx];
+        let pRad = j.lPitch * (Math.PI/180);
+        let yRad = j.lYaw * (Math.PI/180);
+        j.y = j.len * Math.cos(pRad);
+        let hD = j.len * Math.sin(pRad);
+        j.x = hD * Math.cos(yRad);
+        j.z = hD * Math.sin(yRad);
+        render();
+    }
+
+    function render() {
+        while(scene.children.length > 2) scene.children.pop();
+        const list = document.getElementById('joint-list');
+        list.innerHTML = '';
+        let cur = new THREE.Vector3(0, 0, 0);
+
+        joints.forEach((j, i) => {
+            const card = document.createElement('div');
+            card.className = 'joint-card';
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong>${j.name}</strong>
+                    <button style="font-size:10px; padding:3px 8px; cursor:pointer; background:#334155; color:white; border:none; border-radius:4px;" onclick="joints[${i}].bend=!joints[${i}].bend; render()">${j.bend ? 'BENT: ON' : 'BENT: OFF'}</button>
+                </div>
+                <div class="control-grid">
+                    <div class="sub-sec">
+                        <span class="label">Relative Offset (cm)</span>
+                        <div class="row">X: <span><button class="btn-n" onclick="updateXYZ(${i},'x',${j.x}-0.1)">-</button> <input type="number" step="0.1" value="${j.x.toFixed(1)}" oninput="updateXYZ(${i},'x',this.value)"> <button class="btn-n" onclick="updateXYZ(${i},'x',${j.x}+0.1)">+</button></span></div>
+                        <div class="row">Y: <span><button class="btn-n" onclick="updateXYZ(${i},'y',${j.y}-0.1)">-</button> <input type="number" step="0.1" value="${j.y.toFixed(1)}" oninput="updateXYZ(${i},'y',this.value)"> <button class="btn-n" onclick="updateXYZ(${i},'y',${j.y}+0.1)">+</button></span></div>
+                        <div class="row">Z: <span><button class="btn-n" onclick="updateXYZ(${i},'z',${j.z}-0.1)">-</button> <input type="number" step="0.1" value="${j.z.toFixed(1)}" oninput="updateXYZ(${i},'z',this.value)"> <button class="btn-n" onclick="updateXYZ(${i},'z',${j.z}+0.1)">+</button></span></div>
+                    </div>
+                    <div class="sub-sec">
+                        <span class="label">Link Polar Data</span>
+                        <div class="row">Len: <input type="number" step="0.1" value="${j.len.toFixed(1)}" oninput="updatePolar(${i},'len',this.value)"></div>
+                        <div class="row">Pitch: <input type="number" step="1" value="${j.lPitch.toFixed(0)}" oninput="updatePolar(${i},'lPitch',this.value)">°</div>
+                        <div class="row">Yaw: <input type="number" step="1" value="${j.lYaw.toFixed(0)}" oninput="updatePolar(${i},'lYaw',this.value)">°</div>
+                        <hr style="border:0; border-top:1px solid #334155; margin:8px 0;">
+                        <span class="label">Servo Config</span>
+                        <div class="row"><select onchange="joints[${i}].axis=this.value; render()"><option value="X" ${j.axis==='X'?'selected':''}>X-Axis</option><option value="Y" ${j.axis==='Y'?'selected':''}>Y-Axis</option><option value="Z" ${j.axis==='Z'?'selected':''}>Z-Axis</option></select>
+                        <input type="number" value="${j.startAngle}" oninput="joints[${i}].startAngle=parseInt(this.value); render()">°</div>
+                    </div>
+                </div>
+            `;
+            list.appendChild(card);
+
+            const nxt = cur.clone().add(new THREE.Vector3(j.x, j.y, j.z));
+            let pts = j.bend ? [cur.clone(), new THREE.Vector3(cur.x + j.x, cur.y, cur.z), new THREE.Vector3(cur.x + j.x, cur.y, cur.z + j.z), nxt.clone()] : [cur.clone(), nxt.clone()];
+            scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 2 })));
+
+            const srv = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+            srv.position.copy(nxt);
+            scene.add(srv);
+
+            const arrow = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.06, 8, 24, Math.PI), new THREE.MeshBasicMaterial({ color: 0x4ade80 }));
+            arrow.position.copy(nxt);
+            if(j.axis === 'X') arrow.rotation.y = Math.PI/2; else if(j.axis === 'Y') arrow.rotation.x = Math.PI/2;
+            scene.add(arrow);
+
+            cur.copy(nxt);
+        });
+        document.getElementById('json-box').innerText = JSON.stringify(joints, null, 2);
+    }
+
+    function copyJSON() {
+        navigator.clipboard.writeText(JSON.stringify(joints, null, 2));
+        alert("0.1cm Precise Config Copied!");
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    render();
+    animate();
+</script>
+<a href="../../index.html#projects" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:600 11px Segoe UI,system-ui,sans-serif;padding:6px 10px;border-radius:99px;background:rgba(15,23,42,.85);color:#e2e8f0;text-decoration:none;border:1px solid rgba(148,163,184,.35)">Naveen Himasara · portfolio</a>
+</body>
+</html>

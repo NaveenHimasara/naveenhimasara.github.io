@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Drack Team Notebook — Magical Notes</title>
+    <style>
+        :root {
+            --bg: #0d0d11;
+            --surface: #16161e;
+            --surface2: #1c1c28;
+            --border: #282840;
+            --text: #e0dce8;
+            --text2: #a09cb5;
+            --pink: #ff6b9d;
+            --pink-glow: #ff3d7f;
+            --cyan: #4df0ff;
+            --cyan-glow: #00d4e8;
+            --yellow: #ffe66d;
+            --yellow-glow: #ffcc00;
+            --purple: #b794f4;
+            --purple-glow: #9b6dff;
+            --green: #5cf2a0;
+            --green-glow: #2ee77a;
+            --orange: #ffab6b;
+            --orange-glow: #ff8a3d;
+            --red-soft: #ff7070;
+            --spiral: #5c5c8a;
+            --spiral-ring: #7b7bb0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(255, 107, 157, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(77, 240, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(183, 148, 244, 0.04) 0%, transparent 60%);
+            background-attachment: fixed;
+        }
+
+        /* Floating sparkles background */
+        .sparkles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .sparkle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            animation: sparkleFloat 6s infinite ease-in;
+            opacity: 0;
+        }
+        @keyframes sparkleFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0);
+            }
+            10% {
+                opacity: 0.9;
+            }
+            30% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 0.8;
+                transform: translateY(-120px) scale(1.8);
+            }
+            80% {
+                opacity: 0.2;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-250px) scale(0);
+            }
+        }
+
+        /* Main notebook */
+        .notebook-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 900px;
+            min-height: 700px;
+            display: flex;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, 0.5),
+                0 0 0 2px var(--border),
+                0 0 80px rgba(183, 148, 244, 0.08),
+                0 0 30px rgba(77, 240, 255, 0.04);
+        }
+
+        /* Spiral binding */
+        .spiral-binding {
+            width: 48px;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px 0;
+            gap: 14px;
+            border-right: 3px solid #1a1a2e;
+            position: relative;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+        .spiral-ring {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 4px solid var(--spiral-ring);
+            background: var(--surface2);
+            box-shadow:
+                inset 0 0 6px rgba(0, 0, 0, 0.5),
+                0 3px 8px rgba(0, 0, 0, 0.4),
+                0 0 12px rgba(123, 123, 176, 0.25);
+            transition: all 0.3s;
+            position: relative;
+        }
+        .spiral-ring::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1a1a2e;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+        .spiral-ring:hover {
+            border-color: var(--cyan-glow);
+            box-shadow:
+                inset 0 0 6px rgba(0, 0, 0, 0.5),
+                0 3px 8px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(77, 240, 255, 0.5);
+            transform: scale(1.1);
+        }
+        .spiral-ring:nth-child(3n):hover {
+            border-color: var(--pink-glow);
+            box-shadow: 0 0 20px rgba(255, 61, 127, 0.5);
+        }
+        .spiral-ring:nth-child(3n+1):hover {
+            border-color: var(--yellow-glow);
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+        }
+
+        /* Notebook body */
+        .notebook-body {
+            flex: 1;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            position: relative;
+        }
+
+        /* Lined paper texture (only for the notes grid area) */
+        .notes-container-wrapper {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .notes-container-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 31px,
+                    rgba(255, 255, 255, 0.015) 31px,
+                    rgba(255, 255, 255, 0.015) 32px);
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 0 20px 20px 0;
+        }
+        .notes-container-wrapper::after {
+            content: '';
+            position: absolute;
+            left: 60px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(255, 107, 157, 0.2);
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 0 20px 20px 0;
+        }
+
+        /* Header */
+        .notebook-header {
+            position: relative;
+            z-index: 1;
+            padding: 20px 28px 16px 70px;
+            border-bottom: 2px dashed var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background: rgba(22, 22, 30, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 0 20px 0 0;
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-logo {
+            font-size: 2rem;
+            animation: logoBounce 2s infinite ease-in-out;
+        }
+        @keyframes logoBounce {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+            50% {
+                transform: translateY(0);
+            }
+            70% {
+                transform: translateY(-6px);
+            }
+        }
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--pink), var(--purple), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header-subtitle {
+            font-size: 0.7rem;
+            color: var(--text2);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 18px;
+            border-radius: 50px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.4px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+            background: var(--surface2);
+            color: var(--text);
+            border-color: var(--border);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+        .btn-add {
+            background: linear-gradient(135deg, var(--pink), var(--purple));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(255, 107, 157, 0.3);
+        }
+        .btn-add:hover {
+            box-shadow: 0 8px 30px rgba(255, 107, 157, 0.5);
+            transform: translateY(-3px);
+        }
+        .btn-clear {
+            border-color: var(--red-soft);
+            color: var(--red-soft);
+            background: transparent;
+        }
+        .btn-clear:hover {
+            background: rgba(255, 112, 112, 0.1);
+            box-shadow: 0 0 20px rgba(255, 112, 112, 0.2);
+        }
+        .btn-export {
+            border-color: var(--green);
+            color: var(--green);
+            background: transparent;
+        }
+        .btn-export:hover {
+            background: rgba(92, 242, 160, 0.08);
+            box-shadow: 0 0 20px rgba(92, 242, 160, 0.2);
+        }
+        .search-input {
+            padding: 10px 16px;
+            border-radius: 50px;
+            border: 2px solid var(--border);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 0.85rem;
+            font-weight: 500;
+            width: 180px;
+            transition: all 0.3s;
+            outline: none;
+            letter-spacing: 0.3px;
+        }
+        .search-input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 20px rgba(77, 240, 255, 0.2);
+            width: 220px;
+        }
+        .search-input::placeholder {
+            color: var(--text2);
+            opacity: 0.7;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 16px;
+            padding: 10px 28px 10px 70px;
+            font-size: 0.75rem;
+            color: var(--text2);
+            flex-wrap: wrap;
+            letter-spacing: 0.5px;
+        }
+        .stat-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+            animation: dotPulse 2s infinite;
+        }
+        @keyframes dotPulse {
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+                box-shadow: 0 0 8px currentColor;
+            }
+        }
+        .stat-dot.pink {
+            background: var(--pink);
+            color: var(--pink);
+        }
+        .stat-dot.cyan {
+            background: var(--cyan);
+            color: var(--cyan);
+        }
+        .stat-dot.yellow {
+            background: var(--yellow);
+            color: var(--yellow);
+        }
+        .stat-dot.green {
+            background: var(--green);
+            color: var(--green);
+        }
+
+        /* Notes grid */
+        .notes-container {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            padding: 16px 20px 24px 70px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            align-content: start;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        .notes-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .notes-container::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 10px;
+        }
+        .notes-container::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+        .notes-container::-webkit-scrollbar-thumb:hover {
+            background: var(--spiral-ring);
+        }
+
+        /* Note card */
+        .note-card {
+            background: var(--surface2);
+            border-radius: 16px;
+            padding: 16px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-height: 120px;
+            animation: cardAppear 0.5s ease-out;
+            word-break: break-word;
+        }
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.85) rotate(-3deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+        .note-card:hover {
+            transform: translateY(-6px) rotate(0.5deg);
+            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.5);
+            border-color: var(--purple-glow);
+        }
+        .note-card.color-pink {
+            border-left: 5px solid var(--pink);
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.08);
+        }
+        .note-card.color-pink:hover {
+            box-shadow: 0 16px 40px rgba(255, 107, 157, 0.2);
+            border-color: var(--pink-glow);
+        }
+        .note-card.color-cyan {
+            border-left: 5px solid var(--cyan);
+            box-shadow: 0 4px 15px rgba(77, 240, 255, 0.08);
+        }
+        .note-card.color-cyan:hover {
+            box-shadow: 0 16px 40px rgba(77, 240, 255, 0.2);
+            border-color: var(--cyan-glow);
+        }
+        .note-card.color-yellow {
+            border-left: 5px solid var(--yellow);
+            box-shadow: 0 4px 15px rgba(255, 230, 109, 0.08);
+        }
+        .note-card.color-yellow:hover {
+            box-shadow: 0 16px 40px rgba(255, 230, 109, 0.2);
+            border-color: var(--yellow-glow);
+        }
+        .note-card.color-purple {
+            border-left: 5px solid var(--purple);
+            box-shadow: 0 4px 15px rgba(183, 148, 244, 0.08);
+        }
+        .note-card.color-purple:hover {
+            box-shadow: 0 16px 40px rgba(183, 148, 244, 0.2);
+            border-color: var(--purple-glow);
+        }
+        .note-card.color-green {
+            border-left: 5px solid var(--green);
+            box-shadow: 0 4px 15px rgba(92, 242, 160, 0.08);
+        }
+        .note-card.color-green:hover {
+            box-shadow: 0 16px 40px rgba(92, 242, 160, 0.2);
+            border-color: var(--green-glow);
+        }
+        .note-card.color-orange {
+            border-left: 5px solid var(--orange);
+            box-shadow: 0 4px 15px rgba(255, 171, 107, 0.08);
+        }
+        .note-card.color-orange:hover {
+            box-shadow: 0 16px 40px rgba(255, 171, 107, 0.2);
+            border-color: var(--orange-glow);
+        }
+
+        .note-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text);
+            letter-spacing: -0.2px;
+            line-height: 1.3;
+        }
+        .note-content-preview {
+            font-size: 0.8rem;
+            color: var(--text2);
+            line-height: 1.5;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.68rem;
+            color: var(--text2);
+            opacity: 0.8;
+            letter-spacing: 0.3px;
+        }
+        .note-actions-mini {
+            display: flex;
+            gap: 8px;
+        }
+        .note-action-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text2);
+        }
+        .note-action-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transform: scale(1.15);
+        }
+        .note-action-icon.delete:hover {
+            background: rgba(255, 112, 112, 0.25);
+            color: var(--red-soft);
+            box-shadow: 0 0 14px rgba(255, 112, 112, 0.4);
+        }
+        .note-action-icon.fav {
+            transition: all 0.3s;
+        }
+        .note-action-icon.fav.active {
+            color: var(--yellow);
+            text-shadow: 0 0 10px var(--yellow-glow);
+        }
+        .note-card.favorite {
+            position: relative;
+        }
+        .note-card.favorite::after {
+            content: '⭐';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-size: 1.2rem;
+            animation: starSpin 3s infinite linear;
+            filter: drop-shadow(0 0 6px rgba(255, 204, 0, 0.7));
+        }
+        @keyframes starSpin {
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1);
+            }
+            50% {
+                transform: rotate(180deg) scale(1.3);
+            }
+        }
+
+        /* Empty state */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text2);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .empty-state .empty-icon {
+            font-size: 5rem;
+            display: block;
+            animation: floaty 3s infinite ease-in-out;
+        }
+        @keyframes floaty {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        .empty-state h3 {
+            font-size: 1.4rem;
+            margin: 10px 0;
+            color: var(--text);
+            letter-spacing: -0.3px;
+        }
+        .empty-state p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* ============ PAGE EDITOR (the writing page) ============ */
+        .page-editor {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 24px 24px 70px; /* leave space for margin line */
+            background-color: var(--surface);
+            background-image: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 31px,
+                    rgba(255, 255, 255, 0.02) 31px,
+                    rgba(255, 255, 255, 0.02) 32px);
+            border-left: 1px solid rgba(255, 107, 157, 0.25);
+            margin-left: 60px; /* aligns the red line with the original margin */
+            border-radius: 0 20px 20px 0;
+            overflow-y: auto;
+            animation: fadeInUp 0.4s ease-out;
+        }
+        .page-editor-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: transparent;
+            border: none;
+            border-bottom: 2px dashed var(--border);
+            padding: 12px 0;
+            color: var(--text);
+            outline: none;
+            width: 100%;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            transition: border-color 0.3s;
+        }
+        .page-editor-title:focus {
+            border-bottom-color: var(--purple-glow);
+        }
+        .page-editor-content {
+            flex: 1;
+            background: transparent;
+            border: none;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 1.05rem;
+            line-height: 2;
+            color: var(--text);
+            padding: 16px 0;
+            outline: none;
+            width: 100%;
+            min-height: 200px;
+        }
+        .page-editor-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 2px dashed var(--border);
+        }
+        .color-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .color-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        .color-dot:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        }
+        .color-dot.selected {
+            border-color: #fff;
+            box-shadow: 0 0 20px currentColor;
+            transform: scale(1.15);
+        }
+        .color-dot.pink {
+            background: var(--pink);
+            color: var(--pink);
+        }
+        .color-dot.cyan {
+            background: var(--cyan);
+            color: var(--cyan);
+        }
+        .color-dot.yellow {
+            background: var(--yellow);
+            color: var(--yellow);
+        }
+        .color-dot.purple {
+            background: var(--purple);
+            color: var(--purple);
+        }
+        .color-dot.green {
+            background: var(--green);
+            color: var(--green);
+        }
+        .color-dot.orange {
+            background: var(--orange);
+            color: var(--orange);
+        }
+
+        .page-editor-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .btn-save {
+            background: linear-gradient(135deg, var(--green), var(--cyan));
+            border-color: transparent;
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 4px 18px rgba(92, 242, 160, 0.25);
+        }
+        .btn-save:hover {
+            box-shadow: 0 8px 30px rgba(92, 242, 160, 0.45);
+        }
+        .btn-cancel {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--text2);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface2);
+            color: var(--text);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+            z-index: 200;
+            border: 2px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: toastIn 0.4s ease-out, toastOut 0.4s 2s ease-in forwards;
+            pointer-events: none;
+        }
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            .notebook-wrapper {
+                flex-direction: column;
+                border-radius: 16px;
+            }
+            .spiral-binding {
+                flex-direction: row;
+                width: 100%;
+                height: 40px;
+                padding: 0 14px;
+                gap: 10px;
+                border-right: none;
+                border-bottom: 3px solid #1a1a2e;
+                overflow-x: auto;
+                justify-content: center;
+                border-radius: 16px 16px 0 0;
+            }
+            .spiral-ring {
+                width: 20px;
+                height: 20px;
+                border-width: 3px;
+                flex-shrink: 0;
+            }
+            .spiral-ring::after {
+                width: 5px;
+                height: 5px;
+            }
+            .notes-container-wrapper::before {
+                border-radius: 0 0 16px 16px;
+            }
+            .notes-container-wrapper::after {
+                left: 30px;
+                border-radius: 0 0 16px 16px;
+            }
+            .notebook-header {
+                padding: 14px 16px 12px 38px;
+                border-radius: 0;
+            }
+            .stats-bar {
+                padding: 8px 16px 8px 38px;
+            }
+            .notes-container {
+                padding: 12px 12px 20px 38px;
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            .page-editor {
+                padding: 20px 20px 20px 38px;
+                margin-left: 30px;
+                border-radius: 0 0 16px 16px;
+            }
+            .page-editor-title {
+                font-size: 1.5rem;
+            }
+            .header-title {
+                font-size: 1.2rem;
+            }
+            .search-input {
+                width: 130px;
+            }
+            .search-input:focus {
+                width: 160px;
+            }
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.75rem;
+            }
+        }
+        @media (max-width: 400px) {
+            .notes-container {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                padding: 8px 8px 16px 30px;
+            }
+            .note-card {
+                padding: 10px;
+                border-radius: 10px;
+                min-height: 90px;
+            }
+            .note-title {
+                font-size: 0.85rem;
+            }
+            .note-content-preview {
+                font-size: 0.7rem;
+            }
+            .header-actions {
+                gap: 6px;
+            }
+            .btn {
+                padding: 6px 10px;
+                font-size: 0.7rem;
+                border-radius: 30px;
+            }
+            .search-input {
+                width: 100px;
+                padding: 8px 12px;
+                font-size: 0.7rem;
+            }
+            .page-editor {
+                padding: 16px 12px 16px 30px;
+                margin-left: 20px;
+            }
+            .page-editor-title {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sparkles -->
+    <div class="sparkles-container" id="sparklesContainer"></div>
+
+    <!-- Notebook -->
+    <div class="notebook-wrapper">
+        <!-- Spiral Binding -->
+        <div class="spiral-binding" id="spiralBinding"></div>
+
+        <!-- Notebook Body -->
+        <div class="notebook-body">
+            <!-- Header -->
+            <div class="notebook-header">
+                <div class="header-brand">
+                    <span class="header-logo">📓</span>
+                    <div>
+                        <div class="header-title">Drack Team</div>
+                        <div class="header-subtitle">✦ Magical Notebook ✦</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search notes...">
+                    <button class="btn btn-add" id="btnAdd" title="Write a new note on a fresh page">✏️ New Page</button>
+                    <button class="btn btn-export" id="btnExport" title="Export notes as text">📥 Export</button>
+                    <button class="btn btn-clear" id="btnClear" title="Clear all notes">🗑️ Clear</button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-bar" id="statsBar">
+                <span><span class="stat-dot pink"></span> Total: <strong id="statTotal">0</strong></span>
+                <span><span class="stat-dot cyan"></span> Recent: <strong id="statRecent">0</strong></span>
+                <span><span class="stat-dot yellow"></span> Favorites: <strong id="statFav">0</strong></span>
+                <span><span class="stat-dot green"></span> Colors: <strong id="statColors">0</strong></span>
+            </div>
+
+            <!-- Notes Grid Area (wrapped to keep lined paper only for grid) -->
+            <div class="notes-container-wrapper" id="gridWrapper">
+                <div class="notes-container" id="notesContainer"></div>
+            </div>
+
+            <!-- Page Editor (hidden by default, shown when writing) -->
+            <div class="page-editor" id="pageEditor" style="display: none;">
+                <input type="text" class="page-editor-title" id="pageTitle" placeholder="Your topic at the top...">
+                <textarea class="page-editor-content" id="pageContent" placeholder="Start writing on this page... ✨"></textarea>
+                <div class="page-editor-toolbar">
+                    <div class="color-options" id="colorOptions">
+                        <span class="color-dot pink" data-color="pink" title="Pink Love"></span>
+                        <span class="color-dot cyan" data-color="cyan" title="Cyan Dream"></span>
+                        <span class="color-dot yellow" data-color="yellow" title="Yellow Joy"></span>
+                        <span class="color-dot purple" data-color="purple" title="Purple Magic"></span>
+                        <span class="color-dot green" data-color="green" title="Green Fresh"></span>
+                        <span class="color-dot orange" data-color="orange" title="Orange Warm"></span>
+                    </div>
+                    <div class="page-editor-actions">
+                        <button class="btn btn-cancel" id="btnCancelPage">Cancel</button>
+                        <button class="btn btn-save" id="btnSavePage">💾 Save Page</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toastContainer"></div>
+
+    <script>
+        (function() {
+            // ============ DOM Elements ============
+            const notesContainer = document.getElementById('notesContainer');
+            const gridWrapper = document.getElementById('gridWrapper');
+            const pageEditor = document.getElementById('pageEditor');
+            const pageTitle = document.getElementById('pageTitle');
+            const pageContent = document.getElementById('pageContent');
+            const colorOptions = document.getElementById('colorOptions');
+            const btnSavePage = document.getElementById('btnSavePage');
+            const btnCancelPage = document.getElementById('btnCancelPage');
+            const searchInput = document.getElementById('searchInput');
+            const btnAdd = document.getElementById('btnAdd');
+            const btnExport = document.getElementById('btnExport');
+            const btnClear = document.getElementById('btnClear');
+            const statTotal = document.getElementById('statTotal');
+            const statRecent = document.getElementById('statRecent');
+            const statFav = document.getElementById('statFav');
+            const statColors = document.getElementById('statColors');
+            const toastContainer = document.getElementById('toastContainer');
+            const sparklesContainer = document.getElementById('sparklesContainer');
+            const spiralBinding = document.getElementById('spiralBinding');
+
+            // ============ State ============
+            let notes = [];
+            let editingNoteId = null;
+            let selectedColor = 'pink';
+            let searchQuery = '';
+
+            // ============ Generate Spiral Rings ============
+            function generateSpiralRings() {
+                const count = 18;
+                spiralBinding.innerHTML = '';
+                for (let i = 0; i < count; i++) {
+                    const ring = document.createElement('div');
+                    ring.className = 'spiral-ring';
+                    ring.title = '✦ Drack Team Binding ✦';
+                    spiralBinding.appendChild(ring);
+                }
+            }
+
+            // ============ Generate Sparkles ============
+            function generateSparkles() {
+                sparklesContainer.innerHTML = '';
+                const colors = ['#ff6b9d', '#4df0ff', '#ffe66d', '#b794f4', '#5cf2a0', '#ffab6b', '#fff'];
+                for (let i = 0; i < 35; i++) {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    sparkle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    sparkle.style.animationDelay = Math.random() * 8 + 's';
+                    sparkle.style.animationDuration = (4 + Math.random() * 10) + 's';
+                    sparkle.style.width = (2 + Math.random() * 4) + 'px';
+                    sparkle.style.height = sparkle.style.width;
+                    sparklesContainer.appendChild(sparkle);
+                }
+            }
+
+            // ============ Local Storage ============
+            function loadNotes() {
+                try {
+                    const stored = localStorage.getItem('drack_notebook_notes');
+                    if (stored) {
+                        notes = JSON.parse(stored);
+                    } else {
+                        notes = [{
+                            id: generateId(),
+                            title: '🌸 Welcome to Drack Notebook!',
+                            content: 'This is your magical notebook. Add colorful notes, mark favorites, and keep everything organized with style! ✨',
+                            color: 'purple',
+                            favorite: true,
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
+                        }, {
+                            id: generateId(),
+                            title: '💡 Quick Idea',
+                            content: 'Remember to drink water and take breaks! Self-care is important. 💖',
+                            color: 'cyan',
+                            favorite: false,
+                            createdAt: new Date(Date.now() - 3600000).toISOString(),
+                            updatedAt: new Date(Date.now() - 3600000).toISOString(),
+                        }, {
+                            id: generateId(),
+                            title: '🎯 Goals for Today',
+                            content: '1. Build something creative\n2. Learn something new\n3. Spread positivity 🌈',
+                            color: 'yellow',
+                            favorite: true,
+                            createdAt: new Date(Date.now() - 7200000).toISOString(),
+                            updatedAt: new Date(Date.now() - 7200000).toISOString(),
+                        }];
+                        saveNotes();
+                    }
+                } catch (e) {
+                    notes = [];
+                }
+            }
+
+            function saveNotes() {
+                try {
+                    localStorage.setItem('drack_notebook_notes', JSON.stringify(notes));
+                } catch (e) {
+                    showToast('⚠️ Could not save notes (storage full?)');
+                }
+            }
+
+            function generateId() {
+                return 'note_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            // ============ Render Notes Grid ============
+            function getFilteredNotes() {
+                let filtered = [...notes];
+                if (searchQuery.trim()) {
+                    const q = searchQuery.trim().toLowerCase();
+                    filtered = filtered.filter(n =>
+                        n.title.toLowerCase().includes(q) ||
+                        n.content.toLowerCase().includes(q)
+                    );
+                }
+                filtered.sort((a, b) => {
+                    if (a.favorite && !b.favorite) return -1;
+                    if (!a.favorite && b.favorite) return 1;
+                    return new Date(b.updatedAt) - new Date(a.updatedAt);
+                });
+                return filtered;
+            }
+
+            function renderNotes() {
+                const filtered = getFilteredNotes();
+                notesContainer.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    notesContainer.innerHTML = `
+                        <div class="empty-state">
+                            <span class="empty-icon">🪄</span>
+                            <h3>No notes yet!</h3>
+                            <p>Click <strong>"New Page"</strong> to write on a fresh notebook page ✨</p>
+                        </div>`;
+                } else {
+                    filtered.forEach(note => {
+                        const card = document.createElement('div');
+                        card.className = `note-card color-${note.color}${note.favorite ? ' favorite' : ''}`;
+                        card.setAttribute('data-id', note.id);
+                        card.innerHTML = `
+                            <div class="note-title">${escapeHTML(note.title || 'Untitled')}</div>
+                            <div class="note-content-preview">${escapeHTML(note.content || 'No content...')}</div>
+                            <div class="note-meta">
+                                <span>🕐 ${formatDate(note.updatedAt)}</span>
+                                <div class="note-actions-mini">
+                                    <button class="note-action-icon fav ${note.favorite ? 'active' : ''}" data-action="fav" data-id="${note.id}" title="Toggle favorite">⭐</button>
+                                    <button class="note-action-icon" data-action="edit" data-id="${note.id}" title="Edit on page">✏️</button>
+                                    <button class="note-action-icon delete" data-action="delete" data-id="${note.id}" title="Delete note">🗑️</button>
+                                </div>
+                            </div>`;
+                        card.addEventListener('click', function(e) {
+                            if (e.target.closest('button')) return;
+                            openPageEditor(note.id);
+                        });
+                        notesContainer.appendChild(card);
+                    });
+                }
+                updateStats();
+            }
+
+            function updateStats() {
+                const filtered = getFilteredNotes();
+                statTotal.textContent = notes.length;
+                statFav.textContent = notes.filter(n => n.favorite).length;
+                const dayAgo = Date.now() - 86400000;
+                statRecent.textContent = notes.filter(n => new Date(n.updatedAt).getTime() > dayAgo).length;
+                const colorsUsed = new Set(notes.map(n => n.color));
+                statColors.textContent = colorsUsed.size;
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            function formatDate(isoStr) {
+                const d = new Date(isoStr);
+                const now = new Date();
+                const diffMs = now - d;
+                const diffMin = Math.floor(diffMs / 60000);
+                if (diffMin < 1) return 'Just now';
+                if (diffMin < 60) return diffMin + 'm ago';
+                const diffHr = Math.floor(diffMin / 60);
+                if (diffHr < 24) return diffHr + 'h ago';
+                const diffDay = Math.floor(diffHr / 24);
+                if (diffDay < 7) return diffDay + 'd ago';
+                return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            }
+
+            // ============ Page Editor (writing view) ============
+            function showPageEditor() {
+                gridWrapper.style.display = 'none';
+                pageEditor.style.display = 'flex';
+                pageTitle.focus();
+            }
+
+            function hidePageEditor() {
+                gridWrapper.style.display = '';
+                pageEditor.style.display = 'none';
+                editingNoteId = null;
+                pageTitle.value = '';
+                pageContent.value = '';
+                selectedColor = 'pink';
+                updateColorSelection();
+            }
+
+            function openNewPage() {
+                editingNoteId = null;
+                selectedColor = 'pink';
+                pageTitle.value = '';
+                pageContent.value = '';
+                updateColorSelection();
+                showPageEditor();
+            }
+
+            function openPageEditor(noteId) {
+                const note = notes.find(n => n.id === noteId);
+                if (!note) return;
+                editingNoteId = noteId;
+                selectedColor = note.color;
+                pageTitle.value = note.title;
+                pageContent.value = note.content;
+                updateColorSelection();
+                showPageEditor();
+            }
+
+            function updateColorSelection() {
+                const dots = colorOptions.querySelectorAll('.color-dot');
+                dots.forEach(dot => {
+                    dot.classList.toggle('selected', dot.getAttribute('data-color') === selectedColor);
+                });
+            }
+
+            function savePage() {
+                const title = pageTitle.value.trim();
+                const content = pageContent.value.trim();
+                if (!title && !content) {
+                    showToast('⚠️ Please write a topic or some content on the page!');
+                    pageTitle.focus();
+                    return;
+                }
+                const now = new Date().toISOString();
+                if (editingNoteId) {
+                    const note = notes.find(n => n.id === editingNoteId);
+                    if (note) {
+                        note.title = title || 'Untitled';
+                        note.content = content;
+                        note.color = selectedColor;
+                        note.updatedAt = now;
+                        showToast('✅ Page updated! 💫');
+                    }
+                } else {
+                    const newNote = {
+                        id: generateId(),
+                        title: title || 'Untitled',
+                        content: content,
+                        color: selectedColor,
+                        favorite: false,
+                        createdAt: now,
+                        updatedAt: now,
+                    };
+                    notes.unshift(newNote);
+                    showToast('🌟 New page written! ✨');
+                }
+                saveNotes();
+                hidePageEditor();
+                renderNotes();
+            }
+
+            function cancelPage() {
+                if (pageTitle.value.trim() || pageContent.value.trim()) {
+                    if (!confirm('You have unsaved writing. Discard this page?')) return;
+                }
+                hidePageEditor();
+            }
+
+            // ============ Color Picker Events ============
+            colorOptions.addEventListener('click', function(e) {
+                const dot = e.target.closest('.color-dot');
+                if (!dot) return;
+                selectedColor = dot.getAttribute('data-color');
+                updateColorSelection();
+            });
+
+            // ============ Note Actions (fav/delete) ============
+            function toggleFavorite(noteId) {
+                const note = notes.find(n => n.id === noteId);
+                if (note) {
+                    note.favorite = !note.favorite;
+                    note.updatedAt = new Date().toISOString();
+                    saveNotes();
+                    renderNotes();
+                    if (note.favorite) showToast('⭐ Added to favorites!');
+                }
+            }
+
+            function deleteNote(noteId) {
+                const note = notes.find(n => n.id === noteId);
+                notes = notes.filter(n => n.id !== noteId);
+                saveNotes();
+                renderNotes();
+                if (note) showToast('🗑️ Note deleted.');
+            }
+
+            function clearAllNotes() {
+                if (notes.length === 0) {
+                    showToast('📭 No notes to clear!');
+                    return;
+                }
+                if (confirm('⚠️ Delete ALL notes? This cannot be undone!')) {
+                    notes = [];
+                    saveNotes();
+                    renderNotes();
+                    showToast('🧹 All notes cleared!');
+                }
+            }
+
+            function exportNotes() {
+                if (notes.length === 0) {
+                    showToast('📭 No notes to export!');
+                    return;
+                }
+                let text = '📓 Drack Team Notebook — Export\n';
+                text += '═'.repeat(50) + '\n\n';
+                notes.forEach((n, i) => {
+                    text += `📌 Note #${i + 1}\n`;
+                    text += `   Title: ${n.title}\n`;
+                    text += `   Color: ${n.color}\n`;
+                    text += `   Favorite: ${n.favorite ? '⭐ Yes' : 'No'}\n`;
+                    text += `   Date: ${new Date(n.updatedAt).toLocaleString()}\n`;
+                    text += `   Content:\n${n.content.split('\n').map(l => '   ' + l).join('\n')}\n`;
+                    text += '─'.repeat(40) + '\n\n';
+                });
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'drack-notebook-export-' + new Date().toISOString().slice(0, 10) + '.txt';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('📥 Notes exported successfully!');
+            }
+
+            function showToast(message) {
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+                setTimeout(() => {
+                    if (toast.parentNode) toast.remove();
+                }, 2500);
+            }
+
+            // ============ Event Listeners ============
+            btnAdd.addEventListener('click', openNewPage);
+            btnCancelPage.addEventListener('click', cancelPage);
+            btnSavePage.addEventListener('click', savePage);
+            btnClear.addEventListener('click', clearAllNotes);
+            btnExport.addEventListener('click', exportNotes);
+
+            searchInput.addEventListener('input', function() {
+                searchQuery = searchInput.value;
+                renderNotes();
+            });
+
+            // Grid actions delegation
+            notesContainer.addEventListener('click', function(e) {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                const action = btn.getAttribute('data-action');
+                const noteId = btn.getAttribute('data-id');
+                if (!action || !noteId) return;
+                e.stopPropagation();
+                if (action === 'fav') toggleFavorite(noteId);
+                if (action === 'edit') openPageEditor(noteId);
+                if (action === 'delete') {
+                    if (confirm('Are you sure you want to delete this note? 🗑️')) {
+                        deleteNote(noteId);
+                    }
+                }
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && pageEditor.style.display === 'flex') {
+                    cancelPage();
+                }
+                if (e.ctrlKey && e.key === 'n') {
+                    e.preventDefault();
+                    openNewPage();
+                }
+                if (e.ctrlKey && e.key === 'f') {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
+            });
+
+            // ============ Init ============
+            function init() {
+                generateSpiralRings();
+                generateSparkles();
+                loadNotes();
+                renderNotes();
+                setInterval(generateSparkles, 30000);
+            }
+
+            init();
+        })();
+    </script>
+<a href="../../index.html#projects" style="position:fixed;right:10px;bottom:10px;z-index:9999;font:600 11px Segoe UI,system-ui,sans-serif;padding:6px 10px;border-radius:99px;background:rgba(15,23,42,.85);color:#e2e8f0;text-decoration:none;border:1px solid rgba(148,163,184,.35)">Naveen Himasara · portfolio</a>
+</body>
+</html>

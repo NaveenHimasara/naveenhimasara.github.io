@@ -1,0 +1,65 @@
+{
+  "order": 31,
+  "featured": true,
+  "category": "tools",
+  "badge": "Try it live",
+  "title": "Motor RPM & Lifting Simulator",
+  "short": "Motor Simulator",
+  "tagline": "Pick a motor, stack worm, planetary or spur gearboxes, and see real output speed, torque and vibration; then test if it can lift a load on an arm.",
+  "meta": {
+    "Type": "Web app (HTML + canvas)",
+    "Role": "Physics and code"
+  },
+  "stats": [
+    {
+      "value": "3",
+      "label": "motor types"
+    },
+    {
+      "value": "3",
+      "label": "gearbox types"
+    },
+    {
+      "value": "Live",
+      "label": "lifting physics"
+    }
+  ],
+  "flow": [
+    "Choose motor + specs",
+    "Set speed with the knob",
+    "Add gearboxes to the chain",
+    "See RPM, torque, efficiency",
+    "Lifting test: arm + weight",
+    "Can it lift? Hold angle, time"
+  ],
+  "problem": "Buying a motor and gearbox that turns out too weak or too slow wastes money and time.",
+  "why": "I wanted to check speed and torque, gearbox losses and lifting ability before ordering parts for my robots.",
+  "challenge": [
+    "<b>Gear chains</b>: each stage multiplies ratio and efficiency; planetary stages use (ring + sun) / sun.",
+    "<b>Motor behaviour</b>: stepper torque drops with speed and shakes at low step rates; brushed motors lose torque with wear.",
+    "<b>Lifting physics</b>: gravity torque m·g·L·sin(θ), arm inertia and friction are stepped in real time and plotted."
+  ],
+  "contribution": [
+    "Wrote the motor models, animated gear drawings, vibration graphs and the lifting simulator with its torque graph and energy analysis."
+  ],
+  "tech": "Mechanics and gear maths, numerical simulation, HTML canvas animation.",
+  "tech_tags": [
+    "Physics simulation",
+    "Gear trains",
+    "Canvas",
+    "JavaScript"
+  ],
+  "value": [
+    "Answers 'will this motor work?' in seconds, before buying."
+  ],
+  "result": [
+    "Used to size motors and gearboxes for my robot projects; open for anyone to try."
+  ],
+  "live": "motor-rpm-simulator",
+  "cover": "01-gear-chain.jpg",
+  "captions": {
+    "01-gear-chain.jpg": "Brushless motor through a planetary + worm gear chain",
+    "02-stepper-low-speed.jpg": "Stepper at low speed: vibration warning",
+    "03-lifting-simulator.jpg": "Lifting simulator: 2 kg on a 0.5 m arm reaching 90°"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "order": 5,
+  "title": "Hand Rivet Gun",
+  "tag": "Product design",
+  "tagline": "A complete hand rivet gun modelled part by part, with a drawing for every component.",
+  "org": "Dimension Editors",
+  "date": "November 2024",
+  "summary": "A full product drawing set for a hand rivet gun: the assembly and every part needed to make it. Each sheet shows the part in 3D plus dimensioned views and sections, in third-angle projection with tolerances in the title block.",
+  "contents": [
+    "Rendered overview and assembly views with sections",
+    "Upper and lower handles with pivot positions",
+    "Pivot pin, nozzle, nose piece and jaw parts",
+    "Return spring and handle lock",
+    "Hand-grip covers and the nozzle spanner"
+  ],
+  "stats": [
+    {
+      "value": "13",
+      "label": "sheets"
+    },
+    {
+      "value": "12",
+      "label": "parts drawn"
+    },
+    {
+      "value": "2:1",
+      "label": "detail scale"
+    }
+  ],
+  "slug": "hand-rivet-gun"
+}

@@ -1,0 +1,31 @@
+{
+  "order": 7,
+  "title": "Electric Vehicle Dashboard Panel",
+  "tag": "NSBM Green University",
+  "tagline": "A laser-cut dashboard panel for a student electric vehicle, with display and indicator layout.",
+  "org": "NSBM Green University",
+  "date": "November 2024",
+  "summary": "The dashboard panel for an electric vehicle project at NSBM. The drawings place the speed display, battery display, signal arrows and a grid of status LEDs, and label what every indicator means.",
+  "contents": [
+    "3D view of the panel",
+    "Layout of the LCD speed meter and battery information display",
+    "Turn signals, drive / park / reverse indicators",
+    "Status LEDs: head and dim light, solar panel, ground clearance, battery and motor over-heat, charger, brake oil",
+    "Emergency and campus-logo LEDs"
+  ],
+  "stats": [
+    {
+      "value": "4",
+      "label": "sheets"
+    },
+    {
+      "value": "15+",
+      "label": "indicators"
+    },
+    {
+      "value": "PLA",
+      "label": "material"
+    }
+  ],
+  "slug": "nsbm-ev-dashboard"
+}

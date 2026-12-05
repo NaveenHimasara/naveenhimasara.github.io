@@ -50,5 +50,10 @@
   ],
   "result": [
     "Layer 1 works end to end in Notepad; other apps are being confirmed."
-  ]
+  ],
+  "captions": {
+    "01-spellflow-progress.jpg": "SpellFlow dashboard: words checked, wrong words, fixes per day and per app",
+    "02-learned-fixes.jpg": "Learned fixes: wrong word, right word, confidence, auto-fix"
+  },
+  "cover": "01-spellflow-progress.jpg"
 }
