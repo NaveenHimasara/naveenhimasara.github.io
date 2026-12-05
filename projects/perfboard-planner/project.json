@@ -2,6 +2,13 @@
   "order": 22,
   "featured": false,
   "category": "tools",
+  "related": [
+    {
+      "slug": "alphaheater-pcb",
+      "label": "The PCB this planning led to",
+      "text": "AlphaHeater: the 1000–1500 W water-heater controller PCB I designed after building and checking the circuit on perfboard."
+    }
+  ],
   "title": "Perfboard Planner + Water-Heater Controller Build",
   "short": "Perfboard Planner",
   "tagline": "A browser tool to plan perfboard circuits in front, bottom and 3D views, used to lay out a full mains water-heater controller.",

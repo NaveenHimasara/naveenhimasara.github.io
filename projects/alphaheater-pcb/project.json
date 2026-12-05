@@ -3,6 +3,13 @@
   "featured": true,
   "category": "embedded",
   "badge": "PCB",
+  "related": [
+    {
+      "slug": "perfboard-planner",
+      "label": "How I planned the first hand-built version",
+      "text": "Perfboard Planner: my browser tool that laid out this heater circuit hole by hole on a 24×10 board before the PCB, with all 71 connections checked."
+    }
+  ],
   "title": "AlphaHeater: 1500 W Water-Heater Controller PCB",
   "short": "AlphaHeater PCB",
   "tagline": "A mains heater controller that switches a 1000-1500 W element with a triac, with temperature control, a water-level safety cut-out and isolated drive.",
@@ -71,7 +78,6 @@
     "01-3d-view.png": "3D view of the AlphaHeater board",
     "02-top.png": "Top side",
     "03-bottom.png": "Bottom side: wide mains copper path",
-    "04-schematic.png": "Schematic",
     "05-assembly-view.png": "Assembly view (interactive BOM)"
   }
 }
