@@ -469,10 +469,23 @@ def build_home(projects, site, drawings=()):
     rel = ""
     out = [head(f'{site["name"]} · {site["title"]}', site["intro_short"], rel, site, site.get("og_image"), site["base_url"] + "/"),
            topbar(site, rel)]
-    shows = [p for p in projects if p.get("featured") and p["_cover"]][:6]
-    slides = "".join(f'<a class="slide{" on" if i == 0 else ""}" href="projects/{p["slug"]}/index.html">{card_media(p, rel)}'
+    shows = [p for p in projects if p.get("featured")] + [p for p in projects if not p.get("featured")]
+
+    def slide_img(p, i):
+        src = f'projects/{p["slug"]}/{p["_cover"]}' if p["_cover"] else f'assets/covers/{p["slug"]}.svg'
+        return f'<img src="{esc(src)}" alt="{esc(p["title"])}">' if i < 2 else f'<img data-src="{esc(src)}" alt="{esc(p["title"])}">'
+    slides = "".join(f'<a class="slide{" on" if i == 0 else ""}" href="projects/{p["slug"]}/index.html">{slide_img(p, i)}'
                      f'<span class="slide-cap"><small>{esc(CATS[p["category"]][0])}</small><b>{esc(p["title"])}</b></span></a>'
                      for i, p in enumerate(shows))
+    live_n = sum(1 for p in projects if p.get("live"))
+    jump_items = [(k, l, c, CAT_ICON[k], sum(1 for p in projects if p["category"] == k)) for k, (l, c) in CATS.items() if any(p["category"] == k for p in projects)]
+    jump = "".join(f'<a class="jp" href="#{k}" data-goto="{k}" style="--cat:{c}">{icon(ic, 16)}<span>{esc(l)}</span><b>{n}</b></a>' for k, l, c, ic, n in jump_items)
+    if drawings:
+        jump += f'<a class="jp" href="#drawings" data-goto="drawings" style="--cat:{DRAW_COL}">{icon("ruler", 16)}<span>SolidWorks Drawings</span><b>{len(drawings)}</b></a>'
+    if site.get("skillset"):
+        jump += f'<a class="jp" href="#skills" style="--cat:#fb923c">{icon("spark", 16)}<span>Skills</span><b>{sum(len(g["items"]) for g in site["skillset"])}</b></a>'
+    if live_n:
+        jump += f'<a class="jp" href="#try-live" style="--cat:#f472b6">{icon("play", 16)}<span>Try tools live</span><b>{live_n}</b></a>'
     out.append(f'''<main class="home">
 <section class="hero">
   <div class="hero-text reveal">
@@ -480,10 +493,11 @@ def build_home(projects, site, drawings=()):
     <h1><span class="grad">{esc(site["name"])}</span></h1>
     <p class="role">{esc(site["title"])} · {esc(site["subtitle"])}</p>
     <p class="lead">{esc(site["intro"])}</p>
-    <div class="hero-btns"><a class="btn primary" href="#projects">See my projects {icon("arrow", 18)}</a><a class="btn" href="#research" data-goto="research">{icon("flask", 17)}Research</a><a class="btn" href="#drawings" data-goto="drawings">{icon("ruler", 17)}Drawings</a><a class="btn" href="#try-live">{icon("play", 17)}Try my tools</a></div>
+    <div class="hero-btns"><a class="btn primary" href="#projects">See all {len(projects)} projects {icon("arrow", 18)}</a><a class="btn" href="#contact">{icon("mail", 17)}Contact me</a></div>
+    <div class="jump reveal"><small>Jump straight to</small><div class="jump-grid">{jump}</div></div>
     {stats_html([dict(x, value=str(len(drawings))) if x.get("value") == "auto-drawings" else x for x in site.get("stats", [])], "stats big", len(projects))}
   </div>
-  <div class="showcase reveal" aria-label="Featured projects">{slides}<div class="dots">{"".join(f"<i{' class=on' if i == 0 else ''}></i>" for i in range(len(shows)))}</div></div>
+  <div class="showcase reveal" aria-label="Featured projects">{slides}<div class="sc-bar"><button class="sc-prev" aria-label="Previous project">{icon("back", 16)}</button><span class="sc-count"><b>1</b> / {len(shows)} projects</span><button class="sc-next" aria-label="Next project">{icon("arrow", 16)}</button></div><div class="sc-progress"><i></i></div></div>
 </section>
 ''')
     skills = "".join((f'<a class="skill reveal" href="#research" data-goto="research" style="--cat:{CATS[k][1]};text-decoration:none;color:inherit">' if k == "research"
