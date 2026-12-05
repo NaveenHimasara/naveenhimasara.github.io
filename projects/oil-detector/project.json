@@ -1,0 +1,75 @@
+{
+  "order": 3,
+  "featured": true,
+  "category": "vision",
+  "badge": "Personal product",
+  "title": "Dimension Editors Oil Detector",
+  "short": "Oil Detector",
+  "tagline": "Identifies the type of edible oil from one close-up phone photo through the bottle, with a desktop app and a private web version.",
+  "meta": {
+    "Period": "Nov – Dec 2026",
+    "Status": "v2 · web version live (private)",
+    "Role": "Data, model, apps, server"
+  },
+  "stats": [
+    {
+      "value": "90%",
+      "label": "accuracy (152 of 169 photos)"
+    },
+    {
+      "value": "5",
+      "label": "oil types"
+    },
+    {
+      "value": "0.2 s",
+      "label": "per photo"
+    }
+  ],
+  "flow": [
+    "Close-up photo",
+    "10 image areas",
+    "AI classifier (YOLO11s-cls)",
+    "Vote across areas",
+    "Oil type + confidence",
+    "NOT SURE when unclear"
+  ],
+  "problem": "Different edible oils (coconut, sunflower, palm-based and others) look similar, and checking them needs experience. The goal: take one close-up photo through the bottle and get the oil type in a fraction of a second.",
+  "why": "Fast, cheap checking helps catch mix-ups and wrong labels without lab tests. It is also a good test of how far a small, well-trained vision model can go with very little data.",
+  "challenge": [
+    "<b>Very little data</b>: version 1 had only 20 photos. The colour of the oil is the main clue, so colour-changing augmentation could not be used.",
+    "<b>Confident mistakes</b>: some wrong answers came with 94–100% confidence, so a simple \"NOT SURE\" threshold was not enough on its own.",
+    "Most new photos were iPhone <b>HEIC</b> files, which were silently skipped until I added a HEIC reader.",
+    "Training on a 4 GB laptop GPU without running out of memory."
+  ],
+  "contribution": [
+    "Designed the data workflow: new customer photos go into an inbox, are trained on, then moved to \"trained samples\".",
+    "Trained the model with a 5-round by-photo accuracy check before every release, so the reported accuracy is honest.",
+    "Built the desktop app (open or drop a photo → IDENTIFY OIL → score bars) and a one-click retrain button.",
+    "Built a web version on my Linux server with a login, scrypt passwords, lock-out after 5 wrong tries, and an ONNX engine (no heavy PyTorch on the server)."
+  ],
+  "tech": "Image classification with tiny datasets, honest evaluation, model export and secure web deployment.",
+  "tech_tags": [
+    "YOLO11s-cls",
+    "PyTorch + CUDA",
+    "ONNX Runtime",
+    "PySide6",
+    "Starlette",
+    "Cloudflare Tunnel",
+    "pm2",
+    "HEIC support"
+  ],
+  "value": [
+    "Gives a fast first answer without lab equipment.",
+    "Accuracy grows simply by adding more photos to the inbox and pressing Train."
+  ],
+  "result": [
+    "Version 1: 70% (20 photos). <b>Version 2: 90% (152 of 169 photos)</b> across 5 oil types.",
+    "Per type: run oil 11/11, sunflower 69/73, RDB 15/17, white coconut 55/63.",
+    "The web version is live on my server for invited users only."
+  ],
+  "cover": "01-white-coconut.png",
+  "captions": {
+    "01-white-coconut.png": "White coconut oil identified: all 10 image areas agree",
+    "02-sunflower.png": "Sunflower oil identified"
+  }
+}

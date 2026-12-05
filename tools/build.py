@@ -1,0 +1,354 @@
+"""Build the portfolio site.
+
+    python tools/build.py
+
+Reads  site.json  and  projects/<slug>/project.json,
+finds pictures in  projects/<slug>/images/  and videos in  projects/<slug>/videos/  by itself,
+and writes  index.html  and  projects/<slug>/index.html.
+
+To add a picture or video: drop the file into that project's images/ or videos/ folder and run this
+script again. Files are shown in name order (start names with 01-, 02- ... to choose the order).
+A caption can be set in project.json -> "captions": {"file name": "caption"}.
+A video poster is a picture with the same name in videos/ (e.g. walk.mp4 + walk.jpg).
+Only Python's standard library is used.
+"""
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROJECTS = ROOT / "projects"
+IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"}
+VID_EXT = {".mp4", ".webm", ".mov"}
+CATS = {
+    "robotics": ("Robotics", "#34d399"),
+    "vision": ("AI Vision", "#60a5fa"),
+    "agents": ("AI Agents & Bots", "#a78bfa"),
+    "embedded": ("Embedded & PCB", "#fbbf24"),
+    "tools": ("Tools & Systems", "#f472b6"),
+}
+QUESTIONS = [
+    ("problem", "What problem was I trying to solve?", "target"),
+    ("why", "Why did I develop this project?", "spark"),
+    ("challenge", "What was technically challenging?", "mountain"),
+    ("contribution", "What exactly was my contribution?", "hand"),
+    ("tech", "What technologies and engineering skills did I use?", "chip"),
+    ("value", "What makes this project valuable?", "gem"),
+    ("result", "What was the final result?", "flag"),
+]
+ICONS = {
+    "target": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+    "mountain": '<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10l1.5 2.5"/>',
+    "hand": '<path d="M8 13V5.5a1.5 1.5 0 013 0V12m0-1V4.5a1.5 1.5 0 013 0V12m0-.5V6a1.5 1.5 0 013 0v8a7 7 0 01-7 7h-.5A6.5 6.5 0 015 15.5L3.6 12a1.5 1.5 0 012.6-1.5L8 13"/>',
+    "chip": '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    "gem": '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18M15 3l-3 18"/>',
+    "flag": '<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>',
+    "back": '<path d="M15 18l-6-6 6-6"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    "github": '<path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 00-6 0C6.8 2.3 5.7 2.6 5.7 2.6a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 004.3 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+    "linkedin": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 014 0v4M12 10v7"/>',
+    "phone": '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>',
+    "play": '<path d="M7 4l13 8-13 8z"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "robot": '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13v.01M15 13v.01M9 16.5h6M2 12v3M22 12v3"/>',
+    "eye": '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    "chat": '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+    "board": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7zM15 8v8M7 16h4M3 10h-1M3 14h-1M22 10h-1M22 14h-1"/>',
+    "tool": '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+}
+CAT_ICON = {"robotics": "robot", "vision": "eye", "agents": "chat", "embedded": "board", "tools": "tool"}
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def icon(name, size=22, cls="ic"):
+    return (f'<svg class="{cls}" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>')
+
+
+def nice_name(fname):
+    s = re.sub(r"^\d+[-_ ]*", "", Path(fname).stem)
+    return s.replace("_", " ").replace("-", " ").strip().capitalize()
+
+
+def rich(value):
+    """Answer text: a string (may hold simple inline HTML I wrote) or a list -> bullet list."""
+    if isinstance(value, list):
+        return "<ul>" + "".join(f"<li>{v}</li>" for v in value) + "</ul>"
+    return "".join(f"<p>{p.strip()}</p>" for p in str(value).split("\n\n") if p.strip())
+
+
+def load_projects():
+    items = []
+    for pj in sorted(PROJECTS.glob("*/project.json")):
+        p = json.loads(pj.read_text(encoding="utf-8"))
+        folder = pj.parent
+        p["slug"] = folder.name
+        imgs = sorted(f.name for f in (folder / "images").glob("*") if f.suffix.lower() in IMG_EXT) \
+            if (folder / "images").is_dir() else []
+        vids = sorted(f.name for f in (folder / "videos").glob("*") if f.suffix.lower() in VID_EXT) \
+            if (folder / "videos").is_dir() else []
+        p["_images"] = imgs
+        p["_videos"] = []
+        for v in vids:
+            stem = Path(v).stem
+            poster = next((f.name for f in (folder / "videos").glob(stem + ".*") if f.suffix.lower() in IMG_EXT), None)
+            p["_videos"].append((v, poster))
+        cover = p.get("cover")
+        if cover and cover in imgs:
+            p["_cover"] = f"images/{cover}"
+        elif imgs:
+            p["_cover"] = f"images/{imgs[0]}"
+        else:
+            p["_cover"] = None
+        items.append(p)
+    items.sort(key=lambda p: (p.get("order", 99), p["title"]))
+    return items
+
+
+def cover_svg(p, w=1200, h=750):
+    """A drawn cover for projects that have no picture yet."""
+    label, col = CATS[p["category"]]
+    ic = ICONS[CAT_ICON[p["category"]]]
+    title = esc(p.get("short") or p["title"])
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{title}">
+<defs><radialGradient id="g1" cx="25%" cy="20%" r="80%"><stop offset="0" stop-color="{col}" stop-opacity=".55"/><stop offset="1" stop-color="#0b1020" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2" cx="90%" cy="100%" r="70%"><stop offset="0" stop-color="#3b82f6" stop-opacity=".45"/><stop offset="1" stop-color="#0b1020" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern></defs>
+<rect width="{w}" height="{h}" fill="#0d1428"/><rect width="{w}" height="{h}" fill="url(#grid)"/>
+<rect width="{w}" height="{h}" fill="url(#g1)"/><rect width="{w}" height="{h}" fill="url(#g2)"/>
+<g transform="translate({w / 2 - 110},{h / 2 - 170}) scale(9.2)" fill="none" stroke="{col}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">{ic}</g>
+<text x="{w / 2}" y="{h - 120}" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="58" font-weight="700" fill="#e8ecf7">{title}</text>
+<text x="{w / 2}" y="{h - 68}" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="28" letter-spacing="6" fill="{col}">{esc(label.upper())}</text>
+</svg>'''
+
+
+def head(title, desc, rel, site, image=None, url=None):
+    og_img = f'<meta property="og:image" content="{esc(site["base_url"] + "/" + image)}">' if image else ""
+    og_url = f'<meta property="og:url" content="{esc(url)}">' if url else ""
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+{og_img}{og_url}
+<link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{rel}assets/site.css">
+<script defer src="{rel}assets/site.js"></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
+'''
+
+
+def topbar(site, rel, back=False):
+    left = (f'<a class="back" href="{rel}index.html#projects">{icon("back", 20)}<span>All projects</span></a>' if back else "")
+    return f'''<header class="top">
+  <a class="brand" href="{rel}index.html"><span class="mono">NH</span><span class="bname">{esc(site["name"])}</span></a>
+  {left}
+  <nav class="nav"><a href="{rel}index.html#projects">Projects</a><a href="{rel}index.html#about">About</a><a class="btn primary sm" href="{rel}index.html#contact">Contact</a></nav>
+</header>
+'''
+
+
+def contact_buttons(site):
+    out = []
+    if site.get("email"):
+        out.append(f'<a class="btn primary" href="mailto:{esc(site["email"])}">{icon("mail", 18)}<span>{esc(site["email"])}</span></a>')
+    if site.get("phone"):
+        tel = re.sub(r"[^\d+]", "", site["phone"])
+        wa = re.sub(r"\D", "", site["phone"])
+        out.append(f'<a class="btn" href="https://wa.me/{wa}" target="_blank" rel="noopener">{icon("chat", 18)}<span>WhatsApp</span></a>')
+        out.append(f'<a class="btn" href="tel:{tel}">{icon("phone", 18)}<span>{esc(site["phone"])}</span></a>')
+    if site.get("linkedin"):
+        out.append(f'<a class="btn" href="{esc(site["linkedin"])}" target="_blank" rel="noopener">{icon("linkedin", 18)}<span>LinkedIn</span></a>')
+    if site.get("github"):
+        out.append(f'<a class="btn" href="{esc(site["github"])}" target="_blank" rel="noopener">{icon("github", 18)}<span>GitHub</span></a>')
+    return "".join(out)
+
+
+def footer(site):
+    return f'''<footer class="foot"><p>© {esc(site.get("year", "2026"))} {esc(site["name"])} · {esc(site["title"])} · {esc(site.get("location", ""))}</p>
+<p class="muted small">Pictures and videos on this site show my own work. Project source code is private.</p></footer>
+<div class="lightbox" id="lightbox" hidden><button class="lb-close" aria-label="Close">✕</button><button class="lb-prev" aria-label="Previous">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-next" aria-label="Next">›</button></div>
+</body></html>
+'''
+
+
+def card_media(p, rel):
+    if p["_cover"]:
+        return f'<img src="{rel}projects/{p["slug"]}/{p["_cover"]}" alt="{esc(p["title"])}" loading="lazy">'
+    return f'<img src="{rel}assets/covers/{p["slug"]}.svg" alt="{esc(p["title"])}" loading="lazy">'
+
+
+def stats_html(stats, cls="stats"):
+    if not stats:
+        return ""
+    cells = "".join(f'<div class="stat"><strong data-count="{esc(s["value"])}">{esc(s["value"])}</strong><span>{esc(s["label"])}</span></div>'
+                    for s in stats)
+    return f'<div class="{cls}">{cells}</div>'
+
+
+def flow_html(flow):
+    if not flow:
+        return ""
+    steps = "".join(f'<li style="--i:{i}"><span class="fnum">{i + 1}</span><span>{esc(s)}</span></li>' for i, s in enumerate(flow))
+    return f'<div class="flow-wrap reveal"><h3 class="mini">How it works</h3><ol class="flow">{steps}</ol></div>'
+
+
+def chat_html(chat):
+    if not chat:
+        return ""
+    msgs = "".join(f'<div class="msg {esc(m["from"])}" style="--i:{i}">{esc(m["text"])}</div>' for i, m in enumerate(chat["messages"]))
+    return f'''<div class="chatmock reveal"><div class="phone"><div class="phead"><span class="pdot"></span><div><b>{esc(chat.get("name", "Assistant"))}</b><small>{esc(chat.get("sub", "online"))}</small></div></div>
+<div class="pbody">{msgs}</div></div><p class="muted small center">{esc(chat.get("note", "Illustration of a typical conversation (not a real customer)."))}</p></div>'''
+
+
+def build_project(p, projects, site):
+    rel = "../../"
+    label, col = CATS[p["category"]]
+    caps = p.get("captions", {})
+    url = f'{site["base_url"]}/projects/{p["slug"]}/'
+    og = f'projects/{p["slug"]}/{p["_cover"]}' if p["_cover"] and not p["_cover"].endswith(".svg") else None
+    out = [head(f'{p["title"]} · {site["name"]}', p["tagline"], rel, site, og, url), topbar(site, rel, back=True)]
+    hero_media = (f'<button class="hero-img zoom" data-src="{esc(p["_cover"])}" data-cap="{esc(caps.get(Path(p["_cover"]).name, p["title"]))}">'
+                  f'<img src="{esc(p["_cover"])}" alt="{esc(p["title"])}"></button>') if p["_cover"] else \
+        f'<div class="hero-img"><img src="{rel}assets/covers/{p["slug"]}.svg" alt="{esc(p["title"])}"></div>'
+    meta = "".join(f'<span><b>{esc(k)}</b>{esc(v)}</span>' for k, v in p.get("meta", {}).items())
+    out.append(f'''<main class="pmain" style="--cat:{col}">
+<section class="phero">
+  <div class="phero-text reveal">
+    <a class="pill" href="{rel}index.html#projects" data-cat="{p["category"]}">{icon(CAT_ICON[p["category"]], 16)}{esc(label)}</a>
+    <h1>{esc(p["title"])}</h1>
+    <p class="lead">{esc(p["tagline"])}</p>
+    <div class="meta">{meta}</div>
+    {stats_html(p.get("stats"))}
+  </div>
+  <div class="phero-media reveal">{hero_media}</div>
+</section>
+''')
+    short = ["The problem", "Why I built it", "Technical challenges", "My contribution", "Technology & skills", "Why it is valuable", "Final result"]
+    qnav = "".join(f'<a href="#{k}"><span>{i + 1}</span>{esc(short[i])}</a>' for i, (k, q, _) in enumerate(QUESTIONS))
+    out.append(f'<div class="qlayout"><nav class="qnav" aria-label="Questions">{qnav}</nav><div class="qcol">')
+    out.append(flow_html(p.get("flow")))
+    for i, (k, q, ic) in enumerate(QUESTIONS):
+        body = rich(p.get(k, ""))
+        extra = ""
+        if k == "tech" and p.get("tech_tags"):
+            extra = '<div class="chips">' + "".join(f"<span>{esc(t)}</span>" for t in p["tech_tags"]) + "</div>"
+        if k == "contribution" and p.get("chat"):
+            extra = chat_html(p["chat"])
+        out.append(f'''<section class="qa reveal" id="{k}"><div class="qhead"><span class="qnum">{i + 1}</span>{icon(ic, 24)}<h2>{esc(q)}</h2></div>
+<div class="qbody">{body}{extra}</div></section>''')
+    # gallery
+    if p["_images"]:
+        figs = "".join(
+            f'<button class="g-item zoom reveal" data-src="images/{esc(f)}" data-cap="{esc(caps.get(f, nice_name(f)))}">'
+            f'<img src="images/{esc(f)}" alt="{esc(caps.get(f, nice_name(f)))}" loading="lazy"><span>{esc(caps.get(f, nice_name(f)))}</span></button>'
+            for f in p["_images"])
+        out.append(f'<section class="gallery-sec" id="gallery"><h2 class="sec-title reveal">Pictures</h2><div class="gallery">{figs}</div></section>')
+    if p["_videos"]:
+        vids = "".join(
+            f'<figure class="vid reveal"><video controls preload="none" playsinline {"poster=" + chr(34) + "videos/" + esc(po) + chr(34) if po else ""}>'
+            f'<source src="videos/{esc(v)}"></video><figcaption>{esc(caps.get(v, nice_name(v)))}</figcaption></figure>'
+            for v, po in p["_videos"])
+        out.append(f'<section class="gallery-sec" id="videos"><h2 class="sec-title reveal">Videos</h2><div class="videos">{vids}</div></section>')
+    if p.get("credits"):
+        out.append(f'<p class="credits muted small">{p["credits"]}</p>')
+    out.append("</div></div>")
+    # next / previous
+    idx = projects.index(p)
+    nxt, prv = projects[(idx + 1) % len(projects)], projects[idx - 1]
+    out.append(f'''<nav class="pn">
+<a class="pn-card reveal" href="../{prv["slug"]}/index.html"><small>Previous project</small><b>{esc(prv["title"])}</b></a>
+<a class="pn-card next reveal" href="../{nxt["slug"]}/index.html"><small>Next project</small><b>{esc(nxt["title"])}</b></a>
+</nav>
+<section class="cta reveal"><h2>Interested in this work?</h2><p class="muted">I am happy to explain the design in more detail or show it running.</p><div class="contact-btns">{contact_buttons(site)}</div></section>
+</main>''')
+    out.append(footer(site))
+    (PROJECTS / p["slug"] / "index.html").write_text("".join(out), encoding="utf-8")
+
+
+def build_home(projects, site):
+    rel = ""
+    out = [head(f'{site["name"]} · {site["title"]}', site["intro_short"], rel, site, site.get("og_image"), site["base_url"] + "/"),
+           topbar(site, rel)]
+    shows = [p for p in projects if p.get("featured") and p["_cover"]][:6]
+    slides = "".join(f'<a class="slide{" on" if i == 0 else ""}" href="projects/{p["slug"]}/index.html">{card_media(p, rel)}'
+                     f'<span class="slide-cap"><small>{esc(CATS[p["category"]][0])}</small><b>{esc(p["title"])}</b></span></a>'
+                     for i, p in enumerate(shows))
+    out.append(f'''<main class="home">
+<section class="hero">
+  <div class="hero-text reveal">
+    <p class="kicker"><span class="live-dot"></span>{esc(site.get("kicker", "Available for projects"))}</p>
+    <h1><span class="grad">{esc(site["name"])}</span></h1>
+    <p class="role">{esc(site["title"])} · {esc(site["subtitle"])}</p>
+    <p class="lead">{esc(site["intro"])}</p>
+    <div class="hero-btns"><a class="btn primary" href="#projects">See my projects {icon("arrow", 18)}</a><a class="btn" href="#contact">Contact me</a></div>
+    {stats_html(site.get("stats"), "stats big")}
+  </div>
+  <div class="showcase reveal" aria-label="Featured projects">{slides}<div class="dots">{"".join(f"<i{' class=on' if i == 0 else ''}></i>" for i in range(len(shows)))}</div></div>
+</section>
+''')
+    skills = "".join(f'<div class="skill reveal" style="--cat:{CATS[k][1]}">{icon(CAT_ICON[k], 28)}<h3>{esc(CATS[k][0])}</h3><p>{esc(site["skills"][k])}</p></div>'
+                     for k in CATS if k in site.get("skills", {}))
+    out.append(f'<section class="skills">{skills}</section>')
+    chips = '<button class="chip on" data-f="all">All <b>' + str(len(projects)) + '</b></button>' + "".join(
+        f'<button class="chip" data-f="{k}" style="--cat:{c}">{esc(l)} <b>{sum(1 for p in projects if p["category"] == k)}</b></button>'
+        for k, (l, c) in CATS.items() if any(p["category"] == k for p in projects))
+    cards = []
+    for p in projects:
+        label, col = CATS[p["category"]]
+        st = "".join(f'<span><b>{esc(s["value"])}</b> {esc(s["label"])}</span>' for s in (p.get("stats") or [])[:2])
+        tags = "".join(f"<i>{esc(t)}</i>" for t in (p.get("tech_tags") or [])[:4])
+        badge = f'<span class="badge">{esc(p["badge"])}</span>' if p.get("badge") else ""
+        cards.append(f'''<a class="card reveal" href="projects/{p["slug"]}/index.html" data-cat="{p["category"]}" style="--cat:{col}" data-text="{esc((p["title"] + " " + p["tagline"] + " " + " ".join(p.get("tech_tags", []))).lower())}">
+  <div class="card-media">{card_media(p, rel)}{badge}{('<span class="vbadge">' + icon("play", 12) + " video</span>") if p["_videos"] else ""}</div>
+  <div class="card-body"><span class="cat">{icon(CAT_ICON[p["category"]], 15)}{esc(label)}</span><h3>{esc(p["title"])}</h3><p>{esc(p["tagline"])}</p>
+  <div class="cstats">{st}</div><div class="tags">{tags}</div></div></a>''')
+    out.append(f'''<section class="projects" id="projects">
+  <div class="sec-head reveal"><h2>Projects</h2><p class="muted">Each project page answers seven questions: the problem, why I built it, what was hard, what I did, the technology, why it matters, and the result.</p></div>
+  <div class="filters reveal"><div class="chips-row">{chips}</div><input class="search" type="search" placeholder="Search projects, e.g. ESP32, YOLO, WhatsApp" aria-label="Search projects"></div>
+  <div class="grid">{"".join(cards)}</div>
+  <p class="empty muted center" hidden>No project matches that search.</p>
+</section>
+''')
+    steps = "".join(f'<li class="reveal" style="--i:{i}"><b>{esc(a)}</b><span>{esc(b)}</span></li>' for i, (a, b) in enumerate(site["process"]))
+    out.append(f'''<section class="about" id="about">
+  <div class="about-text reveal"><h2>About me</h2>{rich(site["about"])}</div>
+  <div class="process reveal"><h3 class="mini">How I work</h3><ol>{steps}</ol></div>
+</section>
+<section class="cta" id="contact"><h2 class="reveal">Let's talk</h2><p class="muted reveal">{esc(site["contact_text"])}</p><div class="contact-btns reveal">{contact_buttons(site)}</div></section>
+</main>''')
+    out.append(footer(site))
+    (ROOT / "index.html").write_text("".join(out), encoding="utf-8")
+
+
+def main():
+    site = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
+    projects = load_projects()
+    (ROOT / "assets" / "covers").mkdir(parents=True, exist_ok=True)
+    for p in projects:
+        if p["category"] not in CATS:
+            sys.exit(f'{p["slug"]}: unknown category {p["category"]}')
+        (ROOT / "assets" / "covers" / f'{p["slug"]}.svg').write_text(cover_svg(p), encoding="utf-8")
+        build_project(p, projects, site)
+    build_home(projects, site)
+    print(f"built {len(projects)} project pages + index.html")
+    for p in projects:
+        print(f'  {p["slug"]:28s} {len(p["_images"])} pictures, {len(p["_videos"])} videos')
+
+
+if __name__ == "__main__":
+    main()

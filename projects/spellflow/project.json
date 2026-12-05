@@ -1,0 +1,54 @@
+{
+  "order": 21,
+  "featured": false,
+  "category": "tools",
+  "title": "SpellFlow: Offline Spelling Assistant",
+  "short": "SpellFlow",
+  "tagline": "Checks each word as you type in any Windows app and shows a small coloured label under the word. Fully offline, about 28 MB.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "Layer 1 done",
+    "Role": "Design and development"
+  },
+  "stats": [
+    {
+      "value": "0.27 ms",
+      "label": "per word check"
+    },
+    {
+      "value": "~28 MB",
+      "label": "memory"
+    }
+  ],
+  "flow": [
+    "Keyboard (watch only)",
+    "Current word",
+    "Windows spell API",
+    "Find word on screen (UIA / MSAA / caret)",
+    "Label under the word"
+  ],
+  "problem": "English is my second language. I wanted spelling help in every app (chat, browser, code editor) without sending my typing to the cloud.",
+  "why": "Private, offline help that works everywhere.",
+  "challenge": [
+    "Finding the exact screen position of the word in very different apps (Notepad, Chrome, Electron editors).",
+    "Never blocking or changing keystrokes.",
+    "Using no extra packages, to stay tiny."
+  ],
+  "contribution": [
+    "Built layer 1 (word detection and label) with pure Windows APIs; the next layers (suggestions) are planned."
+  ],
+  "tech": "Windows accessibility APIs and low-level input handling.",
+  "tech_tags": [
+    "Python",
+    "ctypes",
+    "Windows Spell Checking API",
+    "UI Automation / MSAA",
+    "Layered windows"
+  ],
+  "value": [
+    "Private spelling help everywhere, at almost no memory cost."
+  ],
+  "result": [
+    "Layer 1 works end to end in Notepad; other apps are being confirmed."
+  ]
+}

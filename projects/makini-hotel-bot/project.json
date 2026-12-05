@@ -1,0 +1,72 @@
+{
+  "order": 11,
+  "featured": false,
+  "category": "agents",
+  "badge": "Client project",
+  "title": "Makini: Hotel Management WhatsApp Bot",
+  "short": "Makini Hotel Bot",
+  "tagline": "A WhatsApp AI assistant and web dashboard for a hotel: guest chats, guest profiles and staff control.",
+  "meta": {
+    "Period": "Nov 2026 – now",
+    "Status": "Steps 1–3 done · public domain",
+    "Role": "Full stack, deployment"
+  },
+  "stats": [
+    {
+      "value": "3",
+      "label": "build steps delivered"
+    },
+    {
+      "value": "1",
+      "label": "public domain with secure login"
+    }
+  ],
+  "flow": [
+    "Guest WhatsApp message",
+    "AI assistant (can be switched off per chat)",
+    "Guest profile updated",
+    "Staff dashboard"
+  ],
+  "problem": "A hotel wanted guest questions on WhatsApp answered quickly and every guest's details kept in one place for staff.",
+  "why": "Hotels get the same questions again and again. A good assistant improves guest experience and frees reception staff.",
+  "challenge": [
+    "Using the hotel's existing WhatsApp Business number with the AI at the same time (coexistence).",
+    "Guest photos and profiles must stay private, behind a login.",
+    "Building step by step with the client, each step on its own reviewed branch."
+  ],
+  "contribution": [
+    "Built the login page, the WhatsApp AI bot and the home + guest profile pages.",
+    "Deployed it on the server with a public domain through a new Cloudflare tunnel.",
+    "Followed a branch-per-update GitHub workflow with pull requests for review."
+  ],
+  "tech": "AI chat integration, web app development, secure deployment.",
+  "tech_tags": [
+    "Python",
+    "Claude models",
+    "WhatsApp (Kapso)",
+    "SQLite",
+    "HTML/JS",
+    "pm2",
+    "Cloudflare Tunnel"
+  ],
+  "chat": {
+    "name": "Makini Hotel",
+    "sub": "AI assistant",
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Hello, what time is check-in?"
+      },
+      {
+        "from": "bot",
+        "text": "Welcome! Check-in is from 2 pm. Would you like me to note an early arrival for you?"
+      }
+    ]
+  },
+  "value": [
+    "Guests get answers instantly; staff see every guest's history in one place."
+  ],
+  "result": [
+    "Login, WhatsApp AI bot and guest profiles are live on a public domain. More steps follow with the client."
+  ]
+}

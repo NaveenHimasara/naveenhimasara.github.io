@@ -1,0 +1,74 @@
+{
+  "order": 6,
+  "featured": true,
+  "category": "robotics",
+  "title": "Stereo Depth Vision for the Robot",
+  "short": "Stereo Depth Vision",
+  "tagline": "Proving a 2-camera depth sensor in simulation before buying it: 3D points, a LiDAR-style map and a whole-room map built while driving.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "Proven in simulation",
+    "Role": "Vision pipeline and test rig"
+  },
+  "stats": [
+    {
+      "value": "2.7%",
+      "label": "median depth error"
+    },
+    {
+      "value": "15–19",
+      "label": "frames per second, live"
+    },
+    {
+      "value": "40 mm",
+      "label": "camera baseline"
+    }
+  ],
+  "flow": [
+    "Left + right camera",
+    "Stereo matching (SGBM)",
+    "Depth image",
+    "3D points",
+    "Top-down LiDAR-style map",
+    "Walk / obstacle / drop zones"
+  ],
+  "problem": "The robot needs to see the free path, obstacles and drops in front of it. A LiDAR is expensive. Could two cheap cameras 40 mm apart give good enough depth, and how far can they see? I wanted the answer before buying a matched camera pair.",
+  "why": "Buying hardware first and finding out later that it cannot do the job wastes money and time. A realistic simulation answers the question for free and shows exactly what to expect.",
+  "challenge": [
+    "Doing <b>real stereo matching</b> on rendered left/right images, not reading the simulator's hidden depth, so the result is honest.",
+    "A short 40 mm baseline means depth gets noisy with distance, so I measured where the depth is still reliable (under ~2.6 m).",
+    "Turning depth into robot-frame points and then into a top-down map with walkable, obstacle and drop areas.",
+    "Keeping it fast enough to drive live (15–19 FPS)."
+  ],
+  "contribution": [
+    "Modelled the camera mount from my CAD drawing (40 mm baseline, ~62° field of view).",
+    "Built the render → disparity → depth → point cloud → map pipeline and checked every step against the true depth.",
+    "Made an interactive tool: drive the stereo head around furnished rooms, stairs and clutter, and watch the live scan and the overall room map grow.",
+    "Built camera-only path following in simulation: the robot is steered only by what its camera sees."
+  ],
+  "tech": "Computer vision geometry (stereo matching, triangulation), point clouds, occupancy maps and real-time rendering.",
+  "tech_tags": [
+    "Python",
+    "OpenCV (SGBM)",
+    "MuJoCo rendering",
+    "NumPy",
+    "Point clouds",
+    "Occupancy mapping"
+  ],
+  "value": [
+    "Shows the exact accuracy and range of a camera pair before any money is spent.",
+    "Gives the robot a cheap alternative to LiDAR for obstacle and drop detection."
+  ],
+  "result": [
+    "<b>2.7% median depth error</b>; a shoebox measured at 0.71 m vs 0.72 m true distance.",
+    "Live 15–19 FPS, with a robot-centred live scan and a whole-room map built while driving."
+  ],
+  "cover": "01-live-stereo-map.png",
+  "captions": {
+    "01-live-stereo-map.png": "Live view: left camera, depth, walk/obstacle zones and maps",
+    "02-real-vs-map.png": "Real room (left) vs the map stereo vision built (right)",
+    "03-3d-points.png": "3D point model from stereo depth",
+    "04-floor-map.png": "Floor map from a simulated walk",
+    "vision_walk.mp4": "Camera-only steering along a path (simulation)"
+  }
+}

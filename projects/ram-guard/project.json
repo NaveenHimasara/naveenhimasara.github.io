@@ -1,0 +1,52 @@
+{
+  "order": 19,
+  "featured": false,
+  "category": "tools",
+  "title": "RAM Guard: Smart Memory Helper for Windows",
+  "short": "RAM Guard",
+  "tagline": "Shows which background apps use the most memory when RAM passes 80%, and fully closes apps I installed once I close their window.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "In daily use",
+    "Role": "Design and development"
+  },
+  "stats": [
+    {
+      "value": "~20 MB",
+      "label": "own memory use"
+    },
+    {
+      "value": "80%",
+      "label": "alert level"
+    }
+  ],
+  "flow": [
+    "Watch memory",
+    "Classify apps (system / vendor / user)",
+    "Panel at 80%",
+    "Auto-close hidden user apps"
+  ],
+  "problem": "Many apps keep running in the background after their window is closed and fill the laptop's 16 GB RAM, which slows AI training.",
+  "why": "More free RAM means faster training and fewer crashes, without killing important system processes.",
+  "challenge": [
+    "Never touching Windows, drivers or vendor tools automatically: only apps I installed.",
+    "Grouping child processes under their main app.",
+    "Staying tiny itself (~20 MB, ~1% of one core)."
+  ],
+  "contribution": [
+    "Built the whole tool with rules for system, protected, vendor and user apps, a small window and a top-right panel."
+  ],
+  "tech": "Windows process management and safe automation.",
+  "tech_tags": [
+    "Python",
+    "psutil",
+    "tkinter",
+    "Win32 (ctypes)"
+  ],
+  "value": [
+    "Keeps the laptop responsive during heavy work."
+  ],
+  "result": [
+    "Runs at start-up every day."
+  ]
+}

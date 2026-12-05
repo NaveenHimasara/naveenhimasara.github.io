@@ -1,0 +1,74 @@
+{
+  "order": 8,
+  "featured": false,
+  "category": "vision",
+  "badge": "Customer project",
+  "title": "AlphaVision CFU: Bacteria Colony Counter",
+  "short": "CFU Colony Counter",
+  "tagline": "Counts bacteria colonies on a petri-dish photo and calculates CFU/mL or CFU/g for food-industry testing.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "v2 working · phase 2 planned",
+    "Role": "Data, model, maths, app"
+  },
+  "stats": [
+    {
+      "value": "1.4%",
+      "label": "median count error"
+    },
+    {
+      "value": "86%",
+      "label": "plates within 10%"
+    },
+    {
+      "value": "65",
+      "label": "unseen real test plates"
+    }
+  ],
+  "flow": [
+    "Plate photo",
+    "Find the dish",
+    "Tiles + AI detector",
+    "Count + uncertain marks",
+    "CFU maths (ISO 7218)",
+    "Report"
+  ],
+  "problem": "Food labs count bacteria colonies by eye, which is slow and varies between people. The customer wanted to upload a plate photo and get the colony count and CFU result, with the plating method and dish size selectable.",
+  "why": "Counting hundreds of colonies by hand is tiring and error-prone. An automatic count with clear uncertainty marks speeds up the lab and makes results repeatable.",
+  "challenge": [
+    "No customer photos yet, so I used a public dataset with a commercial-friendly licence (CC BY 4.0) and avoided one that is non-commercial only.",
+    "Clear agar plates with small glassy colonies were missing from public data, so I generated realistic <b>synthetic plates</b>.",
+    "Large plates need tiling without double-counting at tile edges.",
+    "Correct lab maths: countable ranges, Poisson 95% range and the ISO 7218 weighted mean."
+  ],
+  "contribution": [
+    "Built the synthetic plate generator and the data preparation (per-species test split never used for training).",
+    "Trained and fine-tuned the YOLO11s detector, then chose the confidence settings on a validation sweep.",
+    "Wrote the CFU maths and warnings (tilted plate, dish not fully in photo, too many to count).",
+    "Built the desktop app with click-to-correct marks and saved reports."
+  ],
+  "tech": "Object detection, synthetic data, tiled inference and microbiology calculation standards.",
+  "tech_tags": [
+    "YOLO11s",
+    "PyTorch",
+    "OpenCV",
+    "Synthetic data",
+    "PySide6",
+    "ISO 7218 / APHA rules"
+  ],
+  "value": [
+    "Repeatable counts in seconds, with the uncertain colonies highlighted for a person to check.",
+    "Licence-aware data choices make it safe to sell."
+  ],
+  "result": [
+    "On 65 unseen real photos: median error <b>1.4%</b>, 86% within 10%, 98% within normal counting statistics.",
+    "Phase 2 (time-lapse growth and death tracking) is planned."
+  ],
+  "cover": "01-app-count.png",
+  "captions": {
+    "01-app-count.png": "App counting 124 colonies (true count 130); orange = uncertain",
+    "02-550-colonies.jpg": "Dense plate: 552 counted vs 550 true",
+    "03-289-colonies.jpg": "289 true vs 294 counted"
+  },
+  "credits": "Plate photos from Makrai et al. 2023, Scientific Data (CC BY 4.0)."
+}

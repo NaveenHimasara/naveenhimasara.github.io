@@ -1,0 +1,98 @@
+{
+  "order": 1,
+  "featured": true,
+  "category": "robotics",
+  "badge": "Flagship",
+  "title": "Bipedal Humanoid Robot",
+  "short": "Humanoid Robot",
+  "tagline": "A 12-servo walking robot, designed in SolidWorks, trained in a real-world physics simulation, and now balancing on real hardware.",
+  "meta": {
+    "Period": "Oct 2026 – now",
+    "Status": "Real body built · balance tests",
+    "Role": "Design, simulation, control, firmware"
+  },
+  "stats": [
+    {
+      "value": "12",
+      "label": "servo joints"
+    },
+    {
+      "value": "31/31",
+      "label": "one-leg balance levels passed in sim"
+    },
+    {
+      "value": "7",
+      "label": "hard one-leg poses held"
+    },
+    {
+      "value": "20°/s",
+      "label": "safety speed cap on real robot"
+    }
+  ],
+  "flow": [
+    "SolidWorks body",
+    "URDF export",
+    "MuJoCo physics",
+    "Real servo + IMU models",
+    "Training ladders",
+    "Phone app + ESP32 firmware",
+    "Real robot"
+  ],
+  "problem": "Build a low-cost two-legged robot that can stand, balance on one leg, walk and step over small obstacles, using cheap hobby servos instead of expensive robot actuators. I also wanted to prove each skill in simulation first, so the real robot is not broken while learning.",
+  "why": "A humanoid is the hardest test of mechatronics. It needs mechanical design, electronics, sensing, control and software all working together. Hobby servos are cheap but weak and have no feedback, so the robot only works if the control is clever. That is exactly the skill I wanted to build.",
+  "challenge": [
+    "<b>Weak, feedback-less servos.</b> MG996R and DS3218 servos have dead bands, limited speed and no position feedback, so the controller must plan within their real limits.",
+    "<b>The simulator lied at first.</b> The CAD export had the servos as solid steel (robot 4.3 kg instead of ~2 kg) and a centre of mass outside the body. I found and fixed these exporter bugs.",
+    "<b>Sensor truth.</b> Android's built-in tilt fusion reads a weight shift as a tilt, which makes the robot fall. The phone app now does its own gyro and accelerometer fusion.",
+    "<b>Electronics effects.</b> The PCA9685 servo driver moves in 0.44–0.66° steps, which causes real shaking. I modelled it from the datasheet instead of adding fake noise.",
+    "<b>Physics limits.</b> An energy calculation showed the first body could never stand up by itself (0.07 J available vs ~4 J needed). That changed the next design."
+  ],
+  "contribution": [
+    "Designed the full robot body in SolidWorks (two versions) and chose the servos, battery and electronics layout.",
+    "Built the simulation pipeline: SolidWorks → URDF → MuJoCo, with mass and joint fixes.",
+    "Wrote a <b>real-world simulation layer</b> that models the servos, PWM driver, Wi-Fi delay and phone IMU from their datasheets, with no made-up effects.",
+    "Designed training ladders (balance levels, hard poses, walking steps) and ran unattended training with automatic checks.",
+    "Wrote the ESP32 (XIAO) servo firmware with UDP control, a 200 ms watchdog and a latched emergency stop, plus an Android \"robot brain\" app.",
+    "Built a live animator tool: change a joint value, press PUSH, and the real robot moves at a safe speed after a simulation safety check."
+  ],
+  "tech": "Mechanical design, rigid-body physics, control and optimisation, embedded C++, Android and networking, all in one system.",
+  "tech_tags": [
+    "SolidWorks",
+    "URDF",
+    "MuJoCo",
+    "Python",
+    "NumPy",
+    "CEM optimisation",
+    "ESP32-S3 / XIAO",
+    "PCA9685",
+    "PlatformIO C++",
+    "Android (Kotlin, Compose)",
+    "UDP over Wi-Fi",
+    "IMU sensor fusion"
+  ],
+  "value": [
+    "The simulation follows real hardware limits, so results learned in the simulator carry over to the real robot.",
+    "Safety is designed in from the start: speed caps, emergency stop on button, Space and Enter, watchdog hold, limp-on-boot after an emergency.",
+    "The same method works for any servo-driven robot: arms, legged robots, animatronics."
+  ],
+  "result": [
+    "Final body passed <b>all 31 one-leg balance levels</b> in the real-world simulation and holds 7 hard one-leg poses (plus mirrors).",
+    "Slow walking passed levels W1–W6 (4 steps of 6 cm) in simulation; the earlier body stepped over 15 mm obstacles.",
+    "The real robot is assembled. First balance tests run at a 20°/s speed cap with emergency stop. Real walking is the next step."
+  ],
+  "cover": "01-hard-pose-one-leg.png",
+  "captions": {
+    "01-hard-pose-one-leg.png": "Hard pose 1: standing on one leg (simulation)",
+    "02-body-views.png": "Final body: front, side and 3/4 views",
+    "03-all-joints.png": "Every joint tested one by one",
+    "04-hard-pose-4.png": "Hard pose 4",
+    "05-obstacle-tests.png": "Obstacle course: stairs, strips and bumps",
+    "06-night-training-report.png": "Overnight training report (old body)",
+    "07-floor-map-3d.png": "Floor height map built from the hip laser while walking",
+    "pose_hard_pose_1.mp4": "Hard pose 1: learned one-leg balance",
+    "ladder_level7.mp4": "Balance ladder level 7: knee out to the side",
+    "walk_W6.mp4": "Walk level W6: 4 steps of 6 cm",
+    "ability_now.mp4": "First body: stairs, strips and bumps",
+    "joined_15mm.mp4": "First body: walking over 15 mm strips"
+  }
+}

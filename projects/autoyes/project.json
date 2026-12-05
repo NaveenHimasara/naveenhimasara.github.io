@@ -1,0 +1,52 @@
+{
+  "order": 20,
+  "featured": false,
+  "category": "tools",
+  "title": "AutoYes: Lightweight Screen Automation",
+  "short": "AutoYes",
+  "tagline": "Watches the screen and clicks one specific confirmation button when it appears, using template matching in only ~32 MB of memory.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "Complete",
+    "Role": "Design and development"
+  },
+  "stats": [
+    {
+      "value": "~32 MB",
+      "label": "memory (vs ~640 MB before tuning)"
+    },
+    {
+      "value": "2×",
+      "label": "matching scans before any click"
+    }
+  ],
+  "flow": [
+    "Capture screen (GDI)",
+    "Find the blue bar",
+    "Match the text template",
+    "2 matches in a row",
+    "Click + restore mouse"
+  ],
+  "problem": "Long unattended jobs stopped and waited for one routine confirmation click.",
+  "why": "A tiny, safe automation saves hours of waiting, without heavy AI models.",
+  "challenge": [
+    "Must click only the exact button, never other dialogs: template score 0.80 pass mark (real ~1.0, other buttons ≤0.48).",
+    "Works at 80–150% display scale on 4 monitors.",
+    "Cutting memory from ~640 MB to ~32 MB by limiting math-library threads."
+  ],
+  "contribution": [
+    "Built the detection, the safety rules (2 matching scans, 3 s wait, restore mouse) and the app icon."
+  ],
+  "tech": "Image template matching and Windows automation.",
+  "tech_tags": [
+    "Python",
+    "NumPy",
+    "Win32 GDI (ctypes)"
+  ],
+  "value": [
+    "Shows that a simple, well-tuned method can beat a heavy AI model for a narrow job."
+  ],
+  "result": [
+    "Works reliably across monitors and scales with very low memory."
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "order": 2,
+  "featured": true,
+  "category": "agents",
+  "badge": "Flagship",
+  "title": "FIDES: Personal AI Companion",
+  "short": "FIDES AI Companion",
+  "tagline": "A voice AI assistant that knows me, talks naturally, controls my laptop, sees through cameras when asked, and runs 24/7 on a Raspberry Pi.",
+  "meta": {
+    "Period": "Oct 2026 – now",
+    "Status": "In daily use",
+    "Role": "Architecture, voice, tools, apps"
+  },
+  "stats": [
+    {
+      "value": "1.2 s",
+      "label": "to first spoken words (was 4 s)"
+    },
+    {
+      "value": "~300",
+      "label": "new tokens per reply (was 17,000)"
+    },
+    {
+      "value": "24/7",
+      "label": "core running on a Raspberry Pi"
+    }
+  ],
+  "flow": [
+    "Wake word / hotkey / phone app",
+    "Speech to text (Whisper)",
+    "AI brain + tools",
+    "Actions: apps, camera, reminders",
+    "Natural voice (Kokoro)"
+  ],
+  "problem": "Normal voice assistants are generic: they forget you, cannot use your own computer and devices, and the good ones need paid APIs. I wanted a personal assistant that remembers me, speaks naturally, can act on my laptop and home devices, and works on a fixed budget.",
+  "why": "An assistant is only useful if it is fast, knows your context and can actually do things. Building it myself lets me control privacy, cost and exactly what it is allowed to do.",
+  "challenge": [
+    "<b>Speed</b>: first words took ~4 s. Keeping a warm AI session and streaming sentence by sentence cut it to 1.2–1.8 s.",
+    "<b>Cost</b>: each reply re-sent ~17,000 tokens. Now only the changes are sent (~300 tokens).",
+    "<b>Memory limits</b> on a 4 GB GPU laptop: speech recognition loads only when RAM and VRAM allow, with automatic fallbacks.",
+    "<b>Splitting the system</b>: the brain runs 24/7 on a Raspberry Pi, while voice, hearing and cameras stay on the laptop.",
+    "<b>Security</b>: token-protected local API, phone app login with HMAC + Android Keystore + biometric unlock."
+  ],
+  "contribution": [
+    "Designed the whole architecture: background service, tool server (MCP), desktop window, Pi core / laptop body split.",
+    "Built hearing (Whisper turbo on GPU, voice activity detection, custom wake word, hold-Alt push-to-talk) and offline voice (Kokoro TTS).",
+    "Built tools: open and close apps (only when I ask), reminders, Telegram, camera look on demand, and a pan/tilt gimbal camera on ESP32 + MQTT.",
+    "Built Quick Mode (Win+Shift+F, no window) and an Android chat app.",
+    "Wrote a 37-check regression test suite so updates do not break her."
+  ],
+  "tech": "Large-language-model agents with tools, real-time speech, embedded devices and secure distributed services.",
+  "tech_tags": [
+    "Python",
+    "Claude (Claude Code) + MCP tools",
+    "faster-whisper",
+    "Silero VAD",
+    "Kokoro TTS (ONNX)",
+    "InsightFace",
+    "PySide6",
+    "Raspberry Pi",
+    "Tailscale",
+    "ESP32 + MQTT",
+    "Android (Kotlin)",
+    "systemd"
+  ],
+  "value": [
+    "A private assistant that fits my real life and devices, at no extra running cost beyond a normal subscription.",
+    "The camera is a tool used only when needed (~3,100 tokens per look), not a costly always-on stream."
+  ],
+  "result": [
+    "In daily use. First words in ~1.2–1.8 s, with 24/7 reminders and messages from the Pi.",
+    "Gimbal camera scan finds an object with one AI call and centres it within 1°.",
+    "Desktop window, Quick Mode, Telegram and an Android app all talk to the same assistant."
+  ],
+  "cover": "01-fides.jpg",
+  "captions": {
+    "01-fides.jpg": "FIDES character art used in the app",
+    "02-happy.jpg": "One of her emotion expressions",
+    "03-listening.jpg": "Listening state",
+    "04-orb.png": "Animated FIDES orb (phone lock screen)",
+    "FIDES_orb_calm.mp4": "FIDES orb animation"
+  }
+}

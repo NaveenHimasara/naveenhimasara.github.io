@@ -1,0 +1,54 @@
+{
+  "order": 18,
+  "featured": false,
+  "category": "tools",
+  "title": "Device Link: Secure Battery Sharing Between Devices",
+  "short": "Device Link",
+  "tagline": "My laptop and two phones share their battery levels every minute through my Pi, encrypted end to end, with an Android widget.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "Running",
+    "Role": "Protocol, server, Android app"
+  },
+  "stats": [
+    {
+      "value": "28",
+      "label": "protocol security checks"
+    },
+    {
+      "value": "AES-GCM",
+      "label": "encryption"
+    }
+  ],
+  "flow": [
+    "Device",
+    "Signed + encrypted sync",
+    "Pi server",
+    "Other devices' status back",
+    "Widget / laptop badge"
+  ],
+  "problem": "I wanted to see the battery of my phones and laptop from any of them, including a phone that cannot run Tailscale.",
+  "why": "A small but real secure-communication project: pairing, signing and encryption done properly.",
+  "challenge": [
+    "One phone has no VPN, so a minimal public door was needed that accepts only two request types.",
+    "Pairing codes: 12 characters, 10 minutes, single use, 5 tries.",
+    "Replay protection: HMAC signature over time, nonce and body hash, ±90 s window."
+  ],
+  "contribution": [
+    "Designed the protocol and built the Pi server, the Android app with home-screen widget, and the laptop badge."
+  ],
+  "tech": "Applied cryptography, Android development, secure server design.",
+  "tech_tags": [
+    "Python",
+    "AES-GCM + HMAC",
+    "Android (Kotlin)",
+    "Tailscale Funnel",
+    "systemd"
+  ],
+  "value": [
+    "A clean example of secure device pairing and messaging."
+  ],
+  "result": [
+    "All three devices paired and syncing; the server keeps only the latest status."
+  ]
+}

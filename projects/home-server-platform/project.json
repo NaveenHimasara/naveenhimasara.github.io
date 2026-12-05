@@ -1,0 +1,63 @@
+{
+  "order": 15,
+  "featured": false,
+  "category": "tools",
+  "title": "Secure Home Server Platform",
+  "short": "Home Servers",
+  "tagline": "A Raspberry Pi, an Orange Pi and a Fedora server, reachable from anywhere but closed to the internet, running all my services.",
+  "meta": {
+    "Period": "Oct 2026 – now",
+    "Status": "Running",
+    "Role": "Linux admin, security, services"
+  },
+  "stats": [
+    {
+      "value": "3",
+      "label": "Linux servers"
+    },
+    {
+      "value": "0",
+      "label": "open public ports on the Pis"
+    },
+    {
+      "value": "10+",
+      "label": "services"
+    }
+  ],
+  "flow": [
+    "Devices on Tailscale",
+    "Hardened Linux",
+    "systemd services",
+    "Private web portals",
+    "Public only via tunnels"
+  ],
+  "problem": "My projects (AI assistant core, bots, counters, trackers) need to run 24/7 and be reachable from my phone anywhere, without exposing my home network.",
+  "why": "Self-hosting is free and private, but only if it is secure.",
+  "challenge": [
+    "Password login and root login off, firewall deny-by-default, automatic security updates.",
+    "Each service runs as its own user with its own settings file (mode 600).",
+    "A weak power supply caused a reboot; found through under-voltage logs."
+  ],
+  "contribution": [
+    "Set up and hardened a Raspberry Pi 4, an Orange Pi 5 Pro and a Fedora server laptop.",
+    "Built private portal pages showing health, services, battery, network and temperatures.",
+    "Deployed services with systemd and pm2, with backups and watchdogs."
+  ],
+  "tech": "Linux administration, network security, service deployment.",
+  "tech_tags": [
+    "Raspberry Pi OS",
+    "Orange Pi",
+    "Fedora",
+    "Tailscale",
+    "ufw",
+    "systemd",
+    "pm2",
+    "Cloudflare Tunnel"
+  ],
+  "value": [
+    "24/7 services at almost zero cost, private by default."
+  ],
+  "result": [
+    "All my services run on these servers: FIDES core, bots, counters, Money, Stock Watch, Device Link and the gimbal camera page."
+  ]
+}

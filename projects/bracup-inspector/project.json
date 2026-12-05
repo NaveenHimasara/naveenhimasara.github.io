@@ -1,0 +1,73 @@
+{
+  "order": 7,
+  "featured": true,
+  "category": "vision",
+  "badge": "Customer project",
+  "title": "BraCup Inspector: Defect Detection",
+  "short": "BraCup Inspector",
+  "tagline": "Finds small specks, holes and stains on heat-moulded bra cups from ordinary phone photos, for a garment manufacturer.",
+  "meta": {
+    "Period": "Oct – Nov 2026",
+    "Status": "Delivered · improving",
+    "Role": "Backend, AI model, web app"
+  },
+  "stats": [
+    {
+      "value": "22/25",
+      "label": "defective photos caught (rules: 15/25)"
+    },
+    {
+      "value": "0.84",
+      "label": "AUC on new photos (rules: 0.71)"
+    },
+    {
+      "value": "737",
+      "label": "real photos used, no hand-labelling of all"
+    }
+  ],
+  "flow": [
+    "Phone photo",
+    "Find the cup (U²-Net)",
+    "Spot detector",
+    "CNN verifier",
+    "PASS / FAIL + marked defects"
+  ],
+  "problem": "A garment manufacturer needed to find small defects (dark specks, holes, contamination, rim stains) on heat-moulded bra cups. Their rules: only phone photos (no changes to the production line), fast enough to use, and only free tools that are safe for commercial use.",
+  "why": "Small defects are easy for a tired human to miss and expensive when a customer finds them. A tool that marks suspect spots lets inspectors focus on the cups that matter.",
+  "challenge": [
+    "<b>No good-cup photos for a long time</b>: 737 rejected photos and zero good ones, with no labels.",
+    "Cups come in many colours (red, yellow, blue, purple, black), with printed lettering and cut edges that look like defects.",
+    "Skin, watches and glare in the photos had to be removed from the cup area.",
+    "Licence rule: no AGPL tools (so no YOLO). Labelling 600+ photos by hand was too slow."
+  ],
+  "contribution": [
+    "Built a noise-normalised spot detector plus a RandomForest verifier trained from labels made in the app.",
+    "Built a <b>self-training</b> PyTorch CNN (ResNet18) that learns from the unlabelled photos, with a \"two judges must agree\" rule so it does not drift.",
+    "Hand-labelled a separate test set of 32 new photos that is never trained on, to measure honestly.",
+    "Built the FastAPI backend and web app: inspect, dataset and labels, train and evaluate, settings."
+  ],
+  "tech": "Classical image processing combined with deep learning, self-training on unlabelled data, and licence-aware tool choice.",
+  "tech_tags": [
+    "Python",
+    "OpenCV",
+    "PyTorch (ResNet18)",
+    "ONNX",
+    "U²-Net (Apache-2.0)",
+    "scikit-learn",
+    "FastAPI",
+    "JavaScript"
+  ],
+  "value": [
+    "Works with the customer's existing phones, with no change to the line.",
+    "Uses only free tools with commercial-safe licences."
+  ],
+  "result": [
+    "On new photos: the CNN catches <b>22 of 25</b> defective photos vs 15 for the rules alone (AUC 0.84 vs 0.71).",
+    "About 0.75 s per 12 MP photo on a laptop CPU.",
+    "Good-cup photos arrived later; false rejects on good cups already dropped from 30 to 22 of 46, and work continues."
+  ],
+  "cover": "01-inspect.png",
+  "captions": {
+    "01-inspect.png": "Inspect screen: cup outline, 4 marked defects and a FAIL verdict"
+  }
+}

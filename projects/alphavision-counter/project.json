@@ -1,0 +1,74 @@
+{
+  "order": 5,
+  "featured": true,
+  "category": "vision",
+  "title": "AlphaVision Parts Counter",
+  "short": "AlphaVision Counter",
+  "tagline": "Counts screws and nuts in a pile in 0.05 s. It started with precise classical measurement and ended as a trained AI on an Orange Pi.",
+  "meta": {
+    "Period": "Oct – Nov 2026",
+    "Status": "Deployed on Orange Pi",
+    "Role": "Vision, AI training, apps, deployment"
+  },
+  "stats": [
+    {
+      "value": "5/5",
+      "label": "real piles counted exactly"
+    },
+    {
+      "value": "0.05 s",
+      "label": "per photo"
+    },
+    {
+      "value": "0.31 mm",
+      "label": "max size error (measurement version)"
+    }
+  ],
+  "flow": [
+    "LED light bed",
+    "Camera photo",
+    "AI segmentation (whole parts)",
+    "Remove duplicate outlines",
+    "Count per part type"
+  ],
+  "problem": "Counting small parts (M2 nuts, M3 screws) by hand for packing is slow and error-prone. Parts touch, overlap and pile up, and different sizes must be told apart.",
+  "why": "Fast, exact counting saves time in stores and production. The project also taught when classical vision is enough and when a learned model is needed.",
+  "challenge": [
+    "<b>Dense piles</b>: a pixel method cannot tell a real crossing from an extra copy. No single overlap rule worked for all photos.",
+    "Gaps between packed nuts looked like holes and created fake parts (344 packed nuts were miscounted as 373 at first).",
+    "Camera auto white balance and reflections changed the image between scans.",
+    "There were no labelled training images."
+  ],
+  "contribution": [
+    "Built a <b>measurement counter</b> first: calibrated millimetre fingerprints, 0.31 mm max error, ~40 ms per 10 parts.",
+    "Built a library-free counter on an LED backlight bed (no shadows) for bulk nuts.",
+    "Then trained an instance-segmentation model on <b>synthetic piles made from real cut-out parts</b>, so no hand labelling was needed.",
+    "Built two apps: <b>AlphaVision Trainer</b> (teach a new part in 4 steps) and <b>AlphaVision Counter</b>, and deployed the counter on an Orange Pi 5 Pro with ONNX."
+  ],
+  "tech": "Classical measurement vision, synthetic data generation, instance segmentation, edge deployment.",
+  "tech_tags": [
+    "OpenCV",
+    "YOLO11n-seg",
+    "PyTorch + CUDA",
+    "ONNX",
+    "PySide6",
+    "Orange Pi 5 Pro",
+    "Synthetic data"
+  ],
+  "value": [
+    "A new part can be taught from a few photos, with no labelling.",
+    "Runs on a small edge computer next to the work bench."
+  ],
+  "result": [
+    "AI model: <b>5 of 5 real piles counted exactly</b> (up to 25 screws), ~0.05 s per photo, stable over a wide range of settings.",
+    "Measurement version: all parts found, identical counts over repeated frames, 0.31 mm max error.",
+    "Counter deployed on the Orange Pi; the Trainer stays on the laptop and shares models over the network."
+  ],
+  "cover": "01-25-screws.jpg",
+  "captions": {
+    "01-25-screws.jpg": "25 screws in a pile, counted exactly (25 by eye)",
+    "02-synthetic-piles.jpg": "Synthetic training piles made from real parts",
+    "03-cut-out-parts.jpg": "Real parts cut out automatically for training",
+    "04-boot-screen.png": "AlphaVision start screen on the Orange Pi"
+  }
+}

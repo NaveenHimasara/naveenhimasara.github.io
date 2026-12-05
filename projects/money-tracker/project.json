@@ -1,0 +1,60 @@
+{
+  "order": 16,
+  "featured": false,
+  "category": "tools",
+  "title": "Money: Private Project & Payment Tracker",
+  "short": "Money Tracker",
+  "tagline": "My private web app to track every project's promised price, every payment and what is still owed. (Screenshot uses demo data.)",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "In daily use",
+    "Role": "Full stack"
+  },
+  "stats": [
+    {
+      "value": "60",
+      "label": "daily backups kept"
+    },
+    {
+      "value": "1",
+      "label": "allowed user (me)"
+    }
+  ],
+  "flow": [
+    "Projects + prices",
+    "Payments",
+    "Price-change history",
+    "Charts + overdue flags",
+    "PDF statements"
+  ],
+  "problem": "With many client projects, it is easy to forget the agreed price or whether a client has paid in full.",
+  "why": "Clear records protect both me and my clients.",
+  "challenge": [
+    "Money stored as whole cents to avoid rounding errors.",
+    "Owner-only access through Tailscale identity; cross-site requests blocked.",
+    "A smooth, animated, phone-friendly design without any external libraries."
+  ],
+  "contribution": [
+    "Built the backend (Python standard library + SQLite) and the full front end.",
+    "Added price-change history with reasons, overdue flags, 12-month charts, CSV/JSON export and PDF payment statements."
+  ],
+  "tech": "Web app development, data integrity, security.",
+  "tech_tags": [
+    "Python",
+    "SQLite",
+    "Vanilla JavaScript",
+    "CSS animations",
+    "Raspberry Pi",
+    "Tailscale"
+  ],
+  "value": [
+    "Never lose track of a payment."
+  ],
+  "result": [
+    "In daily use on my Raspberry Pi. The screenshot below uses invented demo projects, not real values."
+  ],
+  "cover": "01-dashboard-demo.png",
+  "captions": {
+    "01-dashboard-demo.png": "Dashboard (demo data only)"
+  }
+}

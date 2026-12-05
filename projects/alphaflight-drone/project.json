@@ -1,0 +1,74 @@
+{
+  "order": 4,
+  "featured": true,
+  "category": "embedded",
+  "title": "AlphaFlight: ESP32 Drone Flight Controller",
+  "short": "AlphaFlight Drone",
+  "tagline": "My own drone flight controller: 1 kHz stabilisation loop, autotune, phone control over Wi-Fi, wireless firmware updates and a custom PCB.",
+  "meta": {
+    "Period": "Oct 2026 – now",
+    "Status": "v3.1 · tuning and flight tests",
+    "Role": "Firmware, control, web app, PCB"
+  },
+  "stats": [
+    {
+      "value": "1 kHz",
+      "label": "PID control loop"
+    },
+    {
+      "value": "6",
+      "label": "app tabs: fly, motor, self-fly, live, setup, tune"
+    },
+    {
+      "value": "OTA",
+      "label": "wireless firmware upload"
+    }
+  ],
+  "flow": [
+    "IMU (gyro + accel)",
+    "Attitude estimate",
+    "PID at 1 kHz",
+    "Motor mixer",
+    "4 motors",
+    "Phone web app (WebSocket)"
+  ],
+  "problem": "Commercial flight controllers are a black box. I wanted to build the full flight stack myself on an ESP32: sensing, stabilisation, motor mixing and a phone app to fly and tune it, without a separate radio controller.",
+  "why": "A drone is a fast, unstable system: if the control is wrong it falls in under a second. Building it from scratch teaches real-time control, sensor noise handling and safety design in a way that a ready-made board never does.",
+  "challenge": [
+    "<b>Gyro noise</b> made the yaw reading drift at high motor power, even when the drone was not turning.",
+    "<b>Battery sag</b>: voltage dropped from 4.08 V to 2.8 V at only ~20% motor power, which pointed to a weak battery or connector.",
+    "<b>Motor order and \"front\" must match</b> between the setup wizard and the mixer, or corrections go to the wrong motors. I added props-off physical checks.",
+    "Mixer rule: throttle is only the average, and any one motor may go up to 100% when balance needs it."
+  ],
+  "contribution": [
+    "Wrote the flight firmware (PlatformIO, C++) with a 1 kHz PID loop, autotune and fixed-level self-fly modes (RUN, LIFTED, LAND).",
+    "Built the phone web app served by the drone: dual joysticks, throttle limits, live graphs, setup wizard and live tuning.",
+    "Added wireless (OTA) firmware updates and safety: STOP button, throttle rate limit (60%/s), arm/disarm and link-lost handling.",
+    "Designed the <b>AlphaFlight Mini</b> PCB around the ESP32-S3 in KiCad."
+  ],
+  "tech": "Real-time embedded control, sensor filtering, PID tuning, Wi-Fi networking and PCB design.",
+  "tech_tags": [
+    "ESP32-S3",
+    "PlatformIO C++",
+    "PID control",
+    "Autotune",
+    "WebSocket",
+    "HTML/JS web app",
+    "OTA updates",
+    "KiCad 10"
+  ],
+  "value": [
+    "A fully understood flight stack that can be changed for any frame, sensor or mission.",
+    "Tuning values can be changed live from the phone, so tuning takes minutes instead of re-flashing."
+  ],
+  "result": [
+    "Firmware v3.1 with 1 kHz loop, autotune, self-fly tab and OTA is built; the custom PCB is designed.",
+    "Currently in tuning and flight testing, with battery and gyro-noise fixes in progress."
+  ],
+  "cover": "01-pilot-app.png",
+  "captions": {
+    "01-pilot-app.png": "Phone pilot screen (shown here with no drone connected)",
+    "02-tune-tab.png": "Live tuning tab",
+    "03-alphaflight-pcb.png": "AlphaFlight Mini V1.0 PCB (KiCad)"
+  }
+}

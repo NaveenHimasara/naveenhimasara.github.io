@@ -1,0 +1,96 @@
+{
+  "order": 9,
+  "featured": true,
+  "category": "agents",
+  "badge": "Company product",
+  "title": "ALPHA: WhatsApp AI Sales Assistant",
+  "short": "ALPHA Sales Bot",
+  "tagline": "An AI assistant that answers Alphatronic's electronics customers on WhatsApp, with live stock, quotations and a staff dashboard.",
+  "meta": {
+    "Period": "2026",
+    "Status": "Live on company server",
+    "Role": "Bot, dashboard, server, deployment"
+  },
+  "stats": [
+    {
+      "value": "~1,000",
+      "label": "tokens for the first filter step (vs ~22,000 full AI)"
+    },
+    {
+      "value": "37/37",
+      "label": "tests passing on the server"
+    },
+    {
+      "value": "24/7",
+      "label": "replies"
+    }
+  ],
+  "flow": [
+    "Customer WhatsApp message",
+    "Known customer?",
+    "Fixed answer for common questions",
+    "AI checks the request",
+    "Product search + stock",
+    "Reply / quotation / staff hand-over"
+  ],
+  "problem": "Alphatronic, an electronics shop, gets many WhatsApp questions about prices, stock and products, at all hours. Staff could not answer everyone quickly, and simple repeated questions took most of their time.",
+  "why": "Fast, correct answers turn questions into sales. Staff time is better spent on real orders than on repeating opening hours and prices.",
+  "challenge": [
+    "The bot must <b>never invent</b> prices or stock, so answers come from the live stock system and are checked before they are sent.",
+    "Cost control: a cheap first-step filter (~1,000 tokens) handles greetings and common questions before the full AI (~22,000 tokens).",
+    "Staff must be able to switch the AI off per chat and take over at any time.",
+    "Moving the whole system from a Raspberry Pi to a Fedora server without losing data."
+  ],
+  "contribution": [
+    "Built the bot logic, the customer filter step (known or new customer, fixed replies, AI request check) and reply verification.",
+    "Built the staff dashboard: chats, AI on/off per chat, rules, sales charts, quotation PDFs, with secure logins.",
+    "Redesigned the dashboard as a modern animated interface with light and dark themes, without changing any content.",
+    "Ran the server: pm2 process manager, watchdog, Cloudflare tunnel, backups and a branch-per-update GitHub workflow."
+  ],
+  "chat": {
+    "name": "Alphatronic",
+    "sub": "AI assistant",
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Hi, do you have the XL4015 buck converter?"
+      },
+      {
+        "from": "bot",
+        "text": "Hi! Yes, the XL4015 5A buck converter is in stock. Would you like the price and a quotation?"
+      },
+      {
+        "from": "customer",
+        "text": "Yes, 3 pieces please"
+      },
+      {
+        "from": "bot",
+        "text": "Here is your quotation for 3 × XL4015 (PDF). Our team will confirm delivery shortly."
+      },
+      {
+        "from": "note",
+        "text": "Staff can switch the AI off for this chat at any time"
+      }
+    ]
+  },
+  "tech": "Conversational AI with guard rails, business data integration, web dashboards and Linux operations.",
+  "tech_tags": [
+    "Python",
+    "Claude API models (Haiku / Sonnet)",
+    "WhatsApp (Kapso)",
+    "SQLite",
+    "HTML/CSS/JS dashboard",
+    "PDF generation",
+    "pm2",
+    "Cloudflare Tunnel",
+    "Fedora Linux"
+  ],
+  "value": [
+    "Customers get an answer in seconds, day or night.",
+    "Staff keep full control, and every AI reply is checked against real data."
+  ],
+  "result": [
+    "Running live on the company server with the staff dashboard, filter layer and reply verification.",
+    "The same base was reused for ACME AI and the Makini hotel bot."
+  ]
+}

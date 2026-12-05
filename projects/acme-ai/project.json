@@ -1,0 +1,74 @@
+{
+  "order": 10,
+  "featured": false,
+  "category": "agents",
+  "badge": "Client project",
+  "title": "ACME AI: Product Assistant for Acme Equipment (Singapore)",
+  "short": "ACME AI",
+  "tagline": "A copy of my ALPHA bot rebuilt for an equipment supplier in Singapore. It answers only from the company's own online shop.",
+  "meta": {
+    "Period": "Dec 2026",
+    "Status": "Deployed on its own domain",
+    "Role": "Adaptation, deployment"
+  },
+  "stats": [
+    {
+      "value": "51",
+      "label": "products read live from the shop"
+    },
+    {
+      "value": "SGD",
+      "label": "local prices and time zone"
+    }
+  ],
+  "flow": [
+    "Customer question",
+    "Search acme.com.sg shop",
+    "Match product",
+    "Answer with price + link",
+    "Machines → sales team"
+  ],
+  "problem": "Acme Equipment in Singapore wanted the same kind of WhatsApp assistant, but they had no stock-system key. Product information had to come only from their public online shop.",
+  "why": "It shows the ALPHA design can be moved to a new company, country and data source quickly.",
+  "challenge": [
+    "Reading products from the public shop feed and search, without any private API key.",
+    "Large machines are not sold in the shop, so those questions must go to the sales team instead of being guessed.",
+    "Separate server process, port, time zone (Singapore) and branding, running beside other bots."
+  ],
+  "contribution": [
+    "Adapted all ALPHA rules and features to Acme: prompt, green brand colours and logos, Singapore time.",
+    "Connected product search to the shop's public Store API (51 products, SGD).",
+    "Deployed it with its own process, tunnel, watchdog and password-protected dashboard."
+  ],
+  "tech": "Multi-tenant style reuse of an AI bot, web data integration, deployment.",
+  "tech_tags": [
+    "Python",
+    "Claude models",
+    "WooCommerce Store API",
+    "pm2",
+    "Cloudflare Tunnel",
+    "Fedora Linux"
+  ],
+  "chat": {
+    "name": "Acme Equipment",
+    "sub": "AI assistant",
+    "messages": [
+      {
+        "from": "customer",
+        "text": "Do you sell grout pumps?"
+      },
+      {
+        "from": "bot",
+        "text": "Our grout machines are handled by our sales team. I have passed your request to them. Meanwhile, here are related accessories in our shop."
+      }
+    ]
+  },
+  "value": [
+    "A new company bot in days instead of weeks.",
+    "Answers only from the client's real shop data."
+  ],
+  "result": [
+    "Deployed live on its own domain with a password-protected staff dashboard.",
+    "WhatsApp number connection is being finalised with the client."
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "order": 13,
+  "featured": false,
+  "category": "embedded",
+  "title": "Perfboard Planner + Water-Heater Controller Build",
+  "short": "Perfboard Planner",
+  "tagline": "A browser tool to plan perfboard circuits in front, bottom and 3D views, used to lay out a full mains water-heater controller.",
+  "meta": {
+    "Period": "Oct 2026",
+    "Status": "Complete",
+    "Role": "Tool design, layout, safety review"
+  },
+  "stats": [
+    {
+      "value": "71/71",
+      "label": "connections wired"
+    },
+    {
+      "value": "0",
+      "label": "layout issues"
+    },
+    {
+      "value": "24×10",
+      "label": "hole board"
+    }
+  ],
+  "flow": [
+    "Schematic",
+    "Place parts",
+    "Auto route (annealing + grid)",
+    "Check overlaps & links",
+    "Build-step sheets"
+  ],
+  "problem": "Hand-building a circuit on perfboard is error-prone: it is easy to miss a link, cross wires or not fit parts. There was no simple tool to plan it hole by hole.",
+  "why": "Good planning makes the first build work and makes the board safe and tidy.",
+  "challenge": [
+    "Fitting 41 parts and 71 connections onto a small 24×10 board.",
+    "Showing the bottom side mirrored correctly, with X-ray view of the parts above.",
+    "Spotting electrical safety problems in the schematic."
+  ],
+  "contribution": [
+    "Built a single-file HTML tool: front, bottom and 3D views, planned links, overlap and link checks, build-step layers, image export.",
+    "Laid out the water-heater controller with an automatic placer and router: all 71 links wired.",
+    "Found and reported safety problems: the non-isolated supply made the water probes live (suggested an isolated HLK-PM01 supply), and an unconnected LED net."
+  ],
+  "tech": "Circuit layout, optimisation algorithms and electrical safety review.",
+  "tech_tags": [
+    "HTML / JavaScript",
+    "Canvas + 3D",
+    "Simulated annealing",
+    "Grid routing",
+    "Electronics safety"
+  ],
+  "value": [
+    "Plans that can be followed step by step at the bench.",
+    "Safety problems caught before soldering."
+  ],
+  "result": [
+    "Water-heater controller fully planned: 71/71 links, 0 issues, with printable build sheets."
+  ],
+  "cover": "01-planner.png",
+  "captions": {
+    "01-planner.png": "Perfboard Planner with the water-heater controller layout"
+  }
+}

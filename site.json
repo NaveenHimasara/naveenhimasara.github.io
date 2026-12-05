@@ -1,0 +1,38 @@
+{
+  "name": "Naveen Himasara",
+  "title": "Mechatronics Engineer",
+  "subtitle": "Robotics · AI Vision · Embedded Systems · AI Agents",
+  "location": "Kadawatha, Sri Lanka",
+  "year": "2026",
+  "base_url": "https://naveenhimasara.github.io",
+  "kicker": "Open to projects and collaboration",
+  "intro_short": "Mechatronics engineer building robots, AI vision systems, embedded hardware and AI assistants, from the idea to a working, tested product.",
+  "intro": "I build complete systems: the mechanical design, the electronics, the firmware, the AI model and the app people use. These are projects I designed, built and tested between 2026 and now. Each page explains the problem, why it matters, and what the result was.",
+  "email": "nhimasara2001@gmail.com",
+  "phone": "",
+  "linkedin": "",
+  "github": "https://github.com/NaveenHimasara",
+  "og_image": "projects/humanoid-robot/images/01-hard-pose-one-leg.png",
+  "stats": [
+    {"value": "21", "label": "projects on this page"},
+    {"value": "10+", "label": "AI models trained and deployed"},
+    {"value": "6", "label": "PCBs designed in KiCad"},
+    {"value": "3", "label": "Linux servers I run 24/7"}
+  ],
+  "skills": {
+    "robotics": "Humanoid and drone control, physics simulation (MuJoCo), servo and IMU modelling, sim-to-real testing.",
+    "vision": "Detection, segmentation and classification models (PyTorch, YOLO, ONNX), plus classical OpenCV measurement.",
+    "agents": "Voice assistants and WhatsApp business bots with tools, memory, dashboards and secure logins.",
+    "embedded": "ESP32 firmware (PlatformIO, C++), KiCad PCB design, mains and motor power electronics.",
+    "tools": "Linux servers, Raspberry Pi / Orange Pi, Tailscale, systemd, Android apps and Windows utilities."
+  },
+  "about": "I am a mechatronics engineer from Sri Lanka. I like problems that need hardware and software together: a robot that has to balance on cheap servos, a camera that has to find a 1 mm defect, or a chat bot that has to answer real customers correctly.\n\nMy way of working is simple: understand the real problem, prove the idea (in simulation when hardware is expensive), build it, then measure it honestly on real data. I use AI coding tools (Claude Code) as a pair programmer. I set the design, the rules and the tests, and I check every result on real hardware and real data.",
+  "process": [
+    ["Understand the problem", "Talk to the user, collect real samples and write down the rules."],
+    ["Prove it first", "Simulate or prototype before buying parts or promising results."],
+    ["Build the full system", "Hardware, firmware, AI model and the app people actually use."],
+    ["Measure honestly", "Test on unseen real data and report the real numbers."],
+    ["Deploy and improve", "Run it on servers or edge devices, monitor it, keep improving."]
+  ],
+  "contact_text": "Have a project or a role where this kind of work fits? Send me a message and I will reply quickly."
+}

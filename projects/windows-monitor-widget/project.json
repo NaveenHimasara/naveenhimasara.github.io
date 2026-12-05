@@ -1,0 +1,61 @@
+{
+  "order": 14,
+  "featured": false,
+  "category": "tools",
+  "title": "Windows Real-Time Monitoring Widget",
+  "short": "Monitor Widget",
+  "tagline": "A small always-visible desktop widget that shows CPU, GPU, RAM, storage, network speed, temperatures and my ESP32 devices' status.",
+  "meta": {
+    "Period": "Jul 2026",
+    "Status": "Complete · open source",
+    "Role": "Design and development"
+  },
+  "stats": [
+    {
+      "value": "8+",
+      "label": "live readings"
+    },
+    {
+      "value": "1 s",
+      "label": "refresh"
+    }
+  ],
+  "flow": [
+    "Windows sensors (psutil, LibreHardwareMonitor)",
+    "Ping ESP32 devices",
+    "Widget on screen",
+    "Sound alerts"
+  ],
+  "problem": "I wanted to see my laptop's health (temperatures, RAM, disk, network) and whether my ESP32 devices are online, at a glance, without opening Task Manager.",
+  "why": "When training AI models and running robots, overheating, full RAM or a lost device must be noticed immediately.",
+  "challenge": [
+    "Reading CPU and GPU temperatures on Windows needs LibreHardwareMonitor and administrator rights.",
+    "Keeping the widget light and smooth while updating every second.",
+    "Clear warnings: sound alerts for high RAM, full storage and a lost ESP32."
+  ],
+  "contribution": [
+    "Designed and built the widget UI and the monitoring logic.",
+    "Added ESP32 / static-IP device monitoring and sound alerts.",
+    "Published it with full setup instructions."
+  ],
+  "tech": "Windows system APIs, real-time UI, networking.",
+  "tech_tags": [
+    "Python",
+    "PySide6",
+    "psutil",
+    "LibreHardwareMonitor",
+    "pygame audio"
+  ],
+  "value": [
+    "Problems are visible before they become failures."
+  ],
+  "result": [
+    "Working widget in daily use, shown on the taskbar area of my monitor."
+  ],
+  "cover": "01-widget.jpg",
+  "captions": {
+    "01-widget.jpg": "The widget on my desktop: RAM, disks, network, uptime, CPU/GPU temperatures, ESP32 status",
+    "02-widget-close.jpg": "Close-up",
+    "screen_record.webm": "Widget running live"
+  }
+}

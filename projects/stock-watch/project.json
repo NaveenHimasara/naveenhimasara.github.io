@@ -1,0 +1,58 @@
+{
+  "order": 17,
+  "featured": false,
+  "category": "tools",
+  "title": "Stock Watch: Daily Shop Stock Checker",
+  "short": "Stock Watch",
+  "tagline": "Checks two online shops every day at 12:30 for the servo motors I need and messages me on Telegram.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "Running daily",
+    "Role": "Design and development"
+  },
+  "stats": [
+    {
+      "value": "12:30",
+      "label": "daily check"
+    },
+    {
+      "value": "~0 MB",
+      "label": "extra packages (standard library only)"
+    }
+  ],
+  "flow": [
+    "Timer 12:30",
+    "Read shop pages",
+    "In stock?",
+    "Telegram message",
+    "Web page + history"
+  ],
+  "problem": "The servos for my robot were often out of stock in local shops, and checking by hand every day was easy to forget.",
+  "why": "Being first to know when parts arrive keeps the robot project moving.",
+  "challenge": [
+    "The Orange Pi had little free storage, so only Python's standard library is used.",
+    "A daily message is sent even when nothing changes, as proof the server is alive.",
+    "Missed runs (device off) are run late automatically."
+  ],
+  "contribution": [
+    "Built the checker, the systemd timer and a private status page with Pi health, history and Check now."
+  ],
+  "tech": "Web scraping, scheduling, notifications.",
+  "tech_tags": [
+    "Python (stdlib)",
+    "systemd timers",
+    "Telegram Bot API",
+    "Orange Pi",
+    "Tailscale"
+  ],
+  "value": [
+    "Saves daily manual checks and never misses a restock."
+  ],
+  "result": [
+    "Running every day; it reported the restock at Tronic.lk."
+  ],
+  "cover": "01-stock-page.png",
+  "captions": {
+    "01-stock-page.png": "Status page (private details blurred)"
+  }
+}
