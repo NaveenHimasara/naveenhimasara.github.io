@@ -1,0 +1,69 @@
+{
+  "order": 13,
+  "featured": false,
+  "category": "embedded",
+  "badge": "PCB",
+  "title": "AlphaDrive: 25 A DC Motor Driver PCB",
+  "short": "AlphaDrive PCB",
+  "tagline": "A 12 V H-bridge motor driver for up to 25 A, with direction and enable control from a microcontroller and XT60 power connectors.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "In design review",
+    "Role": "Schematic, PCB layout, BOM"
+  },
+  "stats": [
+    {
+      "value": "25 A",
+      "label": "motor current"
+    },
+    {
+      "value": "35 V",
+      "label": "max voltage rating"
+    },
+    {
+      "value": "4",
+      "label": "IRFZ44N power MOSFETs"
+    }
+  ],
+  "flow": [
+    "MCU signals: EN, IN_A, IN_B",
+    "Gate drivers",
+    "4-MOSFET H-bridge",
+    "Motor forward / reverse / speed"
+  ],
+  "problem": "Robots and machines need to drive DC motors forward and backward with speed control, at currents far above what small driver modules can handle.",
+  "why": "Cheap motor-driver modules overheat or fail at high current. An own board can be sized for the real motor current and fitted to the product.",
+  "challenge": [
+    "High current paths: wide copper pours and XT60 connectors for 25 A.",
+    "H-bridge safety: the two MOSFETs on one side must never turn on together (shoot-through), handled by the gate drivers and input logic.",
+    "Heat: four TO-252 MOSFETs placed to spread heat over the board."
+  ],
+  "contribution": [
+    "Designed the H-bridge with four IRFZ44N MOSFETs and two SOIC-8 gate drivers, SS34 protection and 35 V bulk capacitors.",
+    "Added status LEDs for power, enable and both direction inputs, so faults are easy to see.",
+    "Laid out the board with XT60 power connectors and a 4-pin control header, and prepared the BOM."
+  ],
+  "tech": "Power MOSFET H-bridge design, gate driving, high-current PCB layout.",
+  "tech_tags": [
+    "KiCad 10",
+    "IRFZ44N MOSFET",
+    "H-bridge",
+    "Gate drivers",
+    "XT60",
+    "PCB thermal design"
+  ],
+  "value": [
+    "A strong, low-cost driver for robots, carts and actuators, controlled with three simple signals."
+  ],
+  "result": [
+    "Schematic, PCB and interactive BOM complete; prototype next."
+  ],
+  "cover": "01-3d-view.png",
+  "captions": {
+    "01-3d-view.png": "3D view of AlphaDrive",
+    "02-top.png": "Top side: four power MOSFETs",
+    "03-bottom.png": "Bottom side",
+    "04-schematic.png": "Schematic",
+    "05-assembly-view.png": "Assembly view (interactive BOM)"
+  }
+}

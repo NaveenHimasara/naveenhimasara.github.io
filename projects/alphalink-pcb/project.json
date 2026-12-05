@@ -1,0 +1,64 @@
+{
+  "order": 17,
+  "featured": false,
+  "category": "embedded",
+  "badge": "PCB",
+  "title": "AlphaLink: ESP32 + 4G LTE IoT Module PCB",
+  "short": "AlphaLink PCB",
+  "tagline": "An ESP32 development board with a SIMCom A7670C 4G LTE modem, for IoT devices that must work where there is no Wi-Fi.",
+  "meta": {
+    "Period": "Oct 2026",
+    "Status": "V1.0 · in design",
+    "Role": "Schematic, PCB layout"
+  },
+  "stats": [
+    {
+      "value": "4G",
+      "label": "LTE Cat-1 (A7670C)"
+    },
+    {
+      "value": "2 A",
+      "label": "modem burst current planned for"
+    }
+  ],
+  "flow": [
+    "USB-C (CP2102N)",
+    "Power: modem rail + 3.3 V",
+    "ESP32 (Wi-Fi + BT)",
+    "UART",
+    "A7670C 4G modem + SIM",
+    "Cloud"
+  ],
+  "problem": "Many field devices (farms, vehicles, remote sensors) have no Wi-Fi. They need cellular data, SMS and calls, together with the ESP32's own Wi-Fi and Bluetooth.",
+  "why": "A ready ESP32 + 4G board makes every future remote-IoT prototype faster to build.",
+  "challenge": [
+    "The modem draws short bursts of up to ~2 A while transmitting, so the supply and bulk capacitance were sized for it.",
+    "Logic-level match between the modem UART and the ESP32 3.3 V I/O, and firmware control of PWRKEY / RESET.",
+    "RF: 50 Ω antenna feed with ground-via fencing; ESD protection on the SIM and USB lines."
+  ],
+  "contribution": [
+    "Designed the schematic (ESP32, A7670C module, nano-SIM, CP2102N USB-UART, USB-C with fuse and ESD protection) and the board layout with full pin headers."
+  ],
+  "tech": "RF and cellular module integration, power design for burst loads.",
+  "tech_tags": [
+    "KiCad 10",
+    "ESP32",
+    "SIMCom A7670C 4G",
+    "CP2102N",
+    "USB-C",
+    "RF layout"
+  ],
+  "value": [
+    "Cellular connectivity for any ESP32 project, on one board."
+  ],
+  "result": [
+    "V1.0 schematic and layout complete; prototype next."
+  ],
+  "cover": "01-3d-view.png",
+  "captions": {
+    "01-3d-view.png": "3D view of AlphaLink",
+    "02-top.png": "Top side: ESP32 and 4G module",
+    "03-bottom.png": "Bottom side",
+    "04-schematic.png": "Schematic (USB and power)"
+  }
+}

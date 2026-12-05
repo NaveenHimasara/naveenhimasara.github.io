@@ -1,0 +1,68 @@
+{
+  "order": 14,
+  "featured": false,
+  "category": "embedded",
+  "badge": "PCB",
+  "title": "AlphaDrive-M: Manual Motor Speed Controller PCB",
+  "short": "AlphaDrive-M PCB",
+  "tagline": "A stand-alone 12 V PWM speed controller: turn the knob to set the motor speed, no microcontroller needed.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "In design review",
+    "Role": "Schematic, PCB layout, BOM"
+  },
+  "stats": [
+    {
+      "value": "3",
+      "label": "parallel IRFZ44N MOSFETs"
+    },
+    {
+      "value": "NE555",
+      "label": "PWM generator"
+    },
+    {
+      "value": "0",
+      "label": "code needed"
+    }
+  ],
+  "flow": [
+    "12 V in (XT60)",
+    "NE555 PWM oscillator",
+    "Speed knob (100 kΩ)",
+    "3 parallel MOSFETs",
+    "Motor out (XT60)"
+  ],
+  "problem": "Many machines (fans, pumps, conveyors) just need a simple, strong speed control with a knob, without programming a microcontroller.",
+  "why": "A manual controller is the cheapest and most robust option for these jobs, and easy for any user to operate.",
+  "challenge": [
+    "Sharing current between three parallel MOSFETs evenly.",
+    "Flyback protection for the motor with a dual Schottky diode.",
+    "Choosing the 555 timing capacitors for a PWM frequency that runs the motor smoothly."
+  ],
+  "contribution": [
+    "Designed the NE555 PWM circuit with a 100 kΩ speed potentiometer, three parallel IRFZ44N MOSFETs and dual Schottky flyback protection.",
+    "Laid out the board with XT60 input/output, a screw terminal and wide copper for the motor current."
+  ],
+  "tech": "Analog PWM design, power switching, high-current layout.",
+  "tech_tags": [
+    "KiCad 10",
+    "NE555 PWM",
+    "IRFZ44N MOSFET",
+    "Schottky flyback",
+    "XT60"
+  ],
+  "value": [
+    "Simple, strong and cheap: a speed control anyone can use."
+  ],
+  "result": [
+    "Schematic, PCB and interactive BOM complete; prototype next."
+  ],
+  "cover": "01-3d-view.png",
+  "captions": {
+    "01-3d-view.png": "3D view of AlphaDrive-M",
+    "02-top.png": "Top side",
+    "03-bottom.png": "Bottom side",
+    "04-schematic.png": "Schematic",
+    "05-assembly-view.png": "Assembly view (interactive BOM)"
+  }
+}

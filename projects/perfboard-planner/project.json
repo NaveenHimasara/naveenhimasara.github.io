@@ -1,7 +1,7 @@
 {
-  "order": 13,
+  "order": 22,
   "featured": false,
-  "category": "embedded",
+  "category": "tools",
   "title": "Perfboard Planner + Water-Heater Controller Build",
   "short": "Perfboard Planner",
   "tagline": "A browser tool to plan perfboard circuits in front, bottom and 3D views, used to lay out a full mains water-heater controller.",
@@ -40,7 +40,7 @@
   ],
   "contribution": [
     "Built a single-file HTML tool: front, bottom and 3D views, planned links, overlap and link checks, build-step layers, image export.",
-    "Laid out the water-heater controller with an automatic placer and router: all 71 links wired.",
+    "Laid out the water-heater controller (the first hand-built version of the AlphaHeater board) with an automatic placer and router: all 71 links wired.",
     "Found and reported safety problems: the non-isolated supply made the water probes live (suggested an isolated HLK-PM01 supply), and an unconnected LED net."
   ],
   "tech": "Circuit layout, optimisation algorithms and electrical safety review.",
