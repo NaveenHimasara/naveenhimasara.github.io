@@ -73,10 +73,6 @@
     "01-3d-view.png": "3D view of AlphaFlight Mini",
     "02-top.png": "Top side: ESP32-S3 and motor corners",
     "03-bottom.png": "Bottom side",
-    "04-schematic-esp32.png": "Schematic: ESP32-S3",
-    "05-schematic-power.png": "Schematic: power, charger and kill switch",
-    "06-schematic-motors.png": "Schematic: motor drivers",
-    "07-schematic-usb.png": "Schematic: USB-C",
     "08-assembly-view.png": "Assembly view (interactive BOM)"
   }
 }

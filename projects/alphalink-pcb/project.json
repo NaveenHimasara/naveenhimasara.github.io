@@ -58,7 +58,6 @@
   "captions": {
     "01-3d-view.png": "3D view of AlphaLink",
     "02-top.png": "Top side: ESP32 and 4G module",
-    "03-bottom.png": "Bottom side",
-    "04-schematic.png": "Schematic (USB and power)"
+    "03-bottom.png": "Bottom side"
   }
 }

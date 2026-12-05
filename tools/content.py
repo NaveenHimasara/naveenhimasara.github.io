@@ -406,6 +406,7 @@ P.append(dict(
 # ---------------------------------------------------------------- EMBEDDED / PCB
 P.append(dict(
     slug="alphaheater-pcb", order=12, featured=True, category="embedded", badge="PCB",
+    related=[{"slug": "perfboard-planner", "label": "How I planned the first hand-built version", "text": "Perfboard Planner: my browser tool that laid out this heater circuit hole by hole on a 24×10 board before the PCB, with all 71 connections checked."}],
     title="AlphaHeater: 1500 W Water-Heater Controller PCB", short="AlphaHeater PCB",
     tagline="A mains heater controller that switches a 1000-1500 W element with a triac, with temperature control, a water-level safety cut-out and isolated drive.",
     meta={"Period": "Oct - Nov 2026", "Status": "V1.0 · in design review", "Role": "Schematic, PCB layout, BOM"},
@@ -430,7 +431,7 @@ P.append(dict(
     value=["Cheap, repairable controller with a built-in dry-run safety cut-out.", "Clear safety checklist taken from the datasheets before production."],
     result=["V1.0 schematic and PCB complete with BOM and interactive BOM; design review and prototype are next."],
     cover="01-3d-view.png",
-    captions={"01-3d-view.png": "3D view of the AlphaHeater board", "02-top.png": "Top side", "03-bottom.png": "Bottom side: wide mains copper path", "04-schematic.png": "Schematic", "05-assembly-view.png": "Assembly view (interactive BOM)"}
+    captions={"01-3d-view.png": "3D view of the AlphaHeater board", "02-top.png": "Top side", "03-bottom.png": "Bottom side: wide mains copper path", "05-assembly-view.png": "Assembly view (interactive BOM)"}
 ))
 
 P.append(dict(
@@ -453,7 +454,7 @@ P.append(dict(
     value=["A strong, low-cost driver for robots, carts and actuators, controlled with three simple signals."],
     result=["Schematic, PCB and interactive BOM complete; prototype next."],
     cover="01-3d-view.png",
-    captions={"01-3d-view.png": "3D view of AlphaDrive", "02-top.png": "Top side: four power MOSFETs", "03-bottom.png": "Bottom side", "04-schematic.png": "Schematic", "05-assembly-view.png": "Assembly view (interactive BOM)"}
+    captions={"01-3d-view.png": "3D view of AlphaDrive", "02-top.png": "Top side: four power MOSFETs", "03-bottom.png": "Bottom side", "05-assembly-view.png": "Assembly view (interactive BOM)"}
 ))
 
 P.append(dict(
@@ -475,7 +476,7 @@ P.append(dict(
     value=["Simple, strong and cheap: a speed control anyone can use."],
     result=["Schematic, PCB and interactive BOM complete; prototype next."],
     cover="01-3d-view.png",
-    captions={"01-3d-view.png": "3D view of AlphaDrive-M", "02-top.png": "Top side", "03-bottom.png": "Bottom side", "04-schematic.png": "Schematic", "05-assembly-view.png": "Assembly view (interactive BOM)"}
+    captions={"01-3d-view.png": "3D view of AlphaDrive-M", "02-top.png": "Top side", "03-bottom.png": "Bottom side", "05-assembly-view.png": "Assembly view (interactive BOM)"}
 ))
 
 P.append(dict(
@@ -496,7 +497,7 @@ P.append(dict(
     value=["A safe, reusable building block for any product that switches AC power."],
     result=["Schematic and PCB complete; prototype next."],
     cover="01-3d-view.png",
-    captions={"01-3d-view.png": "3D view of AlphaPowerAC", "02-top.png": "Top side", "03-bottom.png": "Bottom side", "04-schematic.png": "Schematic"}
+    captions={"01-3d-view.png": "3D view of AlphaPowerAC", "02-top.png": "Top side", "03-bottom.png": "Bottom side"}
 ))
 
 P.append(dict(
@@ -520,7 +521,7 @@ P.append(dict(
     value=["One board replaces a stack of modules: lighter, cleaner and cheaper."],
     result=["V1.0 schematic and layout complete with interactive BOM."],
     cover="01-3d-view.png",
-    captions={"01-3d-view.png": "3D view of AlphaFlight Mini", "02-top.png": "Top side: ESP32-S3 and motor corners", "03-bottom.png": "Bottom side", "04-schematic-esp32.png": "Schematic: ESP32-S3", "05-schematic-power.png": "Schematic: power, charger and kill switch", "06-schematic-motors.png": "Schematic: motor drivers", "07-schematic-usb.png": "Schematic: USB-C", "08-assembly-view.png": "Assembly view (interactive BOM)"}
+    captions={"01-3d-view.png": "3D view of AlphaFlight Mini", "02-top.png": "Top side: ESP32-S3 and motor corners", "03-bottom.png": "Bottom side", "08-assembly-view.png": "Assembly view (interactive BOM)"}
 ))
 
 P.append(dict(
@@ -541,11 +542,12 @@ P.append(dict(
     value=["Cellular connectivity for any ESP32 project, on one board."],
     result=["V1.0 schematic and layout complete; prototype next."],
     cover="01-3d-view.png",
-    captions={"01-3d-view.png": "3D view of AlphaLink", "02-top.png": "Top side: ESP32 and 4G module", "03-bottom.png": "Bottom side", "04-schematic.png": "Schematic (USB and power)"}
+    captions={"01-3d-view.png": "3D view of AlphaLink", "02-top.png": "Top side: ESP32 and 4G module", "03-bottom.png": "Bottom side"}
 ))
 
 P.append(dict(
     slug="perfboard-planner", order=22, featured=False, category="tools",
+    related=[{"slug": "alphaheater-pcb", "label": "The PCB this planning led to", "text": "AlphaHeater: the 1000–1500 W water-heater controller PCB I designed after building and checking the circuit on perfboard."}],
     title="Perfboard Planner + Water-Heater Controller Build", short="Perfboard Planner",
     tagline="A browser tool to plan perfboard circuits in front, bottom and 3D views, used to lay out a full mains water-heater controller.",
     meta={"Period": "Oct 2026", "Status": "Complete", "Role": "Tool design, layout, safety review"},
