@@ -1,0 +1,61 @@
+{
+  "order": 30,
+  "featured": false,
+  "category": "tools",
+  "badge": "Try it live",
+  "title": "Precision Arm Designer",
+  "short": "Arm Designer",
+  "tagline": "A 3D tool to lay out a robot arm joint by joint with 0.1 cm steps, then export the design as JSON for the controller.",
+  "meta": {
+    "Type": "Web app (HTML + three.js)",
+    "Role": "Design and code"
+  },
+  "stats": [
+    {
+      "value": "0.1 cm",
+      "label": "nudge step"
+    },
+    {
+      "value": "XYZ ↔ polar",
+      "label": "link input"
+    },
+    {
+      "value": "JSON",
+      "label": "export"
+    }
+  ],
+  "flow": [
+    "Add a joint",
+    "Set offset (X/Y/Z) or length + angles",
+    "Pick servo axis + start angle",
+    "See the arm in 3D",
+    "Copy design JSON",
+    "Paste into the controller"
+  ],
+  "problem": "Before building or controlling an arm I needed its exact joint offsets and servo axes in a form software can use.",
+  "why": "Typing numbers into code is error-prone. A live 3D view shows a wrong offset at once.",
+  "challenge": [
+    "Keeping Cartesian offsets and polar data (length, pitch, yaw) in sync both ways.",
+    "'Bent' links that go X then Z then Y, like real brackets."
+  ],
+  "contribution": [
+    "Designed and wrote the whole tool; its JSON output is the robot model used by the Nexus controller."
+  ],
+  "tech": "three.js geometry, coordinate conversion, JSON export.",
+  "tech_tags": [
+    "three.js",
+    "Kinematics",
+    "JavaScript"
+  ],
+  "value": [
+    "Measure once, reuse the model in every arm tool."
+  ],
+  "result": [
+    "Used to build the 6-DOF arm model; open for anyone to try."
+  ],
+  "live": "robot-arm-designer",
+  "cover": "01-arm-designer.jpg",
+  "captions": {
+    "01-arm-designer.jpg": "A 5-joint arm laid out with exact offsets"
+  }
+}

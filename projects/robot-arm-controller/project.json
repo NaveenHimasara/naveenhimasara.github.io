@@ -1,0 +1,69 @@
+{
+  "order": 29,
+  "featured": true,
+  "category": "tools",
+  "badge": "Try it live",
+  "title": "Nexus 6-DOF Robot Arm Controller",
+  "short": "6-DOF Arm Controller",
+  "tagline": "A browser app that moves a 6-axis robot arm in 3D, solves inverse kinematics when you drag the tool tip, and runs recorded sequences on a real ESP32 arm.",
+  "meta": {
+    "Type": "Web app (HTML + three.js)",
+    "Hardware": "ESP32 + servos + stepper",
+    "Role": "Design and code"
+  },
+  "stats": [
+    {
+      "value": "6",
+      "label": "joints"
+    },
+    {
+      "value": "IK",
+      "label": "drag the tool tip"
+    },
+    {
+      "value": "Queue",
+      "label": "ESP32 command ack"
+    }
+  ],
+  "flow": [
+    "Move sliders (FK) or drag tip (IK)",
+    "3D arm updates live",
+    "Capture poses as steps",
+    "Run / pause / loop sequence",
+    "ESP32 queues each move",
+    "Next step after hardware ack"
+  ],
+  "problem": "Teaching a small robot arm by typing angles is slow, and it is easy to send a pose that hits something. I needed a way to see the arm move before the real servos move, and to save a full pick-and-place program.",
+  "why": "A browser tool runs on any laptop or phone with no install. The same 3D model I measured in the Arm Designer is used here, so what you see matches the real arm.",
+  "challenge": [
+    "<b>Inverse kinematics</b>: a CCD solver turns the dragged tool-tip position into joint angles, kept inside each servo's 0-180° range.",
+    "<b>Real hardware timing</b>: moves are queued on the ESP32; the app waits for each command's completion ID before it sends the next step, so sequences never pile up.",
+    "<b>Safety</b>: emergency stop clears the ESP32 queue, and realtime sync is throttled so sliders do not flood the WiFi link."
+  ],
+  "contribution": [
+    "Built the 3D kinematic model from my own arm measurements.",
+    "Wrote the FK/IK controls, the sequence programmer (capture, wait, reorder, loop, home after) and the ESP32 HTTP command queue protocol."
+  ],
+  "tech": "three.js, inverse kinematics, ESP32 HTTP API, async JavaScript.",
+  "tech_tags": [
+    "three.js",
+    "Inverse kinematics",
+    "ESP32",
+    "Servo control",
+    "JavaScript"
+  ],
+  "value": [
+    "Program a robot arm visually and safely before it moves.",
+    "Works without hardware as a full simulator."
+  ],
+  "result": [
+    "Working controller used with my 6-DOF arm; now open for anyone to try in the browser."
+  ],
+  "live": "robot-arm-controller",
+  "live_note": "Opens the real controller in a new tab. Without a robot it runs as a simulator.",
+  "cover": "01-drag-tool-ik.jpg",
+  "captions": {
+    "01-drag-tool-ik.jpg": "Drag Tool (IK) mode: the arm follows the tool tip",
+    "02-manual-fk.jpg": "Manual mode with a 4-step sequence"
+  }
+}

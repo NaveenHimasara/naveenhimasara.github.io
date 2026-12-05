@@ -1,0 +1,59 @@
+{
+  "order": 32,
+  "featured": false,
+  "category": "tools",
+  "badge": "Try it live",
+  "title": "Drack Team Notebook",
+  "short": "Notebook",
+  "tagline": "A colourful notebook app in the browser: write pages, colour-code and favourite them, search, and export everything to text.",
+  "meta": {
+    "Type": "Web app (HTML + JS)",
+    "Storage": "Your browser only",
+    "Role": "Design and code"
+  },
+  "stats": [
+    {
+      "value": "6",
+      "label": "page colours"
+    },
+    {
+      "value": "0",
+      "label": "servers: notes stay on your device"
+    }
+  ],
+  "flow": [
+    "New page",
+    "Write a topic + notes",
+    "Pick a colour",
+    "Save, favourite, search",
+    "Export as .txt"
+  ],
+  "problem": "Our team wanted a quick, good-looking place for notes that opens instantly and needs no account.",
+  "why": "Notes are saved in the browser's own storage, so nothing is sent to any server.",
+  "challenge": [
+    "A notebook look (spiral binding, ruled paper, margin line) that still works on phones.",
+    "Safe rendering: note text is escaped before it is shown."
+  ],
+  "contribution": [
+    "Designed and wrote the app: page editor, colour labels, favourites, search, stats, export and keyboard shortcuts."
+  ],
+  "tech": "Vanilla JavaScript, localStorage, responsive CSS.",
+  "tech_tags": [
+    "JavaScript",
+    "localStorage",
+    "CSS animation"
+  ],
+  "value": [
+    "Private by design: every visitor's notes stay in their own browser."
+  ],
+  "result": [
+    "Finished app; open for anyone to use."
+  ],
+  "live": "magic-notebook",
+  "live_note": "Opens in a new tab. Your notes are saved only in your own browser.",
+  "cover": "01-notebook.jpg",
+  "captions": {
+    "01-notebook.jpg": "Notebook with colour-coded pages and favourites",
+    "02-writing-a-page.jpg": "Writing a page"
+  }
+}
