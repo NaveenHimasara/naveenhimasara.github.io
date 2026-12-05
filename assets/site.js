@@ -33,17 +33,25 @@
     io.observe(el);
   });
 
-  // home showcase slider
-  const slides = $$(".showcase .slide"), dots = $$(".showcase .dots i");
+  // home showcase slider: one slide per project, images load when needed
+  const slides = $$(".showcase .slide");
   if (slides.length > 1) {
-    let i = 0;
+    let i = 0, timer;
+    const cnt = document.querySelector(".showcase .sc-count b"), bar = document.querySelector(".showcase .sc-progress i");
+    const load = (n) => { const im = slides[n] && slides[n].querySelector("img[data-src]"); if (im) { im.src = im.dataset.src; im.removeAttribute("data-src"); } };
     const show = (n) => {
-      slides[i].classList.remove("on"); dots[i] && dots[i].classList.remove("on");
+      slides[i].classList.remove("on");
       i = (n + slides.length) % slides.length;
-      slides[i].classList.add("on"); dots[i] && dots[i].classList.add("on");
+      load(i); load((i + 1) % slides.length);
+      slides[i].classList.add("on");
+      if (cnt) cnt.textContent = i + 1;
+      if (bar) bar.style.width = ((i + 1) / slides.length * 100) + "%";
     };
-    let timer = setInterval(() => show(i + 1), 4200);
-    dots.forEach((d, n) => d.addEventListener("click", (e) => { e.preventDefault(); clearInterval(timer); show(n); timer = setInterval(() => show(i + 1), 4200); }));
+    const restart = () => { clearInterval(timer); timer = setInterval(() => show(i + 1), 3600); };
+    const prev = document.querySelector(".showcase .sc-prev"), next = document.querySelector(".showcase .sc-next");
+    prev && prev.addEventListener("click", (ev) => { ev.preventDefault(); show(i - 1); restart(); });
+    next && next.addEventListener("click", (ev) => { ev.preventDefault(); show(i + 1); restart(); });
+    show(0); restart();
   }
 
   // project filter + search
@@ -65,7 +73,7 @@
   }));
   search && search.addEventListener("input", apply);
   const pick = (f) => { const ch = chips.find((x) => x.dataset.f === f); if (ch) { ch.click(); const g = document.getElementById("projects"); g && g.scrollIntoView({ behavior: "smooth" }); } };
-  const GOTO = ["drawings", "research"];
+  const GOTO = chips.map((x) => x.dataset.f).filter((f) => f !== "all");
   document.querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); pick(a.dataset.goto); history.replaceState(null, "", "#" + a.dataset.goto); }));
   const fromHash = () => { const h = location.hash.slice(1); if (GOTO.includes(h)) pick(h); };
   if (GOTO.includes(location.hash.slice(1))) setTimeout(fromHash, 60);

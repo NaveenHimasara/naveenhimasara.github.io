@@ -77,7 +77,8 @@
         "C++",
         "Python",
         "JavaScript, HTML and CSS"
-      ]
+      ],
+      "color": "#60a5fa"
     },
     {
       "icon": "board",
@@ -91,7 +92,8 @@
         "KiCad PCB design",
         "Digital logic design",
         "Motor drivers and sensors"
-      ]
+      ],
+      "color": "#fbbf24"
     },
     {
       "icon": "ruler",
@@ -103,7 +105,8 @@
         "Fusion 360",
         "3D and 2D animation",
         "Panel board wiring"
-      ]
+      ],
+      "color": "#22d3ee"
     },
     {
       "icon": "eye",
@@ -117,7 +120,8 @@
         "API integration",
         "Whisper speech recognition",
         "ONNX on edge devices"
-      ]
+      ],
+      "color": "#a78bfa"
     },
     {
       "icon": "tool",
@@ -130,7 +134,8 @@
         "3D printing",
         "PCB soldering",
         "PCB fabrication"
-      ]
+      ],
+      "color": "#f472b6"
     },
     {
       "icon": "chip",
@@ -149,7 +154,8 @@
         "MuJoCo",
         "Linux servers",
         "Git and GitHub"
-      ]
+      ],
+      "color": "#34d399"
     },
     {
       "icon": "robot",
@@ -159,7 +165,8 @@
         "Product development",
         "Project supervision",
         "Engineering research and technical writing"
-      ]
+      ],
+      "color": "#fb923c"
     },
     {
       "icon": "chat",
@@ -167,7 +174,8 @@
       "items": [
         "Sinhala (native)",
         "English (professional working proficiency)"
-      ]
+      ],
+      "color": "#2dd4bf"
     }
   ],
   "experience": [
@@ -200,6 +208,21 @@
       "when": "2022 – 2026",
       "what": "BSc Engineering (Hons) in Mechatronic Engineering",
       "where": "NSBM Green University, Sri Lanka"
+    },
+    {
+      "when": "Diplomas",
+      "what": "IT Diploma and English Diploma",
+      "where": "ESoft, Kiribathgoda"
+    },
+    {
+      "when": "English",
+      "what": "English NVQ Level 3",
+      "where": "Aquinas College of Higher Studies, Colombo"
+    },
+    {
+      "when": "School",
+      "what": "G.C.E. Advanced Level, Science stream",
+      "where": "2021 (held in 2022)"
     }
   ],
   "workshop": {
@@ -229,6 +252,236 @@
       [
         "06-lathe-work.jpg",
         "Setting up the lathe"
+      ]
+    ]
+  },
+  "project_history": [
+    [
+      "Automated Car Jack System",
+      "1st year project",
+      "Completed",
+      ""
+    ],
+    [
+      "Automated Smart Window System",
+      "2nd year project",
+      "Completed",
+      ""
+    ],
+    [
+      "Smart Door Closer (logic-gate PCB)",
+      "2nd year project",
+      "Completed",
+      "projects/smart-door-logic-pcb/index.html"
+    ],
+    [
+      "Demo Company Project",
+      "",
+      "Completed",
+      ""
+    ],
+    [
+      "Autonomous Electric Vehicle",
+      "",
+      "Completed",
+      "drawings/ev-conversion-chassis/index.html"
+    ],
+    [
+      "Automation projects at Atlas",
+      "Internship",
+      "Completed",
+      ""
+    ],
+    [
+      "6-DOF Robot Arm",
+      "",
+      "Ongoing",
+      "projects/robot-arm-controller/index.html"
+    ],
+    [
+      "Automated Gem Sorting Machine",
+      "3rd year project",
+      "Completed",
+      ""
+    ],
+    [
+      "Speed Bump Electric Generator",
+      "",
+      "Completed",
+      "drawings/road-power-generator/index.html"
+    ],
+    [
+      "Smart Cube Making Machine (coconut shell powder)",
+      "University of Colombo research build",
+      "Completed",
+      "projects/smart-cube-machine/index.html"
+    ],
+    [
+      "Fighting Robots",
+      "",
+      "Completed",
+      ""
+    ],
+    [
+      "AI Powered Desktop Robot",
+      "",
+      "Ongoing",
+      "projects/fides-ai-companion/index.html"
+    ],
+    [
+      "FIDES: AI Mental Wellness Assistant Agent",
+      "",
+      "Ongoing",
+      "projects/fides-ai-companion/index.html"
+    ],
+    [
+      "Smart Home System",
+      "",
+      "Completed",
+      ""
+    ],
+    [
+      "Automated Briquetting Machine for Biomass Replacement",
+      "Final-year research",
+      "Completed",
+      "projects/briquetting-machine-research/index.html"
+    ],
+    [
+      "Automated Quality-Adaptive Brick Pressing System (garment scraps and water hyacinth)",
+      "",
+      "Completed",
+      ""
+    ],
+    [
+      "ALPHASONIC sound monitoring system, Elephant House",
+      "",
+      "Completed",
+      "projects/alpha-noise/index.html"
+    ],
+    [
+      "Customer-handling AI chatbots (MAKINI hotel chain, Alphatronic shop)",
+      "",
+      "Completed",
+      "projects/makini-hotel-bot/index.html"
+    ],
+    [
+      "Mega Heater temperature controlling unit",
+      "",
+      "Completed",
+      "projects/alphaheater-pcb/index.html"
+    ],
+    [
+      "Mega Heaters geyser machine electronic design",
+      "",
+      "Completed",
+      ""
+    ],
+    [
+      "Humanoid robot design and training",
+      "",
+      "Ongoing",
+      "projects/humanoid-robot/index.html"
+    ]
+  ],
+  "pillars": [
+    {
+      "icon": "ruler",
+      "color": "#22d3ee",
+      "title": "Mechanical design & fabrication",
+      "text": "I design machines in SolidWorks, check them with FEA, and build them myself on the lathe, CNC, welder and 3D printer.",
+      "tools": [
+        "SolidWorks",
+        "FEA",
+        "Fusion 360",
+        "Lathe & CNC",
+        "Welding",
+        "3D printing"
+      ],
+      "proof": [
+        "briquetting-machine-research",
+        "smart-cube-machine",
+        "humanoid-robot"
+      ],
+      "drawings": true
+    },
+    {
+      "icon": "board",
+      "color": "#fbbf24",
+      "title": "Embedded systems & electronics",
+      "text": "Firmware on ESP32, Arduino and Raspberry Pi, my own PCBs in KiCad, motor drivers, sensors and panel wiring. I have even built a controller from logic gates alone.",
+      "tools": [
+        "ESP32",
+        "Raspberry Pi",
+        "Arduino",
+        "PLC",
+        "KiCad",
+        "PlatformIO"
+      ],
+      "proof": [
+        "alphaheater-pcb",
+        "smart-door-logic-pcb",
+        "alphaflight-drone"
+      ]
+    },
+    {
+      "icon": "eye",
+      "color": "#a78bfa",
+      "title": "AI & software",
+      "text": "Vision models trained on real photos, voice and LLM agents, and the apps, bots and Linux servers that run them every day.",
+      "tools": [
+        "Python",
+        "C++",
+        "OpenCV",
+        "YOLO / PyTorch",
+        "Whisper",
+        "Local LLMs"
+      ],
+      "proof": [
+        "oil-detector",
+        "fides-ai-companion",
+        "alphavision-counter"
+      ]
+    },
+    {
+      "icon": "flask",
+      "color": "#fb923c",
+      "title": "Research & robotics",
+      "text": "From literature review to a tested prototype and a published paper. Robots are trained in a physics simulation before they touch real hardware.",
+      "tools": [
+        "Engineering research",
+        "MATLAB",
+        "MuJoCo",
+        "Robotics",
+        "Product development",
+        "Project supervision"
+      ],
+      "proof": [
+        "briquetting-machine-research",
+        "humanoid-robot",
+        "stereo-depth-vision"
+      ]
+    }
+  ],
+  "leadership": {
+    "title": "Leading the team",
+    "text": "As CEO and co-founder of Dimension Editors I lead projects from the drawing to the finished machine. Before anything is cut or welded, I walk the team through the drawings: dimensions, joints, the order of the build, and what to check at each step.",
+    "points": [
+      "CEO and co-founder, Dimension Editors (Pvt) Ltd",
+      "Project supervision in the workshop",
+      "Turning drawings into clear build steps for the team"
+    ],
+    "images": [
+      [
+        "07-guiding-teammate.jpg",
+        "Walking a teammate through the frame drawings before fabrication"
+      ],
+      [
+        "08-reviewing-drawings.jpg",
+        "Reviewing the Dimension Editors drawing set together"
+      ],
+      [
+        "09-planning-the-build.jpg",
+        "Planning the build order and the checks for each step"
       ]
     ]
   }
