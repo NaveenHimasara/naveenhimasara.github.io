@@ -229,6 +229,22 @@ def live_btn(p, rel):
             f'{icon("play", 18)}Try it live in your browser</a><span class="muted small">{esc(p.get("live_note", "Opens the real tool in a new tab. Nothing to install."))}</span></div>')
 
 
+def special_html(p):
+    sp = p.get("special")
+    if not sp:
+        return ""
+    pts = "".join(f'<li>{esc(x)}</li>' for x in sp.get("points", []))
+    cards = "".join(
+        f'<div class="ab-card reveal"><span class="ic">{icon(a.get("icon", "spark"), 26)}</span><b>{esc(a["title"])}</b>'
+        f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in a.get("items", []))}</ul></div>'
+        for a in sp.get("abilities", []))
+    return (f'<section class="special" id="special"><div class="sp-head reveal"><h2>{esc(sp.get("title", "Why it is special"))}</h2>'
+            f'<p class="muted">{esc(sp.get("intro", ""))}</p></div>'
+            + (f'<ul class="sp-points reveal">{pts}</ul>' if pts else "")
+            + (f'<h3 class="sp-sub reveal">{esc(sp.get("abilities_title", "What she can do"))}</h3><div class="ab-grid">{cards}</div>' if cards else "")
+            + '</section>')
+
+
 def build_project(p, projects, site):
     rel = "../../"
     label, col = CATS[p["category"]]
@@ -264,6 +280,7 @@ def build_project(p, projects, site):
   <span class="rel-go">{icon("arrow", 22)}</span></a>''')
     if rel_cards:
         out.append('<section class="related-wrap">' + "".join(rel_cards) + '</section>')
+    out.append(special_html(p))
     out.append('<section class="media-top">')
     parts = []
     # gallery
