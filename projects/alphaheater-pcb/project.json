@@ -1,0 +1,77 @@
+{
+  "order": 12,
+  "featured": true,
+  "category": "embedded",
+  "badge": "PCB",
+  "title": "AlphaHeater: 1500 W Water-Heater Controller PCB",
+  "short": "AlphaHeater PCB",
+  "tagline": "A mains heater controller that switches a 1000-1500 W element with a triac, with temperature control, a water-level safety cut-out and isolated drive.",
+  "meta": {
+    "Period": "Oct - Nov 2026",
+    "Status": "V1.0 · in design review",
+    "Role": "Schematic, PCB layout, BOM"
+  },
+  "stats": [
+    {
+      "value": "1500 W",
+      "label": "max heater load"
+    },
+    {
+      "value": "~6.5 A",
+      "label": "triac current at 230 V"
+    },
+    {
+      "value": "3",
+      "label": "status LEDs: heater, water, 5 V"
+    }
+  ],
+  "flow": [
+    "230 V mains in",
+    "Low-voltage 5 V supply",
+    "NTC temperature + set-point",
+    "Water probe check",
+    "LM393 comparator logic",
+    "MOC3020 optotriac",
+    "BTA16 triac -> heater"
+  ],
+  "problem": "A water heater must keep the water at a set temperature and must never heat when there is no water, because a dry element burns out or becomes dangerous. A simple, low-cost controller board was needed for Alphatronic's heater products.",
+  "why": "Ready-made controllers are expensive or hard to repair. An own board gives exact features (set-point knob, water cut-out, status LEDs), low cost and parts that are easy to buy locally.",
+  "challenge": [
+    "<b>Mains safety</b>: the 230 V side (live, neutral, triac) must be kept apart from the 5 V control side with enough clearance and creepage. The optotriac gives galvanic isolation for the triac drive.",
+    "<b>Current</b>: at 1500 W the triac carries about 6.5 A, so the L-in -> triac -> L-out copper path and the heatsink were sized for it.",
+    "<b>Simple, reliable logic</b> without a microcontroller: an LM393 comparator compares the NTC voltage with the set-point, and an NE555 + BC547 handle timing and drive.",
+    "Protection decisions: fuse / MOV on the mains input, and whether the triac needs a snubber for this load."
+  ],
+  "contribution": [
+    "Designed the full schematic: MB2S bridge + zener 5 V supply, NTC and water-probe inputs, LM393 comparators, NE555 timer, MOC3020M optotriac and BTA16-800SW triac.",
+    "Laid out the double-sided PCB with the high-voltage area separated from the low-voltage area and wide mains traces.",
+    "Prepared the LCSC BOM and the interactive BOM, and set up the GitHub repo with automatic ERC/DRC checks and pull-request reviews.",
+    "Planned and checked the first hand-built version on perfboard (see the Perfboard Planner project)."
+  ],
+  "tech": "Mains power electronics, isolation, analog comparator design and PCB layout for safety.",
+  "tech_tags": [
+    "KiCad 10",
+    "BTA16-800SW triac",
+    "MOC3020M optotriac",
+    "LM393",
+    "NE555",
+    "NTC sensing",
+    "LCSC BOM",
+    "GitHub + KiBot CI"
+  ],
+  "value": [
+    "Cheap, repairable controller with a built-in dry-run safety cut-out.",
+    "Clear safety checklist taken from the datasheets before production."
+  ],
+  "result": [
+    "V1.0 schematic and PCB complete with BOM and interactive BOM; design review and prototype are next."
+  ],
+  "cover": "01-3d-view.png",
+  "captions": {
+    "01-3d-view.png": "3D view of the AlphaHeater board",
+    "02-top.png": "Top side",
+    "03-bottom.png": "Bottom side: wide mains copper path",
+    "04-schematic.png": "Schematic",
+    "05-assembly-view.png": "Assembly view (interactive BOM)"
+  }
+}
