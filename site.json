@@ -228,7 +228,7 @@
   ],
   "workshop": {
     "video": "design-timelapse.mp4",
-    "video_caption": "Time-lapse: designing a machine in SolidWorks (22 minutes in 44 seconds)",
+    "video_caption": "Time-lapse: designing an electric vehicle frame in SolidWorks (22 minutes in 44 seconds)",
     "images": [
       [
         "01-lathe.jpg",
@@ -254,6 +254,12 @@
         "06-lathe-work.jpg",
         "Setting up the lathe"
       ]
+    ],
+    "video_title": "At NERDC",
+    "photo": [
+      "desk-kicad.jpg",
+      "My design desk",
+      "Three screens, laying out a drone PCB in KiCad"
     ]
   },
   "pillars": [

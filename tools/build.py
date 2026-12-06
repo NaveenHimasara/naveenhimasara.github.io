@@ -440,8 +440,13 @@ def skills_section(site, projects=()):
     vid = ""
     if ws.get("video"):
         po = ws["video"].rsplit(".", 1)[0] + ".jpg"
+        vt = f'<b>{esc(ws["video_title"])}</b>' if ws.get("video_title") else ""
         vid = (f'<figure class="vid reveal sk-vid"><video controls preload="none" playsinline poster="assets/skills/{esc(po)}"><source src="assets/skills/{esc(ws["video"])}"></video>'
-               f'<figcaption>{esc(ws.get("video_caption", ""))}</figcaption></figure>')
+               f'<figcaption>{vt}{esc(ws.get("video_caption", ""))}</figcaption></figure>')
+    if ws.get("photo"):   # second item next to the video, same row (no extra space)
+        ph, pt, pc = ws["photo"]
+        vid = (f'<div class="sk-media">{vid}<figure class="vid reveal sk-vid sk-photo"><button class="zoom" data-src="assets/skills/{esc(ph)}" data-cap="{esc(pt + ": " + pc)}">'
+               f'<img src="assets/skills/{esc(ph)}" alt="{esc(pt)}" loading="lazy"></button><figcaption><b>{esc(pt)}</b>{esc(pc)}</figcaption></figure></div>')
     hist = "".join(
         (f'<a class="ph-item" href="{esc(h[3])}">' if h[3] else '<div class="ph-item">')
         + f'<b>{esc(h[0])}</b><span>{esc(h[1])}</span><em class="{"ongoing" if h[2] == "Ongoing" else "done"}">{esc(h[2])}</em>'
