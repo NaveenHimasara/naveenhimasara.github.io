@@ -97,5 +97,12 @@
     "00-real-robot.mp4": "The real robot: first tests on the real 12-servo body",
     "00-real-robot-standing.jpg": "The real robot standing on its own legs"
   },
-  "videos_first": true
+  "videos_first": true,
+  "related": [
+    {
+      "slug": "robot-brain-app",
+      "label": "The phone app that is its brain",
+      "text": "Robot Brain: the Android app inside the robot that runs the balance controller and drives the servos over WiFi."
+    }
+  ]
 }
