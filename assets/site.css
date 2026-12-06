@@ -549,3 +549,12 @@ main.home .chip b { margin-left: 4px; }
 .jp::after { content: "\2192"; font-weight: 700; opacity: .45; margin-left: 2px; transition: transform .15s, opacity .15s; }
 .jp:hover::after { opacity: 1; transform: translateX(3px); }
 @media (max-width: 700px) { .jump-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .jp { padding: 8px 9px; font-size: 13px; } .jp span { flex: 1; white-space: normal; line-height: 1.15; } .jp::after { display: none; } }
+
+/* workshop: video + desk photo side by side in the same space */
+.sk-media { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 14px; }
+.sk-media .sk-vid { margin: 0; display: flex; flex-direction: column; }
+.sk-media video, .sk-photo img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; display: block; max-height: none; }
+.sk-photo button { padding: 0; border: 0; background: #000; cursor: zoom-in; display: block; width: 100%; }
+.sk-media figcaption { flex: 1; font-size: 13.5px; line-height: 1.45; }
+.sk-media figcaption b { display: block; color: var(--text); font-size: 14.5px; margin-bottom: 2px; }
+@media (max-width: 700px) { .sk-media { grid-template-columns: 1fr; } }
