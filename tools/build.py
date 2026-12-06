@@ -34,7 +34,9 @@ CATS = {
     "embedded": ("Embedded & PCB", "#fbbf24"),
     "iot": ("IoT Systems", "#2dd4bf"),
     "tools": ("Tools & Systems", "#f472b6"),
+    "apps": ("Apps", "#a3e635"),
 }
+LINKED = {"research", "apps"}   # categories with their own anchor (#research, #apps) and a clickable skill tile
 QUESTIONS = [
     ("problem", "What problem was I trying to solve?", "target"),
     ("why", "Why did I develop this project?", "spark"),
@@ -69,9 +71,10 @@ ICONS = {
     "board": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7zM15 8v8M7 16h4M3 10h-1M3 14h-1M22 10h-1M22 14h-1"/>',
     "ruler": '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
     "lock": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+    "mobile": '<rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="M10.5 18.5h3"/>',
     "tool": '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
 }
-CAT_ICON = {"robotics": "robot", "vision": "eye", "agents": "chat", "embedded": "board", "iot": "wifi", "tools": "tool", "drawings": "ruler", "research": "flask"}
+CAT_ICON = {"robotics": "robot", "vision": "eye", "agents": "chat", "embedded": "board", "iot": "wifi", "tools": "tool", "drawings": "ruler", "research": "flask", "apps": "mobile"}
 
 
 def esc(s):
@@ -169,7 +172,7 @@ def topbar(site, rel, back=False, back_to="projects", back_text="All projects"):
     return f'''<header class="top">
   <a class="brand" href="{rel}index.html"><span class="mono">NH</span><span class="bname">{esc(site["name"])}</span></a>
   {left}
-  <nav class="nav"><a href="{rel}index.html#projects">Projects</a><a href="{rel}index.html#research">Research</a><a href="{rel}index.html#skills">Skills</a><a href="{rel}index.html#drawings">Drawings</a><a href="{rel}index.html#about">About</a><a class="btn primary sm" href="{rel}index.html#contact">Contact</a></nav>
+  <nav class="nav"><a href="{rel}index.html#projects">Projects</a><a href="{rel}index.html#research">Research</a><a href="{rel}index.html#apps">Apps</a><a href="{rel}index.html#skills">Skills</a><a href="{rel}index.html#drawings">Drawings</a><a href="{rel}index.html#about">About</a><a class="btn primary sm" href="{rel}index.html#contact">Contact</a></nav>
 </header>
 '''
 
@@ -503,9 +506,9 @@ def build_home(projects, site, drawings=()):
   <div class="showcase reveal" aria-label="Featured projects">{slides}<div class="sc-bar"><button class="sc-prev" aria-label="Previous project">{icon("back", 16)}</button><span class="sc-count"><b>1</b> / {len(shows)} projects</span><button class="sc-next" aria-label="Next project">{icon("arrow", 16)}</button></div><div class="sc-progress"><i></i></div></div>
 </section>
 ''')
-    skills = "".join((f'<a class="skill reveal" href="#research" data-goto="research" style="--cat:{CATS[k][1]};text-decoration:none;color:inherit">' if k == "research"
+    skills = "".join((f'<a class="skill reveal" href="#{k}" data-goto="{k}" style="--cat:{CATS[k][1]};text-decoration:none;color:inherit">' if k in LINKED
                       else f'<div class="skill reveal" style="--cat:{CATS[k][1]}">')
-                     + f'{icon(CAT_ICON[k], 28)}<h3>{esc(CATS[k][0])}</h3><p>{esc(site["skills"][k])}</p>' + ("</a>" if k == "research" else "</div>")
+                     + f'{icon(CAT_ICON[k], 28)}<h3>{esc(CATS[k][0])}</h3><p>{esc(site["skills"][k])}</p>' + ("</a>" if k in LINKED else "</div>")
                      for k in CATS if k in site.get("skills", {}))
     if drawings and site.get("skills", {}).get("drawings"):
         skills += (f'<a class="skill reveal" href="#drawings" data-goto="drawings" style="--cat:{DRAW_COL};text-decoration:none;color:inherit">{icon("ruler", 28)}'
@@ -525,7 +528,7 @@ def build_home(projects, site, drawings=()):
 
     cat_keys = [k for k in CATS if any(p["category"] == k for p in projects)]
     chips = (f'<button class="chip on" data-f="all" style="--cat:#e8ecf7">{icon("grid", 18)}<span>All</span><b>{len(projects) + len(drawings)}</b></button>' + "".join(
-        f'<button class="chip" data-f="{k}"{' id="research"' if k == "research" else ""} style="--cat:{CATS[k][1]}">{icon(CAT_ICON[k], 18)}<span>{esc(CATS[k][0])}</span><b>{sum(1 for p in projects if p["category"] == k)}</b></button>'
+        f'<button class="chip" data-f="{k}"{f' id="{k}"' if k in LINKED else ""} style="--cat:{CATS[k][1]}">{icon(CAT_ICON[k], 18)}<span>{esc(CATS[k][0])}</span><b>{sum(1 for p in projects if p["category"] == k)}</b></button>'
         for k in cat_keys) + (
         f'<button class="chip" data-f="drawings" id="drawings" style="--cat:{DRAW_COL}">{icon("ruler", 18)}<span>Drawings</span><b>{len(drawings)}</b></button>' if drawings else ""))
     cards = []

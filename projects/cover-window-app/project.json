@@ -1,0 +1,66 @@
+{
+  "order": 40,
+  "featured": false,
+  "category": "apps",
+  "title": "Cover Window: Answer Calls Through a Flip-Case Window",
+  "short": "Cover Window",
+  "tagline": "My Android app for a Samsung Galaxy flip case with a clear side window: with the case closed, the screen goes black and the call shows only inside the window, where you answer or decline with a slide.",
+  "meta": {
+    "Period": "Dec 2026",
+    "Status": "Running on my phones",
+    "Role": "Whole app: design, sensor work, testing"
+  },
+  "stats": [
+    {
+      "value": "SIM + WhatsApp",
+      "label": "calls answered from the window"
+    },
+    {
+      "value": "0",
+      "label": "internet permission"
+    }
+  ],
+  "flow": [
+    "Call rings",
+    "Short sensor check",
+    "Cover closed?",
+    "Black screen + call window",
+    "Slide to answer / decline"
+  ],
+  "problem": "My flip case has a clear window on the back cover, but the case maker's app was an unknown file I did not trust. I needed calls to show inside that small window, and to answer or decline them without opening the case.",
+  "why": "I wanted my own app that I fully understand: no internet access, no unknown code, and made to fit my case's window exactly.",
+  "challenge": [
+    "WhatsApp calls are run by WhatsApp itself, so Android will not let another app answer them directly. The app presses WhatsApp's own Answer and Decline buttons from its call notification instead.",
+    "After a call answered with the case closed, Samsung keeps the screen off until the sensor is uncovered, so the next call stayed invisible. Switching the screen off once, the way the side button does, clears that hold. Fingerprint unlock keeps working.",
+    "On these Samsung phones a normal app only gets a 'Palm Proximity' sensor. It does not switch the real sensor on, and it sends a fake 'open' reading when it starts. A short proximity screen-off lock makes Android switch the real sensor on, so the app gets a real closed/open answer while a call rings.",
+    "The light sensor works as a backup: if proximity gives no answer but it is very dark, the case counts as closed."
+  ],
+  "contribution": [
+    "Designed and built the whole Android app: call watching, the black cover screen, the movable window, the slide control and animations, and the setup screen.",
+    "Found the Samsung sensor and screen behaviour by measuring it on two phones, and built a Sensor test page with live readings, adjustable closed/open limits and a test mode."
+  ],
+  "tech": "Android development in Kotlin and Jetpack Compose, phone call handling, notification reading, proximity and light sensors, screen and power control.",
+  "tech_tags": [
+    "Kotlin",
+    "Jetpack Compose",
+    "Android Telecom",
+    "Notification listener",
+    "Proximity + light sensors"
+  ],
+  "value": [
+    "Works with SIM calls and app calls (WhatsApp and others) from one window.",
+    "Private by design: no internet permission, and it reads the sensors only while a call is ringing or running."
+  ],
+  "result": [
+    "Running on a Galaxy S22 Ultra and set up on an S26 Ultra. Calls show in the window, can be answered and declined with a slide, and back-to-back calls show without opening the case."
+  ],
+  "captions": {
+    "01-call-window-position.jpg": "The call window: drag it onto the case's clear window, then answer (slide up) or decline (slide down)",
+    "02-main-screen.jpg": "Main screen: setup status, live cover sensor and where the window sits",
+    "03-sensor-test-live.jpg": "Sensor test page: live proximity and light readings and what the app decides",
+    "04-sensor-rule-and-test-mode.jpg": "Adjustable closed/open rule (proximity, light or both) and a test mode with no real call",
+    "05-permissions-setup.jpg": "Clear setup: every permission the app needs, with its reason",
+    "06-sensor-test-and-about.jpg": "Recommended settings, the Sensor test entry and About"
+  },
+  "cover": "01-call-window-position.jpg"
+}

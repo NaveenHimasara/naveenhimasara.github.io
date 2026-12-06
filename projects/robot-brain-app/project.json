@@ -1,0 +1,70 @@
+{
+  "order": 41,
+  "featured": false,
+  "category": "apps",
+  "title": "Robot Brain: The Phone App That Balances My Humanoid Robot",
+  "short": "Robot Brain app",
+  "tagline": "The Android app that runs inside my humanoid robot: the phone's motion sensors and processor are the robot's brain, and it sends servo commands to the robot's ESP32 50 times a second over WiFi.",
+  "meta": {
+    "Period": "Nov 2026",
+    "Status": "Testing on the real robot",
+    "Role": "App, control port, link protocol, firmware"
+  },
+  "stats": [
+    {
+      "value": "205 Hz",
+      "label": "phone motion sensor rate"
+    },
+    {
+      "value": "50 Hz",
+      "label": "servo commands over WiFi"
+    }
+  ],
+  "flow": [
+    "Phone gyro + accelerometer",
+    "Own tilt estimate",
+    "Trained balance controller",
+    "Servo angles",
+    "WiFi to ESP32",
+    "12 leg servos"
+  ],
+  "problem": "My humanoid robot needed a brain with good motion sensors and enough processing power, without adding an expensive computer to the body.",
+  "why": "A phone already has a gyroscope, an accelerometer, a fast processor and a battery. Putting a phone inside the robot as its brain keeps the robot cheap and light.",
+  "challenge": [
+    "The balance controller was trained in a physics simulation, so the phone had to give exactly the same answers. A replay test feeds the simulation's recordings through the app: over 17,000 control steps the biggest difference was 3e-14 radians.",
+    "It must keep running with the screen off, at a steady 50 Hz, while sending servo commands over WiFi with low delay.",
+    "Safety on real hardware: servos start limp, the ESP32 holds the last pose if packets stop for 200 ms, and speed limits apply."
+  ],
+  "contribution": [
+    "Built the Android app: sensor fusion, the trained balance controller ported from Python, a 3D robot view of my SolidWorks model, joint calibration and measurement recording.",
+    "Designed the WiFi packet protocol and wrote the matching ESP32 firmware that drives the servo board."
+  ],
+  "tech": "Android development (Kotlin, Jetpack Compose, OpenGL ES 3), sensor fusion, porting control code, real-time networking, ESP32 firmware.",
+  "tech_tags": [
+    "Kotlin",
+    "Jetpack Compose",
+    "OpenGL ES 3",
+    "UDP over WiFi",
+    "ESP32"
+  ],
+  "value": [
+    "Turns an ordinary phone into a robot brain, so the robot gets good sensors and computing without extra cost.",
+    "Measured on the real phone: sensor timing, WiFi delay and packet loss, used to make the simulation more realistic."
+  ],
+  "result": [
+    "Running on the robot's phone: 205 Hz motion sensing, WiFi round trip 8 ms typical, 0.1 % packet loss. In the first real lift test the controller's catch step kept the robot on its feet."
+  ],
+  "related": [
+    {
+      "slug": "humanoid-robot",
+      "label": "The robot this app controls",
+      "text": "My humanoid robot: SolidWorks design, physics simulation and balance training."
+    }
+  ],
+  "captions": {
+    "01-play-ground-3d-robot.jpg": "Play ground: 3D view of my SolidWorks robot model with the centre of mass, driven by the same commands sent to the ESP32",
+    "02-trained-balance-programs.jpg": "Body balance programs trained in the simulation: stand on one foot, all kick poses",
+    "03-robot-link-and-phone.jpg": "Robot link, phone battery, current and temperature, and control"
+  },
+  "cover": "01-play-ground-3d-robot.jpg"
+}
