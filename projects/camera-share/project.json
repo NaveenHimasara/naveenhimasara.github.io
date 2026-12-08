@@ -1,0 +1,79 @@
+{
+  "order": 33,
+  "featured": true,
+  "category": "tools",
+  "badge": "Personal product",
+  "title": "Camera Share: One Camera for Many Apps at Once",
+  "short": "Camera Share",
+  "tagline": "A Windows 11 app that owns the real camera and gives every app its own virtual camera, so WhatsApp, the Camera app, Zoom and OBS can all use it at the same time, each with a different picture.",
+  "meta": {
+    "Period": "Dec 2026",
+    "Status": "Working · in daily use",
+    "Role": "Design, C++ driver, Python app, AI effects"
+  },
+  "stats": [
+    {
+      "value": "4",
+      "label": "virtual cameras from one real camera"
+    },
+    {
+      "value": "30 fps",
+      "label": "to every app at once"
+    },
+    {
+      "value": "13 ms",
+      "label": "AI effects per picture"
+    }
+  ],
+  "flow": [
+    "Real camera (one owner)",
+    "AI analysis once (face, body)",
+    "Different effect per output",
+    "4 Windows virtual cameras",
+    "WhatsApp · Camera · Zoom · OBS",
+    "Live map: which app sees what"
+  ],
+  "problem": "Windows lets only one app use a camera at a time. When WhatsApp had the camera, the Windows Camera app and other apps only showed \"Your camera is being used by another app\". I wanted one camera shared by every app at once, and each app should be able to get a different picture.",
+  "why": "Meetings, recording and testing often need the same camera in two places at once, for example a call in WhatsApp while OBS records. Buying a second camera does not solve it, and the free virtual-camera tools did not show up in the new WhatsApp at all.",
+  "challenge": [
+    "The common OBS Virtual Camera is an older <b>DirectShow</b> camera. The new WhatsApp and the Windows Camera app only list <b>Media Foundation</b> cameras, so they never saw it.",
+    "Windows 11 virtual cameras are loaded by a Windows service in a separate, locked-down session. Getting live pictures to it needed <b>shared memory with the right security rules</b>, not files.",
+    "Showing <b>which app uses which camera</b>: the usual registry record stopped updating on this Windows build, so I used the Windows sensor activity monitor instead.",
+    "Running AI effects for up to 4 different outputs at 30 fps without slowing the laptop: the face and body analysis runs <b>once per picture</b> and every output reuses it.",
+    "Never writing video to the disk, to protect the SSD: pictures only live in memory."
+  ],
+  "contribution": [
+    "Built a real <b>Windows 11 virtual camera</b> (C++, Media Foundation) from an open-source MIT sample: 4 separate cameras, each reading its own live picture from memory.",
+    "Wrote the Python engine that owns the real camera and feeds every virtual camera at 30 fps, plus OBS Virtual Camera for older apps.",
+    "Added on-device AI effects per output: blur or replace the background, auto-frame my face, hide faces (privacy), brighten, black and white, mirror and a name tag.",
+    "Designed the desktop app: live preview, an animated <b>live map</b> showing which app gets which camera, output cards to pick an effect per app, tray icon, one-click start and \"Open with Windows\".",
+    "Started an experimental <b>Hide talking</b> effect that keeps the mouth looking closed while you speak (face-mesh warping). It works when facing the camera and is still being tuned for side angles."
+  ],
+  "tech": "Windows camera internals, C++ COM components, real-time video pipelines, on-device computer vision and desktop UI.",
+  "tech_tags": [
+    "C++ / Media Foundation",
+    "Windows 11 virtual camera",
+    "Shared memory",
+    "Python",
+    "OpenCV",
+    "MediaPipe",
+    "PySide6"
+  ],
+  "value": [
+    "One camera works in every app at the same time, with no second camera to buy.",
+    "Each app can get its own look, for example a normal picture for a call and hidden faces for a recording.",
+    "Private by design: the AI runs on the laptop and nothing is sent anywhere."
+  ],
+  "result": [
+    "<b>WhatsApp and the Windows Camera app live at the same time</b> from one UGREEN 4K camera, each with a different effect.",
+    "30 fps on every output, about 13 ms for the effects and around 10–15% CPU.",
+    "In daily use on my laptop."
+  ],
+  "cover": "00-two-apps-live.jpg",
+  "captions": {
+    "00-two-apps-live.jpg": "WhatsApp and the Camera app use the same camera at the same time: the live map shows which app gets which output",
+    "01-privacy-output.jpg": "Output 2 hides faces for the Camera app while WhatsApp gets the normal picture",
+    "02-the-problem.png": "The problem: \"Your camera is being used by another app\"",
+    "03-whatsapp-sees-camera-share.png": "WhatsApp lists the new Camera Share virtual camera"
+  }
+}
