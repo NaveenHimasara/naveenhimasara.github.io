@@ -1,0 +1,76 @@
+{
+  "order": 5.5,
+  "featured": true,
+  "category": "vision",
+  "badge": "Shop project",
+  "title": "Customer Tracker: Live Shop Visitor Counting and Stay Time",
+  "short": "Customer Tracker",
+  "tagline": "One high camera counts the people in a shop, shows how long each one has stayed, and runs live on a small Orange Pi with a private web page.",
+  "meta": {
+    "Period": "Dec 2026",
+    "Status": "Live in the shop (Orange Pi 5 Pro)",
+    "Role": "AI pipeline, tracking logic, apps, deployment"
+  },
+  "stats": [
+    {
+      "value": "20",
+      "label": "people tracked at once"
+    },
+    {
+      "value": "~3 / s",
+      "label": "pictures checked on the Orange Pi"
+    },
+    {
+      "value": "37",
+      "label": "automated checks"
+    }
+  ],
+  "flow": [
+    "High shop camera",
+    "Person detection (YOLO11s)",
+    "Tracking across pictures",
+    "Visit logic (enter, hidden, left)",
+    "Stay timer per person",
+    "Live web page + daily report"
+  ],
+  "problem": "A shop owner wanted to know how many customers come in, how many are inside right now and how long each person stays, using one camera mounted high in the shop, with up to about 20 people inside at once.",
+  "why": "Visit counts and stay times show busy hours and how long customers wait, without anyone counting by hand. Staff should not be counted as customers.",
+  "challenge": [
+    "<b>Hidden people counted twice</b>: when someone was half hidden behind a chair or a shelf, the tracker lost them and counted a \"new\" customer. I changed the rules so people only enter and leave at the edge of the picture, and someone lost in the middle is kept as <b>hidden</b> for up to 2 minutes.",
+    "Running on a small <b>Orange Pi with no graphics card</b>: I exported the model to ONNX and wrote a light tracker, getting about 3 pictures per second.",
+    "<b>Heat</b>: under full load the board reached 83 °C, so I added a heat guard that slows down automatically and holds it around 78–80 °C.",
+    "Telling staff from customers without storing everyone's face: only people the owner chooses to name are remembered."
+  ],
+  "contribution": [
+    "Built the detection and tracking pipeline (YOLO11s) and the visit logic: new, inside, hidden, came back, left, with a stay timer for every person.",
+    "Made a desktop app for the laptop GPU with colour-coded time bubbles over each person (green under 10 min, amber from 10, red from 20).",
+    "Deployed a live version on an Orange Pi 5 Pro with a private web page (only my Tailscale network can open it): live view, inside-right-now list, customers by hour.",
+    "Added names and categories (Regular, VIP, Staff): the owner taps a bubble to name someone, the face is recognised next time, and Staff are not counted as customers.",
+    "Daily CSV reports and 37 automated checks for the counting logic, the AI engine and the web server."
+  ],
+  "tech": "Real-time person detection and multi-person tracking, edge AI on ARM boards, and privacy-aware face recognition.",
+  "tech_tags": [
+    "YOLO11s",
+    "ONNX Runtime",
+    "Multi-object tracking",
+    "OpenCV (YuNet + SFace)",
+    "Orange Pi 5 Pro",
+    "PySide6",
+    "Tailscale"
+  ],
+  "value": [
+    "The owner sees live who is inside and for how long, from any of their devices.",
+    "Daily numbers show busy hours and average stay without counting by hand.",
+    "No pictures of customers are stored; only people the owner names get a face sample."
+  ],
+  "result": [
+    "<b>Running live in the shop</b> on the Orange Pi, around the clock.",
+    "The half-hidden double count is fixed: people behind furniture stay the same visit.",
+    "Staff are named and kept out of the customer numbers."
+  ],
+  "cover": "00-live-shop-view.jpg",
+  "captions": {
+    "00-live-shop-view.jpg": "Live shop view: each person gets a bubble with their stay time (names blurred)",
+    "01-live-dashboard.jpg": "The live web page on the Orange Pi: in shop now, came in today, and who is inside right now"
+  }
+}
