@@ -1,0 +1,77 @@
+{
+  "order": 43,
+  "featured": false,
+  "category": "apps",
+  "title": "Bank Balance: Every Bank SMS Turned Into a Clear Widget",
+  "short": "Bank Balance",
+  "tagline": "My Android app that reads the balance SMS from my three banks and shows every account, the last change and the full history in a home-screen widget, with no bank login. My AI assistant FIDES helps me label what each spend was for.",
+  "meta": {
+    "Period": "Dec 2026",
+    "Status": "Running on my phones",
+    "Role": "Whole app, server link and FIDES tools"
+  },
+  "stats": [
+    {
+      "value": "3 banks",
+      "label": "read from their own SMS formats"
+    },
+    {
+      "value": "0",
+      "label": "bank logins or passwords needed"
+    }
+  ],
+  "flow": [
+    "Bank sends an SMS",
+    "App reads amount + balance",
+    "Widget updates",
+    "Synced to my Pi",
+    "FIDES helps label spends"
+  ],
+  "problem": "My balances were spread over three banks, each sending SMS in a different format. An app I had made earlier with a no-code tool showed wrong numbers: spends counted as income, changes stuck at zero, and the wrong update time.",
+  "why": "I wanted to see my real balances at a glance, know exactly what changed and when, and later understand where my money goes each month, without giving any app my bank login.",
+  "challenge": [
+    "Each bank writes its messages differently, and one bank's messages do not even contain its own name. I wrote a parser for each real format and tested it against hundreds of real messages.",
+    "Only real bank messages may count. A text is accepted only when it comes from a known bank sender and contains an available balance; anything else waits for me to trust or ignore it.",
+    "Balances must add up. Each transaction is checked against the one before it, so a missing message or a bank fee shows up instead of hiding.",
+    "Android home-screen widgets allow only a few simple view types, so the card layout had to be built within those rules and still fit any widget size."
+  ],
+  "contribution": [
+    "Designed and built the Android app: the SMS reader and parser, the history screens and the home-screen widget in the same layout I already liked.",
+    "Linked it to my Raspberry Pi with signed, encrypted sync. One phone reads the SMS and my second phone only views, and I added tools so FIDES can read the transactions and save labels in my own words."
+  ],
+  "tech": "Android development in Kotlin and Jetpack Compose, SMS reading, an app widget, text parsing with tests, signed and encrypted sync to a Python server, and tools for an AI assistant.",
+  "tech_tags": [
+    "Kotlin",
+    "Jetpack Compose",
+    "SMS parsing",
+    "App widget",
+    "Unit tests",
+    "AES-GCM sync"
+  ],
+  "value": [
+    "All balances and the latest change visible on the home screen at a glance.",
+    "Private: no bank login, and the data only goes to my own server.",
+    "Monthly money summaries from FIDES, based on my own labels."
+  ],
+  "result": [
+    "Running on my Galaxy A06 (reads the SMS) and Galaxy S22 Ultra (view only), with balances matching the banks. All numbers in these screenshots are demo values, not my real accounts."
+  ],
+  "captions": {
+    "01-balances.jpg": "All three accounts with the latest change and time (demo numbers)",
+    "02-home-widget.jpg": "The home-screen widget, the same layout I liked before (demo numbers, background blurred)",
+    "03-transactions.jpg": "One account's history: every spend and income with its balance and label (demo numbers)"
+  },
+  "cover": "02-home-widget.jpg",
+  "related": [
+    {
+      "slug": "money-tracker",
+      "label": "Where the bank book is shown",
+      "text": "My private Money page shows these transactions in its Bank tab."
+    },
+    {
+      "slug": "fides-ai-companion",
+      "label": "The assistant that labels spends",
+      "text": "FIDES reads the transactions and saves what each one was for, in my words."
+    }
+  ]
+}
