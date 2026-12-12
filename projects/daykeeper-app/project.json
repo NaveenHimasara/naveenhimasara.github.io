@@ -1,0 +1,77 @@
+{
+  "order": 42,
+  "featured": false,
+  "category": "apps",
+  "title": "DayKeeper: A To-Do App That Wakes You When It Matters",
+  "short": "DayKeeper",
+  "tagline": "My Android to-do app for busy days: at a task's time the phone wakes full screen, even when locked, an 8 am plan and a 9 pm day check keep the day on track, and missed tasks come back until they are done. My AI assistant FIDES can read and change the list.",
+  "meta": {
+    "Period": "Dec 2026",
+    "Status": "Running on my phone",
+    "Role": "Whole app, sync server and FIDES link"
+  },
+  "stats": [
+    {
+      "value": "Full screen",
+      "label": "alert at the task's time, even when locked"
+    },
+    {
+      "value": "0",
+      "label": "missed tasks lost: they come back until done"
+    }
+  ],
+  "flow": [
+    "Add a task (time optional)",
+    "8 am: full-screen day plan",
+    "Task time: phone wakes full screen",
+    "Done / snooze / later",
+    "9 pm: day check + streak"
+  ],
+  "problem": "Under the pressure of work I forget things fast and miss important activities. Normal to-do apps only show a small notification that is easy to miss, and an unfinished task quietly disappears into yesterday.",
+  "why": "I wanted an app that actively takes care of my day: it shows me the whole plan every morning, wakes the screen when something is due, and never lets a missed task slip away.",
+  "challenge": [
+    "Reminders must work with the screen off and the phone asleep. The app keeps exactly one exact alarm set for the next moment anything is due, so the phone wakes even in deep sleep, and it sets the next one each time.",
+    "A full-screen alert over the lock screen needs special Android permissions on Samsung. The app checks each one and shows a clear setup list, and the alert vibrates without any sound.",
+    "Tasks change on both the phone and the server (when FIDES adds or ticks one). Each task carries the time it was last changed, so the newest change wins without losing anything.",
+    "The phone talks to my own server over the internet, so every sync is signed and encrypted with a key kept in the phone's secure hardware."
+  ],
+  "contribution": [
+    "Designed and built the whole Android app: tasks with steps, times, early reminders and repeats, the full-screen alert, the morning and night screens, calendar, progress and streaks, and a home-screen progress widget.",
+    "Built the sync server on my Raspberry Pi and connected it to my AI assistant FIDES, so I can say \"remind me at 5 pm to call Amma\" and the task appears on my phone."
+  ],
+  "tech": "Android development in Kotlin and Jetpack Compose, exact alarms and full-screen notifications, a home-screen widget, a small Python sync server with signed and encrypted messages, and tools for an AI assistant.",
+  "tech_tags": [
+    "Kotlin",
+    "Jetpack Compose",
+    "AlarmManager",
+    "App widget",
+    "Python server",
+    "AES-GCM sync"
+  ],
+  "value": [
+    "Important things are hard to miss: the screen wakes with the task and the list of things to bring or do.",
+    "The morning plan, night check and streak build a daily habit instead of just a list.",
+    "My assistant knows what I have to do and can add, tick or move tasks when I ask."
+  ],
+  "result": [
+    "Running on my Galaxy S22 Ultra and linked to FIDES through my Pi. The screenshots use demo tasks, not my real list."
+  ],
+  "captions": {
+    "01-today.jpg": "Today: progress ring, streak, what comes next, and tasks missed on earlier days kept at the top",
+    "02-full-screen-alert.jpg": "The full-screen alert: the phone wakes, even locked, showing the task and the things to bring",
+    "03-morning-plan.jpg": "8 am morning plan: the whole day on one screen, missed tasks first",
+    "04-night-check.jpg": "9 pm night check: what got done, and Done / Tomorrow / Drop for the rest",
+    "05-calendar.jpg": "Calendar with a dot for every task, tap a day to see or plan it",
+    "06-progress-streak.jpg": "Progress: day streak, this week and the last 14 days",
+    "07-home-widget.jpg": "Home-screen widget: how much of today is done (background blurred)",
+    "08-settings.jpg": "Settings: morning and night times, and a clear phone setup check"
+  },
+  "cover": "01-today.jpg",
+  "related": [
+    {
+      "slug": "fides-ai-companion",
+      "label": "The assistant that reads this list",
+      "text": "FIDES, my AI companion, can see my tasks and add, tick or move them when I ask."
+    }
+  ]
+}
